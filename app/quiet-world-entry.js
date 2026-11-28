@@ -4,6 +4,8 @@
   const byId=id=>document.getElementById('qw-'+id);
   const overlay=byId('overlay'),panel=byId('panel'),controls=byId('controls'),toggle=byId('toggle');
   if(!overlay||!panel||!controls||!toggle||panel.dataset.simpleEntry)return;
+  // New engines own their persistent HUD. Keep this adapter for older engines only.
+  if(panel.dataset.persistentHud==='1')return;
   panel.dataset.simpleEntry='1';
   const intro=document.createElement('p');intro.id='qw-entry-steps';
   const expectation=document.createElement('p');expectation.id='qw-entry-expectation';
