@@ -2,6 +2,12 @@
 (()=>{
 const label=(zh,en)=>L10N()?en:zh;
 const list=()=>S.seatNotices||(S.seatNotices=[]);
+const visible=()=>list().filter(n=>!n.dismissed);
+function dismissAll(room=S){
+ if(S!==room||roNow())return;
+ for(const n of list())n.dismissed=true;
+ save();document.getElementById('seatNoticePanel')?.remove();paint();
+}
 function add(data,rec,room=S){
  const n={...data,id:'sn-'+crypto.randomUUID()};
  (room.seatNotices||(room.seatNotices=[])).push(n);
@@ -11,20 +17,26 @@ function add(data,rec,room=S){
 function remove(id){S.seatNotices=list().filter(n=>n.id!==id);save();paint()}
 function paint(){
  let b=document.getElementById('seatNoticeSummary');
- if(view!=='seat'){if(b)b.remove();return}
+ const count=view==='seat'?visible().length:0;
+ if(!count){if(b)b.remove();document.getElementById('seatNoticeDismissAll')?.remove();document.getElementById('seatNoticePanel')?.remove();return}
  const host=document.querySelector('#v-seat');if(!host)return;
  if(!b){b=document.createElement('button');b.id='seatNoticeSummary';b.className='nb';b.type='button';host.prepend(b);b.onclick=details}
- b.textContent='🔔 '+list().length+(L10N()?' notifications':' 個通知');
+ b.textContent='🔔 '+count+(L10N()?' notifications':' 個通知');
  b.setAttribute('aria-label',L10N()?'Open scoring summary':'打開計分摘要');
  b.setAttribute('aria-expanded',String(!!document.getElementById('seatNoticePanel')));
+ let clear=document.getElementById('seatNoticeDismissAll');
+ if(!clear){clear=document.createElement('button');clear.id='seatNoticeDismissAll';clear.type='button';clear.className='nb';clear.style.cssText='margin:0 0 3px 5px;padding:2px 8px;font-size:12px;min-height:0';b.after(clear)}
+ clear.textContent=label('關閉所有通知','Dismiss all notifications');clear.hidden=!visible().length;clear.disabled=roNow();clear.onclick=()=>dismissAll();
 }
 function details(){
  document.getElementById('seatNoticePanel')?.remove();
+ if(view!=='seat'||!visible().length){paint();return}
  const room=S,p=document.createElement('section');p.id='seatNoticePanel';p.dataset.room=room.id;p.setAttribute('aria-label',label('計分摘要','Scoring summary'));
  p.style.cssText='position:fixed;right:12px;top:70px;max-height:70vh;overflow:auto;width:min(360px,90vw);z-index:900;background:#211636;color:white;border:1px solid #8e78aa;border-radius:12px;padding:12px';
  const h=document.createElement('b');h.textContent=label('計分摘要','Scoring summary');p.append(h);
  const close=document.createElement('button');close.className='nb';close.textContent=L10N()?'Close':'關閉';close.onclick=()=>{p.remove();paint();document.getElementById('seatNoticeSummary')?.focus()};p.append(close);
- for(const n of list()){
+ if(visible().length){const clear=document.createElement('button');clear.type='button';clear.className='nb';clear.textContent=label('關閉所有通知','Dismiss all notifications');clear.disabled=roNow();clear.onclick=()=>dismissAll(room);p.append(clear)}
+ for(const n of visible()){
   const row=document.createElement('div');row.style.cssText='padding:8px 0;border-top:1px solid #ffffff25';
   const text=document.createElement('p');text.textContent=n.kind==='job'?(S.students.find(s=>s.id===n.sid)?.name||'')+' · '+label('選擇職業','Choose a job'):LoUI(n.text);row.append(text);
   const b=document.createElement('button');b.className='nb';b.textContent=n.kind==='event'||n.kind==='job'?(L10N()?'Review':'處理'):(L10N()?'Dismiss':'移除');
@@ -85,6 +97,54 @@ const rs=renderSeat;renderSeat=function(){const r=rs.apply(this,arguments);paint
 const un=undo;undo=function(){const rec=mgTop(),room=rec&&DB.rooms.find(r=>r.id===rec.rid),r=un.apply(this,arguments);if(r&&room){if(rec.seatNoticeIds)room.seatNotices=(room.seatNotices||[]).filter(n=>!rec.seatNoticeIds.includes(n.id));if(rec.seatResolved)(room.seatNotices||(room.seatNotices=[])).push(rec.seatResolved);save();paint()}return r};
 let language=L10N();setInterval(()=>{if(language===L10N())return;language=L10N();const open=!!document.getElementById('seatNoticePanel');paint();if(open)details()},200);
 const changeLanguage=window.__i18n?.set;if(changeLanguage)window.__i18n.set=function(){if(document.getElementById('seatNoticePanel'))sessionStorage.setItem('seat-summary-language',S.id);return changeLanguage.apply(this,arguments)};
+// Whole-class deductions use the same rule, history and Undo path as individual deductions.
+function classDeduct(){
+ if(roNow()||!S.students.length)return;
+ const room=S;
+ modal('<h2>'+label('全班扣分','Deduct from whole class')+'</h2><p>'+label('套用至這班全部學生，包括尚未入座的學生。','Applies to every student in this class, including unseated students.')+'</p><label>'+label('扣分原因','Deduction reason')+' <select id="classDeductRule"></select></label><p id="classDeductSummary"></p><button class="nb" id="classDeductCancel">'+label('取消','Cancel')+'</button> <button class="nb" id="classDeductApply">'+label('套用全班扣分','Apply class deduction')+'</button>',()=>{
+  const select=document.getElementById('classDeductRule'),apply=document.getElementById('classDeductApply');
+  room.pens.forEach((r,i)=>select.add(new Option(r.n+' −'+r.e,String(i))));
+  select.value=String(Math.min(actP,room.pens.length-1));
+  const update=()=>{const rule=room.pens[+select.value],valid=rule&&Number.isFinite(+rule.e)&&+rule.e>0;
+   apply.disabled=!valid||roNow();
+   document.getElementById('classDeductSummary').textContent=!valid?label('請先設定扣分項目','Set up a deduction rule first'):room.penNoScore?label('目前設定為只記錄行為，不扣分數或金幣。','Current setting: record behaviour only, without deducting points or coins.'):label('全班 '+room.students.length+' 人，每人扣 '+rule.e+' 分。','All '+room.students.length+' students: deduct '+rule.e+' points each.');};
+  select.onchange=update;update();
+  document.getElementById('classDeductCancel').onclick=closeM;
+  apply.onclick=()=>{
+   if(S!==room||roNow()||apply.disabled)return;
+   const index=+select.value,rule=room.pens[index];if(!rule||!Number.isFinite(+rule.e)||+rule.e<=0)return;
+   apply.disabled=true;const previous=actP;actP=index;closeM();
+   try{awardMany(room.students.slice(),-Number(rule.e),label('全班扣分：','Class deduction: ')+rule.n)}finally{actP=previous;render()}
+  };
+ });
+}
+const dock=renderDock;renderDock=function(){
+ const result=dock.apply(this,arguments);
+ if((view==='seat'&&!seatEdit)||view==='class'){
+  const host=document.getElementById('dock');
+  if(host){
+   let all=host.querySelector('#allBtn');
+   if(!all){all=document.createElement('button');all.type='button';all.id='allBtn';all.className='nb';const before=host.querySelector('#classDeductOpen,#undoBtn');if(before)before.before(all);else host.append(all)}
+   const reward=S.rewards[actR];
+   all.textContent=label('全班加分','Award whole class')+(reward?' +'+reward.e:'');
+   all.disabled=roNow()||!S.students.length||!reward;
+   all.onclick=()=>{
+    if(roNow()||!S.students.length)return;
+    const current=S.rewards[actR];if(!current||!Number.isFinite(+current.e)||+current.e<0)return;
+    const students=S.students.slice(),previous=mgTop(),snapshots=new Map(students.map(st=>[st.id,{exp:st.exp,coins:st.coins,stk:st.stk,day:st.day,dn:st.dn,tot:st.tot,wk:st.wk?{...st.wk}:null,petExp:st.pet?st.pet.exp:undefined}]));
+    awardMany(students,Number(current.e),label('全班 ','Whole class ')+current.n);
+    const record=mgTop();if(record&&record!==previous&&record.rid===S.id)for(const entry of record.list||[]){const snap=snapshots.get(entry.id);if(snap)entry.snap=snap}
+    render();
+   };
+  }
+  if(host&&!document.getElementById('classDeductOpen')){
+   const button=document.createElement('button');button.type='button';button.id='classDeductOpen';button.className='nb';button.textContent=label('全班扣分','Deduct whole class');button.disabled=roNow()||!S.students.length;button.onclick=classDeduct;
+   const before=host.querySelector('#undoBtn');if(before)before.before(button);else host.append(button);
+  }
+ }
+ return result;
+};
+renderDock();
 paint();
 if(sessionStorage.getItem('seat-summary-language')===S.id){sessionStorage.removeItem('seat-summary-language');if(view==='seat')details()}
 })();
