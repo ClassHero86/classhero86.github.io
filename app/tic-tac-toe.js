@@ -80,6 +80,7 @@
     cell: ['第 {row} 列，第 {col} 格：{value}', 'Row {row}, column {col}: {value}'], empty: ['空格', 'empty'],
     note: ['老師操作棋盤；獲勝隊伍每位成員會自動加 1 分。', 'Teacher-operated board. Every member of the winning team gets +1 point automatically.'],
     rewardLine: ['全隊每位同學 +{n} 分', 'Every team member gets +{n} point'],
+    rewardNoMembers: ['此隊沒有名單成員，未加分。', 'No roster members on this team — no points awarded.'],
     rewardOk: ['知道', 'Got it']
   };
   const english = () => {
@@ -208,15 +209,25 @@
     if (!game.winner || game.rewarded) return;
     game.rewarded = true;
     const mark = game.winner, team = teamName(mark), ids = groups[mark] || [];
-    const all = (root.S && Array.isArray(root.S.students)) ? root.S.students : [];
+    // APPMAIN 用頂層 let S（唔係 window.S），所以要用同 currentRoster 一樣嘅裸名存取。
+    let classData = null;
+    try { classData = (typeof S !== 'undefined' && S) ? S : null; } catch (_) {}
+    const all = classData && Array.isArray(classData.students) ? classData.students : [];
     const list = all.filter(student => student && ids.includes(String(student.id)));
+    const names = list.map(student => String(student.name || '').trim()).filter(Boolean);
     if (list.length && typeof root.awardMany === 'function') {
       try { root.awardMany(list, REWARD_POINTS, text('win', {team: team})); } catch (_) {}
     }
+    try { close(); } catch (_) {}
     try { if (typeof root.confetti === 'function') root.confetti(120); } catch (_) {}
-    const line = list.length ? text('rewardLine', {n: REWARD_POINTS}) : text('noMembers');
+    const line = list.length ? text('rewardLine', {n: REWARD_POINTS}) : text('rewardNoMembers');
+    const who = names.length
+      ? '<p style="text-align:center;font-size:1.05em;line-height:1.7;margin:0 0 8px;overflow-wrap:anywhere">'
+        + rewardEsc(names.join(english() ? ', ' : '、')) + '</p>'
+      : '';
     const html = '<div style="text-align:center;font-size:clamp(40px,10vw,72px);line-height:1.1">🏆</div>'
       + '<h2 style="text-align:center;margin:8px 0 6px">' + text('win', {team: rewardEsc(team)}) + '</h2>'
+      + who
       + '<p style="text-align:center;font-size:1.15em;font-weight:800;margin:0 0 10px">' + rewardEsc(line) + '</p>'
       + '<div class="row" style="justify-content:center"><button class="nb" id="ttt-reward-ok">' + text('rewardOk') + '</button></div>';
     if (typeof root.modal === 'function') {
@@ -238,8 +249,8 @@
     button.addEventListener('click', () => {
       if (!sameRoster() || !started || !play(game, index)) return;
       render();
-      if (game.winner) awardWin();
-      if (game.winner || game.draw) get('reset').focus();
+      if (game.winner) { awardWin(); return; }   // awardWin 會關閉棋盤並彈結果
+      if (game.draw) get('reset').focus();
       else get('correct').focus();
     });
     board.appendChild(button); return button;
