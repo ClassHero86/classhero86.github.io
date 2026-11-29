@@ -4,7 +4,7 @@
   const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
   function createGame(starter = 'X', random = Math.random) {
     const first = starter === 'random' ? (random() < .5 ? 'X' : 'O') : starter === 'O' ? 'O' : 'X';
-    return { cells: Array(9).fill(null), turn: first, first, phase: 'question', winner: null, winning: [], draw: false };
+    return { cells: Array(9).fill(null), turn: first, first, phase: 'question', winner: null, winning: [], draw: false, rewarded: false };
   }
   function answer(game, correct) {
     if (game.phase !== 'question' || game.winner || game.draw) return false;
@@ -78,7 +78,9 @@
     localGroups: ['此處分組只用於這個遊戲，不會更改班級原有分組或學生資料。', 'These teams are only for this game. Existing class groups and student data are unchanged.'],
     rosterChanged: ['班級或學生名單已變更，請確認分組後重新開始。', 'The class or roster has changed. Check the teams and start again.'],
     cell: ['第 {row} 列，第 {col} 格：{value}', 'Row {row}, column {col}: {value}'], empty: ['空格', 'empty'],
-    note: ['老師操作棋盤；本遊戲不會自動加減學生分數。', 'Teacher-operated board. This game does not change student scores.']
+    note: ['老師操作棋盤；獲勝隊伍每位成員會自動加 1 分。', 'Teacher-operated board. Every member of the winning team gets +1 point automatically.'],
+    rewardLine: ['全隊每位同學 +{n} 分', 'Every team member gets +{n} point'],
+    rewardOk: ['知道', 'Got it']
   };
   const english = () => {
     try {
@@ -197,6 +199,38 @@
     if (!syncRoster()) return true;
     render(); get('reset').focus(); return false;
   }
+  // 獲勝獎勵：每位隊員 +REWARD_POINTS（經 APPMAIN 正式 awardMany → save，expired 會被外殼攔）。
+  const REWARD_POINTS = 1;
+  function rewardEsc(value) {
+    return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function awardWin() {
+    if (!game.winner || game.rewarded) return;
+    game.rewarded = true;
+    const mark = game.winner, team = teamName(mark), ids = groups[mark] || [];
+    const all = (root.S && Array.isArray(root.S.students)) ? root.S.students : [];
+    const list = all.filter(student => student && ids.includes(String(student.id)));
+    if (list.length && typeof root.awardMany === 'function') {
+      try { root.awardMany(list, REWARD_POINTS, text('win', {team: team})); } catch (_) {}
+    }
+    try { if (typeof root.confetti === 'function') root.confetti(120); } catch (_) {}
+    const line = list.length ? text('rewardLine', {n: REWARD_POINTS}) : text('noMembers');
+    const html = '<div style="text-align:center;font-size:clamp(40px,10vw,72px);line-height:1.1">🏆</div>'
+      + '<h2 style="text-align:center;margin:8px 0 6px">' + text('win', {team: rewardEsc(team)}) + '</h2>'
+      + '<p style="text-align:center;font-size:1.15em;font-weight:800;margin:0 0 10px">' + rewardEsc(line) + '</p>'
+      + '<div class="row" style="justify-content:center"><button class="nb" id="ttt-reward-ok">' + text('rewardOk') + '</button></div>';
+    if (typeof root.modal === 'function') {
+      try {
+        root.modal(html, () => {
+          const ok = document.getElementById('ttt-reward-ok');
+          if (ok) { ok.onclick = () => { if (typeof root.closeM === 'function') root.closeM(); }; ok.focus(); }
+        });
+      } catch (_) {}
+    } else if (typeof root.toast === 'function') {
+      try { root.toast('🏆 ' + team); } catch (_) {}
+    }
+    try { if (typeof root.render === 'function') root.render(); } catch (_) {}
+  }
   const board = dialog.querySelector('.ttt-board');
   const cells = Array.from({length: 9}, (_, index) => {
     const button = document.createElement('button');
@@ -204,6 +238,7 @@
     button.addEventListener('click', () => {
       if (!sameRoster() || !started || !play(game, index)) return;
       render();
+      if (game.winner) awardWin();
       if (game.winner || game.draw) get('reset').focus();
       else get('correct').focus();
     });
