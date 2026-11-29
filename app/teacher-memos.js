@@ -100,7 +100,7 @@
  function noteRows(box,entries){for(const item of entries){const row=element('article');row.className='memo-row';row.append(element('strong',noteMeta(item)),element('p',item.text));const editButton=button(t('編輯','Edit'),()=>edit(item));const del=button(t('刪除','Delete'),()=>{if(!writable())return;const v=state();v.items=v.items.filter(x=>x.id!==item.id);if(persist(v))list(mode==='all');});editButton.disabled=del.disabled=!writable();row.append(editButton,del);box.append(row);}}
  function list(all=false){
   if(!room())return;const box=shell(t(all?'所有事項':'今日備忘',all?'All items':'Today’s memos'),all?'all':'today');
-  const add=button(t('新增事項','Add item'),()=>newItem(),'memo-add');add.disabled=!writable();box.append(element('p',t('📌 呢度記低今日要追收／要做嘅事；開備忘或者每日都會提你一次。','📌 Note what to chase or do today — you’ll be reminded when you open memos and once a day.')),add);if(all||hasRecords(state()))box.append(button(t(all?'今日備忘':'所有事項',all?'Today’s memos':'All items'),()=>list(!all),'memo-all'));
+  const add=button(t('新增事項','Add item'),()=>newItem(),'memo-add');add.disabled=!writable();box.append(element('p',t('📌 在這裡記下今天要追收或要完成的事，開啟備忘或每天都會提醒你一次。','📌 Note what to chase or do today — you’ll be reminded when you open memos and once a day.')),add);if(all||hasRecords(state()))box.append(button(t(all?'今日備忘':'所有事項',all?'Today’s memos':'All items'),()=>list(!all),'memo-all'));
   const v=state(),notes=v.items.filter(x=>all||x.date===day()).sort((a,b)=>a.date.localeCompare(b.date));
   noteRows(box,notes);const homework=all?v.homework.filter(x=>!x.completedAt):pending(v,day());
   if(homework.length){box.append(element('h3',t('功課追收 · 未收回','Homework follow-up · Pending')));homeworkRows(box,homework,false);}
