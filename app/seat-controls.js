@@ -272,8 +272,24 @@
  html body.fcC #sg.ch-readable .seat .snm{left:5%;right:5%;bottom:13px;height:33px!important;max-height:33px;border-radius:7px;box-shadow:0 2px 0 #9b7146}
  html body.fcC #sg.ch-readable .seat .sav{bottom:47px}
  html body.fcC #sg:is(.ch-projector,.ch-readable) .seat.picked{border-color:var(--cyan,#1aa6d6);box-shadow:inset 0 0 0 3px #1aa6d688}
+
+
+ /* Keep the entire classroom stationary while teachers award any row. */
+ html.ch-seat-viewport,html.ch-seat-viewport body{overflow:hidden!important;overscroll-behavior:none}
+ html.ch-seat-viewport #app main{padding-bottom:0!important;overflow:visible!important}
+ html.ch-seat-viewport #v-seat .board{box-sizing:border-box;position:relative;width:clamp(160px,42vw,480px)!important;max-width:95%;height:28px!important;min-height:28px!important;margin:4px auto!important;display:flex;align-items:center;justify-content:center;line-height:1;font-size:14px!important;font-weight:950;border:3px solid #9e713e;border-radius:8px;background:#285940;color:#fff8d8;box-shadow:inset 0 0 0 1px #d8b270,0 2px 0 #65452b}
+ @media(max-height:560px){html.ch-seat-viewport #v-seat .board{height:23px!important;min-height:23px!important;font-size:12px!important;margin:2px auto!important}}
+ /* All viewport sizes share one proportional furniture layout. */
+ html body.fcC #sg.ch-projector .seat{min-width:0!important;min-height:0!important}
+ html body.fcC #sg.ch-projector .seat .sav{top:var(--fit-stat-height)!important;bottom:34%!important}
+ html body.fcC #sg.ch-projector .seat .snm{font-size:var(--fit-name,var(--read-name))!important;max-height:none;line-height:1.04!important}
+ html body.fcC #sg.ch-projector .seat .slv>span:first-child{left:1px;top:0;padding:0 1px;max-width:46%}
+ html body.fcC #sg.ch-projector .seat .slv>span:last-child{right:1px;top:0;padding:0 1px;max-width:52%}
+ html body.fcC #sg.ch-projector .seat .sinfo{top:var(--fit-stat-height);width:12px;height:12px;font-size:9px;line-height:10px}
+ html body.fcC #sg.ch-projector .seat::before{top:var(--ch-chair-top,17%);height:var(--ch-chair-height,76%)}
  `;document.head.append(style);
  let queued=false;
+ const budgetWatched=new WeakSet(),budgetObserver=typeof ResizeObserver==='function'?new ResizeObserver(schedule):null;
  const artBounds=new Map();
  function opaqueBounds(img){
   if(!img.complete||!img.naturalWidth){if(!img.__chSeatLoad){img.__chSeatLoad=true;img.addEventListener('load',schedule,{once:true});}return null;}
@@ -298,29 +314,52 @@
   // Bottom alignment places the solid artwork on the chair seat; no bitmap is cropped.
   place();
   group.dataset.chSeatFit='visible-bottom';
-  const seat=box.closest('.seat'),chairH=Math.max(48,(b.b-b.y)*scale*1.08);seat.style.setProperty('--ch-chair-height',chairH+'px');seat.style.setProperty('--ch-chair-top',(box.offsetTop+h-chairH*.77)+'px');
+  const seat=box.closest('.seat'),chairH=Math.max(1,(b.b-b.y)*scale*1.08);seat.style.setProperty('--ch-chair-height',chairH+'px');seat.style.setProperty('--ch-chair-top',(box.offsetTop+h-chairH*.77)+'px');
  }}
  function fillArt(grid){for(const img of grid.querySelectorAll('.seat .sav>img')){
-  if(!/^data:image\/(png|webp|jpeg);/i.test(img.src))continue;
-  if(!img.complete||!img.naturalWidth){if(!img.__chArtLoad){img.__chArtLoad=true;img.addEventListener('load',schedule,{once:true});}continue;}
-  let b=artBounds.get(img.src);if(b===undefined){const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const ctx=c.getContext('2d',{willReadFrequently:true});if(!ctx)continue;ctx.drawImage(img,0,0);const d=ctx.getImageData(0,0,c.width,c.height).data;let l=c.width,t=c.height,r=-1,z=-1;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>0){l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x);z=Math.max(z,y);}const p=3;b=r<0?null:{x:Math.max(0,l-p),y:Math.max(0,t-p),r:Math.min(c.width,r+p+1),b:Math.min(c.height,z+p+1)};artBounds.set(img.src,b);}
-  if(!b)continue;const box=img.parentElement;const w=box.clientWidth,h=box.clientHeight;if(!w||!h)continue;const scale=Math.min(w/(b.r-b.x),h/(b.b-b.y));box.style.overflow='hidden';img.__chTrim=true;for(const [key,value] of Object.entries({position:'absolute',width:img.naturalWidth*scale+'px',height:img.naturalHeight*scale+'px','max-width':'none',left:((w-(b.r-b.x)*scale)/2-b.x*scale)+'px',top:((h-(b.b-b.y)*scale)/2-b.y*scale)+'px'}))img.style.setProperty(key,value,'important');
+  // File-backed and user-imported artwork both have transparent canvas padding.
+  const b=opaqueBounds(img);if(!b)continue;const box=img.parentElement,w=box.clientWidth,h=box.clientHeight;if(!w||!h)continue;
+  const scale=Math.min(w/(b.r-b.x),h/(b.b-b.y));box.style.overflow='hidden';img.__chTrim=true;
+  for(const [key,value] of Object.entries({position:'absolute',width:img.naturalWidth*scale+'px',height:img.naturalHeight*scale+'px','max-width':'none',margin:'0',left:((w-(b.r-b.x)*scale)/2-b.x*scale)+'px',top:(h-b.b*scale)+'px'}))img.style.setProperty(key,value,'important');
+  const seat=box.closest('.seat'),chairH=Math.max(1,(b.b-b.y)*scale*1.08);seat.style.setProperty('--ch-chair-height',chairH+'px');seat.style.setProperty('--ch-chair-top',(box.offsetTop+h-chairH*.77)+'px');
  }}
 
- function fit(){queued=false;const grid=document.getElementById('sg');if(!grid)return;const width=parseFloat(grid.style.getPropertyValue('--cw'))||grid.querySelector('.seat')?.getBoundingClientRect().width||0;const narrow=width>0&&width<90;grid.classList.toggle('ch-readable',narrow);grid.classList.toggle('ch-projector',!narrow&&width>=90);if(!narrow&&width>=90){
- const columns=typeof S!=='undefined'&&S.grid?S.grid.c:1;const gap=parseFloat(getComputedStyle(grid).columnGap)||3;const wrap=grid.parentElement;const actualWidth=Math.floor((wrap.clientWidth-gap*(columns-1))/columns);const rows=typeof S!=='undefined'&&S.grid?S.grid.r:1;let height=parseFloat(grid.style.getPropertyValue('--ch'))||100;const vp=window.visualViewport;let bottom=Math.min(innerHeight,vp?vp.offsetTop+vp.height:innerHeight)-6;const dock=document.getElementById('dock');if(dock&&getComputedStyle(dock).display!=='none'){const d=dock.getBoundingClientRect();if(d.height&&d.top>0&&d.top<bottom)bottom=d.top-6;}let below=0;for(let e=wrap.nextElementSibling;e;e=e.nextElementSibling){const cs=getComputedStyle(e);if(cs.display!=='none')below+=e.getBoundingClientRect().height+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0);}height=Math.max(40,Math.floor((bottom-grid.getBoundingClientRect().top-below-gap*(rows-1))/rows));grid.style.setProperty('--ch',height+'px');grid.style.gridTemplateRows='repeat('+rows+','+height+'px)';
- const cw=Math.max(width,actualWidth),art=cw-8,textWidth=Math.max(20,cw*.8-10);
- grid.style.setProperty('--cw',cw+'px');grid.style.gridTemplateColumns='repeat('+columns+','+cw+'px)';grid.style.setProperty('--read-art',art+'px');
- let longest=3;for(const name of grid.querySelectorAll('.snm'))longest=Math.max(longest,[...name.textContent].reduce((n,c)=>n+(/[\u0000-\u00ff]/.test(c)?0.55:1),0));
- const nf=Math.max(11,Math.min(height*.19,textWidth/Math.max(longest,3),(height*.28-4)/1.5));
- grid.style.setProperty('--read-name',nf+'px');grid.style.setProperty('--read-level',Math.max(11,Math.min(height*.1,textWidth/10))+'px');
- fillArt(grid);
- }for(const info of grid.querySelectorAll('.sinfo')){info.setAttribute('role','button');info.tabIndex=0;info.setAttribute('aria-label',document.documentElement.classList.contains('i18n-en')?'Student details':'學生詳細資料');info.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();info.click();}};}if(narrow){for(const img of grid.querySelectorAll('.sav>img'))if(img.__chTrim){for(const key of ['position','width','height','max-width','left','top'])img.style.removeProperty(key);img.parentElement.style.overflow='';img.__chTrim=false;}const rows=typeof S!=='undefined'&&S.grid?S.grid.r:1,gap=parseFloat(getComputedStyle(grid).rowGap)||3;const height=Math.max(128,Math.min(parseFloat(grid.style.getPropertyValue('--ch'))||128,Math.floor((innerHeight-6-grid.getBoundingClientRect().top-gap*(rows-1))/rows)));grid.style.setProperty('--ch',height+'px');if(typeof S!=='undefined'&&S.grid)grid.style.gridTemplateRows='repeat('+S.grid.r+','+height+'px)';}fitCharacterGroups(grid);}
+ // The viewport budget is owned here; readability must never enlarge a fitted row.
+ function fit(){
+  queued=false;const active=!!document.querySelector('#v-seat.on');document.documentElement.classList.toggle('ch-seat-viewport',active);const grid=document.getElementById('sg');if(!active||!grid||!grid.offsetWidth||typeof S==='undefined')return;if(scrollY||scrollX)window.scrollTo(0,0);
+  const wrap=grid.parentElement,cs=getComputedStyle(wrap),vp=window.visualViewport;
+  const columns=Math.max(1,S.grid?.c||1),rows=Math.max(1,S.grid?.r||1);
+  let bottom=Math.min(innerHeight,vp?vp.offsetTop+vp.height:innerHeight)-6;
+  const dock=document.getElementById('dock');if(dock&&getComputedStyle(dock).display!=='none'){const r=dock.getBoundingClientRect();if(r.height&&r.top>0)bottom=Math.min(bottom,r.top-6);}
+  let below=(parseFloat(cs.paddingBottom)||0)+(parseFloat(cs.marginBottom)||0);
+  for(let e=wrap.nextElementSibling;e;e=e.nextElementSibling){if(budgetObserver&&!budgetWatched.has(e)){budgetWatched.add(e);budgetObserver.observe(e);}const s=getComputedStyle(e);if(s.display==='none'||s.position==='absolute'||s.position==='fixed')continue;below+=e.getBoundingClientRect().height+(parseFloat(s.marginTop)||0)+(parseFloat(s.marginBottom)||0);}
+  const availableWidth=wrap.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0);
+  const availableHeight=bottom-grid.getBoundingClientRect().top-below;
+  const gap=Math.max(0,Math.min(6,Math.floor(Math.min(availableWidth/columns,availableHeight/rows)*.04)));
+  const width=Math.max(1,Math.floor((availableWidth-gap*(columns-1))/columns));
+  const height=Math.max(1,Math.floor((availableHeight-gap*(rows-1))/rows));
+  grid.classList.remove('ch-readable');grid.classList.add('ch-projector');
+  grid.style.setProperty('--cw',width+'px');grid.style.setProperty('--ch',height+'px');grid.style.gap=gap+'px';
+  grid.style.gridTemplateColumns='repeat('+columns+','+width+'px)';grid.style.gridTemplateRows='repeat('+rows+','+height+'px)';
+  const level=Math.max(1,Math.min(12,height*.12,width/11));
+  grid.style.setProperty('--read-level',level+'px');grid.style.setProperty('--fit-stat-height',(level*1.2+1)+'px');
+  grid.style.setProperty('--read-name',Math.max(1,Math.min(32,height*.22,width*.24))+'px');
+  // Measure each complete name, including wrapped long names, instead of shrinking the whole class.
+  for(const name of grid.querySelectorAll('.snm')){
+   name.style.fontSize='';name.style.removeProperty('--fit-name');
+   let lo=1,hi=Math.max(1,Math.min(32,height*.22,width*.24));
+   const range=document.createRange();range.selectNodeContents(name);
+   for(let i=0;i<9;i++){const mid=(lo+hi)/2;name.style.setProperty('--fit-name',mid+'px');const r=range.getBoundingClientRect();if(r.width<=name.clientWidth-2&&r.height<=name.clientHeight-2)lo=mid;else hi=mid;}
+   name.style.setProperty('--fit-name',lo+'px');name.title=name.textContent;
+  }
+  for(const info of grid.querySelectorAll('.sinfo')){info.setAttribute('role','button');info.tabIndex=0;info.setAttribute('aria-label',document.documentElement.classList.contains('i18n-en')?'Student details':'學生詳細資料');info.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();info.click();}};}
+  fillArt(grid);fitCharacterGroups(grid);
+ }
  function schedule(){if(!queued){queued=true;requestAnimationFrame(fit);}}
  const originalInstall=window.CH_SEAT_CONTROLS?.install;
  if(originalInstall)window.CH_SEAT_CONTROLS.install=function(){const result=originalInstall.apply(this,arguments);wrap();return result;};
  let wrapped=false;function wrap(){if(wrapped||typeof seatZoom!=='function')return;wrapped=true;const original=seatZoom;seatZoom=function(){const result=original.apply(this,arguments);fit();return result;};schedule();}
  function observeSeats(){new MutationObserver(()=>{wrap();schedule();}).observe(document.body,{childList:true,subtree:true});wrap();schedule();}
  if(document.body)observeSeats();else document.addEventListener('DOMContentLoaded',observeSeats,{once:true});
- addEventListener('resize',schedule);wrap();schedule();
+ addEventListener('resize',schedule);if(window.visualViewport){visualViewport.addEventListener('resize',schedule);visualViewport.addEventListener('scroll',schedule);}document.fonts?.ready.then(schedule);wrap();schedule();
 })();
