@@ -47,608 +47,874 @@ window.CH_CHARACTER_ART_V1={
       }
     },
     "fl1": {
-      "src": "character-art-v1/fl1.png?v=a1f93fa9a73b",
-      "sha256": "a1f93fa9a73b3c345109e12f2ea33fbac5d4809c1efbdac6e5146f1def5d7e44",
+      "src": "character-art-v1/fl1.png?v=2b57d28ed575",
+      "sha256": "2b57d28ed5759d99e07760271b7fc2b011a04e094bbc8a26af5eee39ccfbf17c",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.22,
-        "wx": 0.7,
-        "wy": 0.66,
-        "bx": 0.49,
-        "by": 0.56,
-        "px": 0.82,
-        "py": 0.86,
-        "s": 0.6
+        "hx": 0.48028,
+        "hy": 0.335257,
+        "wx": 0.249781,
+        "wy": 0.603284,
+        "bx": 0.489921,
+        "by": 0.620818,
+        "px": 0.900088,
+        "py": 0.828101,
+        "s": 0.908151
       },
       "slotScale": {
-        "hat": 0.42
+        "hat": 0.887733
       },
       "hatFit": {
-        "width": 0.54,
-        "baseY": 0.3907142857142858
-      }
+        "width": 0.616442,
+        "baseY": 0.335257
+      },
+      "body": {
+        "cx": 0.489921,
+        "top": 0.136742,
+        "feet": 0.828101,
+        "headWidth": 0.550394
+      },
+      "sourceSha256": "ffb1e8e116ffb2712c071c9e3d2af7cc0a8b444801cf85eb33ef8647ac00a7a5"
     },
     "fl2": {
-      "src": "character-art-v1/fl2.png?v=44ef410efb9f",
-      "sha256": "44ef410efb9f343b3629fb41edc7373615ef9806aa80c2404409f75be472267b",
+      "src": "character-art-v1/fl2.png?v=ea493b111797",
+      "sha256": "ea493b1117978396fe9bc771a7094b92053f078751799a22f2999719fa15958b",
       "anchor": {
-        "hx": 0.51,
-        "hy": 0.29,
-        "wx": 0.67,
-        "wy": 0.65,
-        "bx": 0.5,
-        "by": 0.56,
-        "px": 0.84,
-        "py": 0.84,
-        "s": 0.58
+        "hx": 0.490091,
+        "hy": 0.408796,
+        "wx": 0.310213,
+        "wy": 0.591204,
+        "bx": 0.490091,
+        "by": 0.597738,
+        "px": 0.900152,
+        "py": 0.78069,
+        "s": 0.825
       },
       "slotScale": {
-        "hat": 0.42
+        "hat": 0.806452
       },
       "hatFit": {
-        "width": 0.58,
-        "baseY": 0.41928571428571426
-      }
+        "width": 0.56,
+        "baseY": 0.408796
+      },
+      "body": {
+        "cx": 0.490091,
+        "top": 0.304252,
+        "feet": 0.78069,
+        "headWidth": 0.5
+      },
+      "sourceSha256": "3ff6594b0e8506959505d705b87b72c5e55666ee9ebdd495baa7392bd0f1fe0b"
     },
     "fl3": {
-      "src": "character-art-v1/fl3.png?v=2572fc63edc4",
-      "sha256": "2572fc63edc47d042de583e11c57cda1cc06945ce317ae13d3033eab91604a86",
+      "src": "character-art-v1/fl3.png?v=e73fa0847256",
+      "sha256": "e73fa0847256529d6c42e7e12cfd88bec7898bd3cb9f79a42ca93b9433c52b2e",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.31,
-        "wx": 0.62,
-        "wy": 0.61,
-        "bx": 0.49,
-        "by": 0.56,
-        "px": 0.84,
-        "py": 0.78,
-        "s": 0.54
+        "hx": 0.490091,
+        "hy": 0.421864,
+        "wx": 0.640244,
+        "wy": 0.597738,
+        "bx": 0.5,
+        "by": 0.604272,
+        "px": 0.831555,
+        "py": 0.761088,
+        "s": 0.643902
       },
       "slotScale": {
-        "hat": 0.4
+        "hat": 0.629426
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.437073,
+        "baseY": 0.421864
+      },
+      "body": {
+        "cx": 0.5,
+        "top": 0.330388,
+        "feet": 0.761088,
+        "headWidth": 0.390244
+      },
+      "sourceSha256": "40c5e61335f19b307d9a0742105e5381ae66f6439a7f366c8d50395c12efdf9f"
     },
     "fl4": {
-      "src": "character-art-v1/fl4.png?v=3844ffd77d64",
-      "sha256": "3844ffd77d646b7eb3b089d28ebbc8b20ea0ed2dd76f3cd6d59fb41ff19d728a",
+      "src": "character-art-v1/fl4.png?v=184297279799",
+      "sha256": "1842972797992cb88afe62e768bf10d5958443578b2ba3d2c2f630fb4ad3c41b",
       "anchor": {
         "hx": 0.5,
-        "hy": 0.24,
-        "wx": 0.7,
-        "wy": 0.52,
+        "hy": 0.395728,
+        "wx": 0.339939,
+        "wy": 0.58467,
         "bx": 0.5,
-        "by": 0.49,
-        "px": 0.84,
-        "py": 0.85,
-        "s": 0.48
+        "by": 0.604272,
+        "px": 0.788872,
+        "py": 0.800293,
+        "s": 0.560899
       },
       "slotScale": {
-        "hat": 0.4
+        "hat": 0.548289
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.380732,
+        "baseY": 0.395728
+      },
+      "body": {
+        "cx": 0.5,
+        "top": 0.310786,
+        "feet": 0.800293,
+        "headWidth": 0.339939
+      },
+      "sourceSha256": "b5fd6cdf5bb1149755df9d30873b62ca768d890089a5944b4638d23072bf18c6"
     },
     "fl5": {
-      "src": "character-art-v1/fl5.png?v=cbf6a464f438",
-      "sha256": "cbf6a464f438be9c4b11dd265b0080ae6394b84c984e0dfd2d8ea91eee525494",
+      "src": "character-art-v1/fl5.png?v=3a1448e982cd",
+      "sha256": "3a1448e982cd2546321404416ce408b21d4965e4438e26d15b7f2b2ff325b062",
       "anchor": {
         "hx": 0.5,
-        "hy": 0.31,
-        "wx": 0.7,
-        "wy": 0.54,
+        "hy": 0.434932,
+        "wx": 0.339939,
+        "wy": 0.571602,
         "bx": 0.5,
-        "by": 0.5,
-        "px": 0.85,
-        "py": 0.85,
-        "s": 0.48
+        "by": 0.597738,
+        "px": 0.746189,
+        "py": 0.754554,
+        "s": 0.477896
       },
       "slotScale": {
-        "hat": 0.38
+        "hat": 0.467152
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.32439,
+        "baseY": 0.434932
+      },
+      "body": {
+        "cx": 0.5,
+        "top": 0.369592,
+        "feet": 0.754554,
+        "headWidth": 0.289634
+      },
+      "sourceSha256": "54d5fc266cc80c960b43ffafcfceede2a8978161ae447ccea25d116bf38c2461"
     },
     "st1": {
-      "src": "character-art-v1/st1.png?v=f0dfa98f280d",
-      "sha256": "f0dfa98f280d06f322743a7fe362973e0596de2104aad0757ceeae6345b51767",
+      "src": "character-art-v1/st1.png?v=c511ad5297f4",
+      "sha256": "c511ad5297f4d8e68ceb4c2b6a4bde6ab4f48200066f3a36115463c2d0080c37",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.23,
-        "wx": 0.26,
-        "wy": 0.6,
-        "bx": 0.5,
-        "by": 0.53,
-        "px": 0.82,
-        "py": 0.82,
-        "s": 0.58
+        "hx": 0.480183,
+        "hy": 0.402262,
+        "wx": 0.310213,
+        "wy": 0.58467,
+        "bx": 0.490091,
+        "by": 0.597738,
+        "px": 0.889482,
+        "py": 0.761088,
+        "s": 0.775953
       },
       "slotScale": {
-        "hat": 0.4
+        "hat": 0.758507
       },
       "hatFit": {
-        "width": 0.54,
-        "baseY": 0.3907142857142858
-      }
+        "width": 0.526707,
+        "baseY": 0.402262
+      },
+      "body": {
+        "cx": 0.490091,
+        "top": 0.238912,
+        "feet": 0.761088,
+        "headWidth": 0.470274
+      },
+      "sourceSha256": "a46d75a63730fc1931a14ee436f79144af00a8df0cc9986bf31bfd7c238a06ff"
     },
     "st2": {
-      "src": "character-art-v1/st2.png?v=dbd69d0a8fb4",
-      "sha256": "dbd69d0a8fb40f38b3b678cd6d013862276c757e19bb153f0e9d79c70a6b857d",
+      "src": "character-art-v1/st2.png?v=ca13f2b67eb5",
+      "sha256": "ca13f2b67eb56ca7862cfaba686b8f5021025c1d9f2de51b44b8478f44d0ab08",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.3,
-        "wx": 0.26,
-        "wy": 0.57,
-        "bx": 0.5,
-        "by": 0.53,
-        "px": 0.83,
-        "py": 0.84,
-        "s": 0.6
+        "hx": 0.490409,
+        "hy": 0.359438,
+        "wx": 0.270225,
+        "wy": 0.547052,
+        "bx": 0.500417,
+        "by": 0.609591,
+        "px": 0.829858,
+        "py": 0.851405,
+        "s": 0.66055
       },
       "slotScale": {
-        "hat": 0.42
+        "hat": 0.645699
       },
       "hatFit": {
-        "width": 0.58,
-        "baseY": 0.41928571428571426
-      }
+        "width": 0.448374,
+        "baseY": 0.359438
+      },
+      "body": {
+        "cx": 0.490409,
+        "top": 0.289157,
+        "feet": 0.851405,
+        "headWidth": 0.400334
+      },
+      "sourceSha256": "49313fce75e338e1a1412bf0a4209bdd082c54eb0f7166ed7b3ee47624bda4ce"
     },
     "st3": {
-      "src": "character-art-v1/st3.png?v=7d7bbb75bee0",
-      "sha256": "7d7bbb75bee01f1d2b79ceaec4ad681290df528884209f162cf9ad084564029e",
+      "src": "character-art-v1/st3.png?v=2a0579ea28b3",
+      "sha256": "2a0579ea28b3ab56753bee1042865024115e25f9f7ea0c913097c97a5d9efeba",
       "anchor": {
-        "hx": 0.49,
-        "hy": 0.32,
-        "wx": 0.27,
-        "wy": 0.58,
-        "bx": 0.49,
-        "by": 0.54,
-        "px": 0.84,
-        "py": 0.77,
-        "s": 0.52
+        "hx": 0.490091,
+        "hy": 0.38266,
+        "wx": 0.289634,
+        "wy": 0.545466,
+        "bx": 0.490091,
+        "by": 0.591204,
+        "px": 0.778963,
+        "py": 0.787224,
+        "s": 0.560899
       },
       "slotScale": {
-        "hat": 0.38
+        "hat": 0.548289
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.380732,
+        "baseY": 0.38266
+      },
+      "body": {
+        "cx": 0.490091,
+        "top": 0.330388,
+        "feet": 0.787224,
+        "headWidth": 0.339939
+      },
+      "sourceSha256": "13220f1d6b1d490a3fc3abbf947d345f317480a8336207750a9d39a8d90cc2b1"
     },
     "st4": {
-      "src": "character-art-v1/st4.png?v=2a8b16c6274e",
-      "sha256": "2a8b16c6274eae5420e44feae280ccce4f6471c425c87d160d17c7585aa274bc",
+      "src": "character-art-v1/st4.png?v=252184bdb540",
+      "sha256": "252184bdb5406a4adc0f0e3c6f2615259ede342fd6b0ea49c5a35363acb3bddd",
       "anchor": {
-        "hx": 0.51,
-        "hy": 0.24,
-        "wx": 0.26,
-        "wy": 0.5,
-        "bx": 0.5,
-        "by": 0.5,
-        "px": 0.84,
-        "py": 0.82,
-        "s": 0.5
+        "hx": 0.5,
+        "hy": 0.41533,
+        "wx": 0.310213,
+        "wy": 0.552,
+        "bx": 0.509909,
+        "by": 0.591204,
+        "px": 0.79878,
+        "py": 0.787224,
+        "s": 0.560899
       },
       "slotScale": {
-        "hat": 0.4
+        "hat": 0.548289
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.380732,
+        "baseY": 0.41533
+      },
+      "body": {
+        "cx": 0.509909,
+        "top": 0.304252,
+        "feet": 0.787224,
+        "headWidth": 0.339939
+      },
+      "sourceSha256": "9b242e36398c44c6760cdb013f6705c2c279fb05bc739a17d812ca269015c91a"
     },
     "st5": {
-      "src": "character-art-v1/st5.png?v=f5b933820f24",
-      "sha256": "f5b933820f24593a1bfa451e402035dcafbae440e677b5becaeb4608e7396e8d",
+      "src": "character-art-v1/st5.png?v=2263c30711c3",
+      "sha256": "2263c30711c35de6ee689d0a30fef9c8ce45991c54ddda0cf5415f5edd03ba59",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.28,
-        "wx": 0.270372,
-        "wy": 0.54,
-        "bx": 0.5,
-        "by": 0.52,
-        "px": 0.839451,
-        "py": 0.83,
-        "s": 0.499192
+        "hx": 0.49959,
+        "hy": 0.431828,
+        "wx": 0.310401,
+        "wy": 0.582802,
+        "bx": 0.510238,
+        "by": 0.613231,
+        "px": 0.756757,
+        "py": 0.801656,
+        "s": 0.478378
       },
       "slotScale": {
-        "hat": 0.399354
+        "hat": 0.467623
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.324717,
+        "baseY": 0.431828
+      },
+      "body": {
+        "cx": 0.510238,
+        "top": 0.371555,
+        "feet": 0.801656,
+        "headWidth": 0.289926
+      },
+      "sourceSha256": "e761eda14d2600171c801512cbf9cfeb36b15bdf9dd3c4a46050b07008ddd5c8"
     },
     "bf1": {
-      "src": "character-art-v1/bf1.png?v=80d61df639c4",
-      "sha256": "80d61df639c4a9f3d6c7819fa6a0c88049832b117affac8758e733002388efca",
+      "src": "character-art-v1/bf1.png?v=a9bba4a2fe18",
+      "sha256": "a9bba4a2fe18fe6905a65e73ba480e7945dafd08fd724fe414f364c012e107e4",
       "anchor": {
-        "hx": 0.51,
-        "hy": 0.22,
-        "wx": 0.68,
-        "wy": 0.6,
-        "bx": 0.5,
-        "by": 0.54,
-        "px": 0.83,
-        "py": 0.83,
-        "s": 0.527
+        "hx": 0.489633,
+        "hy": 0.414559,
+        "wx": 0.319777,
+        "wy": 0.614491,
+        "bx": 0.489633,
+        "by": 0.621326,
+        "px": 0.897927,
+        "py": 0.814422,
+        "s": 0.792105
       },
       "slotScale": {
-        "hat": 0.422
+        "hat": 0.774296
       },
       "hatFit": {
-        "width": 0.527,
-        "baseY": 0.38142857142857145
-      }
+        "width": 0.537671,
+        "baseY": 0.414559
+      },
+      "body": {
+        "cx": 0.489633,
+        "top": 0.306904,
+        "feet": 0.814422,
+        "headWidth": 0.480064
+      },
+      "sourceSha256": "7a02ec7c802f2d6e1a5e6f37fa8400d3e75dc4cd0a7035ce484dade585513cbe"
     },
     "bf2": {
-      "src": "character-art-v1/bf2.png?v=4572d5800754",
-      "sha256": "4572d58007543908f25a7c0441813d9216ad80711724be76c5c428151f2ea6e1",
+      "src": "character-art-v1/bf2.png?v=e594be764600",
+      "sha256": "e594be7646006a7dd69f4fef56c44b6083a13d0d248450b82c6a5dfe98c46c35",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.28,
-        "wx": 0.65,
-        "wy": 0.61,
-        "bx": 0.5,
-        "by": 0.54,
-        "px": 0.84,
-        "py": 0.81,
-        "s": 0.52
+        "hx": 0.489633,
+        "hy": 0.428799,
+        "wx": 0.339713,
+        "wy": 0.614491,
+        "bx": 0.489633,
+        "by": 0.635566,
+        "px": 0.855662,
+        "py": 0.814422,
+        "s": 0.709211
       },
       "slotScale": {
-        "hat": 0.416
+        "hat": 0.693265
       },
       "hatFit": {
-        "width": 0.52,
-        "baseY": 0.37642857142857145
-      }
+        "width": 0.481404,
+        "baseY": 0.428799
+      },
+      "body": {
+        "cx": 0.489633,
+        "top": 0.314308,
+        "feet": 0.814422,
+        "headWidth": 0.429825
+      },
+      "sourceSha256": "ce7fde86648c009b48335d14277aa72f0710eb2ead5bc490958ad006c0339609"
     },
     "bf3": {
-      "src": "character-art-v1/bf3.png?v=3428f993a727",
-      "sha256": "3428f993a727eef50604daf05fbe2bbed41986bd7a48dabedea69de20370e44f",
+      "src": "character-art-v1/bf3.png?v=2bd1b6fe31a5",
+      "sha256": "2bd1b6fe31a5fe6a5bec489ffb3d5dcb57b7126a73c9c614db75f572efccf6f2",
       "anchor": {
-        "hx": 0.49,
-        "hy": 0.29,
-        "wx": 0.3,
-        "wy": 0.54,
+        "hx": 0.5,
+        "hy": 0.357029,
+        "wx": 0.310207,
+        "wy": 0.556961,
         "bx": 0.5,
-        "by": 0.5,
-        "px": 0.84,
-        "py": 0.77,
-        "s": 0.52
+        "by": 0.600251,
+        "px": 0.848485,
+        "py": 0.821258,
+        "s": 0.676316
       },
       "slotScale": {
-        "hat": 0.416
+        "hat": 0.66111
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.459075,
+        "baseY": 0.357029
+      },
+      "body": {
+        "cx": 0.5,
+        "top": 0.278423,
+        "feet": 0.821258,
+        "headWidth": 0.409888
+      },
+      "sourceSha256": "80c94ae3cd3e371508e2570261111de687b55bbd78e460135daa7428057fccaf"
     },
     "bf4": {
-      "src": "character-art-v1/bf4.png?v=d18071e37d0f",
-      "sha256": "d18071e37d0fff901c2142f7bce44d32db356b0a8f0a638ce7f8a4934d6ee4ac",
+      "src": "character-art-v1/bf4.png?v=23dc55ff304f",
+      "sha256": "23dc55ff304f75546a45d63800035b701761f65e54e1936b3ccdc2ed2e15bfdf",
       "anchor": {
         "hx": 0.5,
-        "hy": 0.26,
-        "wx": 0.68,
-        "wy": 0.52,
+        "hy": 0.385509,
+        "wx": 0.319777,
+        "wy": 0.564365,
         "bx": 0.5,
-        "by": 0.51,
-        "px": 0.84,
-        "py": 0.81,
-        "s": 0.478
+        "by": 0.607086,
+        "px": 0.814195,
+        "py": 0.792777,
+        "s": 0.610526
       },
       "slotScale": {
-        "hat": 0.382
+        "hat": 0.5968
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.414418,
+        "baseY": 0.385509
+      },
+      "body": {
+        "cx": 0.5,
+        "top": 0.306904,
+        "feet": 0.792777,
+        "headWidth": 0.370016
+      },
+      "sourceSha256": "b41428f37aef119aa4e511996aef1ef1d81815ea0f1d17b1cfe068724a2f88e2"
     },
     "bf5": {
-      "src": "character-art-v1/bf5.png?v=21fdcbea73f5",
-      "sha256": "21fdcbea73f5db9344cf29bcff190485f06dc7c73a3a63d243813363dac65480",
+      "src": "character-art-v1/bf5.png?v=a1de05dccb9b",
+      "sha256": "a1de05dccb9b2854de2065d5c70f10c5994b7dcd7949983e3ba6188c5fa410e2",
       "anchor": {
         "hx": 0.5,
-        "hy": 0.33,
-        "wx": 0.66,
-        "wy": 0.57,
+        "hy": 0.435635,
+        "wx": 0.35008,
+        "wy": 0.578606,
         "bx": 0.5,
-        "by": 0.55,
-        "px": 0.84,
-        "py": 0.85,
-        "s": 0.46
+        "by": 0.614491,
+        "px": 0.763158,
+        "py": 0.771702,
+        "s": 0.511842
       },
       "slotScale": {
-        "hat": 0.368
+        "hat": 0.500334
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.347432,
+        "baseY": 0.435635
+      },
+      "body": {
+        "cx": 0.5,
+        "top": 0.378674,
+        "feet": 0.771702,
+        "headWidth": 0.310207
+      },
+      "sourceSha256": "4c5035693a80e03a14fbe9a2f2a4ce1986037917c5441d90496b582989cc4ccb"
     },
     "ic1": {
-      "src": "character-art-v1/ic1.png?v=631fb1ca7e09",
-      "sha256": "631fb1ca7e091a2e2a46cd222f0872e92470535fcd286058de3603dd85d7fe8e",
+      "src": "character-art-v1/ic1.png?v=a7a52740e461",
+      "sha256": "a7a52740e4619b0c3b24fc46e5dafea6d1cb5971128b7278e5bed303c0b46cc2",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.2,
-        "wx": 0.73,
-        "wy": 0.65,
-        "bx": 0.5,
-        "by": 0.57,
-        "px": 0.85,
-        "py": 0.9,
-        "s": 0.578
+        "hx": 0.489828,
+        "hy": 0.396649,
+        "wx": 0.320031,
+        "wy": 0.610055,
+        "bx": 0.489828,
+        "by": 0.596088,
+        "px": 0.898279,
+        "py": 0.795527,
+        "s": 0.791432
       },
       "slotScale": {
-        "hat": 0.44
+        "hat": 0.773638
       },
       "hatFit": {
-        "width": 0.52,
-        "baseY": 0.37642857142857145
-      }
+        "width": 0.537214,
+        "baseY": 0.396649
+      },
+      "body": {
+        "cx": 0.489828,
+        "top": 0.231847,
+        "feet": 0.795527,
+        "headWidth": 0.479656
+      },
+      "sourceSha256": "39c4345415b507008e204c4441ea6dd62c3b47e8fc7d48970e93a315f10593a7"
     },
     "ic2": {
-      "src": "character-art-v1/ic2.png?v=125501105b82",
-      "sha256": "125501105b820b820453983423b496709d5d5615b878f83a26e67be65d31ad18",
+      "src": "character-art-v1/ic2.png?v=1f333065da3b",
+      "sha256": "1f333065da3bce6e9c410c440b9ff13217b8c49b8ba6081a04b75518f93a9a87",
       "anchor": {
-        "hx": 0.49,
-        "hy": 0.25,
-        "wx": 0.64,
-        "wy": 0.6,
-        "bx": 0.5,
-        "by": 0.53,
-        "px": 0.83,
-        "py": 0.79,
-        "s": 0.52
+        "hx": 0.490091,
+        "hy": 0.421864,
+        "wx": 0.310213,
+        "wy": 0.591204,
+        "bx": 0.490091,
+        "by": 0.61734,
+        "px": 0.855183,
+        "py": 0.78069,
+        "s": 0.709299
       },
       "slotScale": {
-        "hat": 0.416
+        "hat": 0.693352
       },
       "hatFit": {
-        "width": 0.52,
-        "baseY": 0.37642857142857145
-      }
+        "width": 0.481463,
+        "baseY": 0.421864
+      },
+      "body": {
+        "cx": 0.490091,
+        "top": 0.310786,
+        "feet": 0.78069,
+        "headWidth": 0.429878
+      },
+      "sourceSha256": "c616d13fdb566d76d395b0e3727eb24fd860d83d4fd0cb1450682836fa35baea"
     },
     "ic3": {
-      "src": "character-art-v1/ic3.png?v=170d1e155b3d",
-      "sha256": "170d1e155b3d74b16263aaa3df388daa39cd6bf99bb28bae7fa9e6c90487af43",
+      "src": "character-art-v1/ic3.png?v=e346a8c7e74a",
+      "sha256": "e346a8c7e74a0b1612b93d2ad27ccd63e2140080b2318e9b948a44bab44bc399",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.26,
-        "wx": 0.3,
-        "wy": 0.55,
-        "bx": 0.5,
-        "by": 0.52,
-        "px": 0.84,
-        "py": 0.82,
-        "s": 0.52
+        "hx": 0.509909,
+        "hy": 0.434932,
+        "wx": 0.289634,
+        "wy": 0.604272,
+        "bx": 0.509909,
+        "by": 0.61734,
+        "px": 0.841463,
+        "py": 0.793758,
+        "s": 0.643902
       },
       "slotScale": {
-        "hat": 0.416
+        "hat": 0.629426
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.437073,
+        "baseY": 0.434932
+      },
+      "body": {
+        "cx": 0.509909,
+        "top": 0.343456,
+        "feet": 0.793758,
+        "headWidth": 0.390244
+      },
+      "sourceSha256": "04551b5d32418b91a041a9fbd174c04e9c30a5e16bf1149c06f0e4074c87c50e"
     },
     "ic4": {
-      "src": "character-art-v1/ic4.png?v=746c3cac19f0",
-      "sha256": "746c3cac19f088bc85375d4476ea3186a7d12a5d978b24c9ec0180def94717e4",
+      "src": "character-art-v1/ic4.png?v=2d56703c4a59",
+      "sha256": "2d56703c4a59644447a8bf02b14211b4937228e05aa9829151a3f17b46c2bac1",
       "anchor": {
-        "hx": 0.51,
-        "hy": 0.23,
-        "wx": 0.27,
-        "wy": 0.52,
-        "bx": 0.5,
-        "by": 0.51,
-        "px": 0.84,
-        "py": 0.83,
-        "s": 0.462
+        "hx": 0.5,
+        "hy": 0.384743,
+        "wx": 0.25969,
+        "wy": 0.553632,
+        "bx": 0.510078,
+        "by": 0.587409,
+        "px": 0.799225,
+        "py": 0.79672,
+        "s": 0.561512
       },
       "slotScale": {
-        "hat": 0.37
+        "hat": 0.548887
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.381147,
+        "baseY": 0.384743
+      },
+      "body": {
+        "cx": 0.510078,
+        "top": 0.297254,
+        "feet": 0.79672,
+        "headWidth": 0.34031
+      },
+      "sourceSha256": "9bda9145ac0e9d0e5365178eb2a66aeba27aa73a92de97f9f47f1f668cfa8925"
     },
     "ic5": {
-      "src": "character-art-v1/ic5.png?v=f6079b0267ba",
-      "sha256": "f6079b0267ba26bc686d809b5abe159b0f8571ce8d34b78ac45c32e404cdc217",
+      "src": "character-art-v1/ic5.png?v=437e789c78d6",
+      "sha256": "437e789c78d69eac0ceaf3fe2f2c5a7c10e76672d2b49454fe58fd348a9c5864",
       "anchor": {
-        "hx": 0.51,
-        "hy": 0.31,
-        "wx": 0.3,
-        "wy": 0.53,
+        "hx": 0.5,
+        "hy": 0.434932,
+        "wx": 0.310213,
+        "wy": 0.578136,
         "bx": 0.5,
-        "by": 0.53,
-        "px": 0.84,
-        "py": 0.83,
-        "s": 0.46
+        "by": 0.604272,
+        "px": 0.782012,
+        "py": 0.761088,
+        "s": 0.528201
       },
       "slotScale": {
-        "hat": 0.368
+        "hat": 0.516326
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.358537,
+        "baseY": 0.434932
+      },
+      "body": {
+        "cx": 0.509909,
+        "top": 0.38266,
+        "feet": 0.761088,
+        "headWidth": 0.320122
+      },
+      "sourceSha256": "dc2de04542a8596a3d212f673c8c1125758193a4cae7eee802702235081de943"
     },
     "kn1": {
-      "src": "character-art-v1/kn1.png?v=73bb0533cdb4",
-      "sha256": "73bb0533cdb4029056e9896cc0390dd5bd098f2327ffac905b90770f95bbdbab",
+      "src": "character-art-v1/kn1.png?v=ab39cbed9857",
+      "sha256": "ab39cbed9857d77d95f5e362a5d6ac51a2acfe9092edaf8ee593e9cf9ba0bbb4",
       "anchor": {
-        "hx": 0.48,
-        "hy": 0.21,
-        "wx": 0.28,
-        "wy": 0.6,
-        "bx": 0.5,
-        "by": 0.52,
-        "px": 0.83,
-        "py": 0.83,
-        "s": 0.544
+        "hx": 0.470266,
+        "hy": 0.389945,
+        "wx": 0.320031,
+        "wy": 0.651395,
+        "bx": 0.470266,
+        "by": 0.603351,
+        "px": 0.845853,
+        "py": 0.816197,
+        "s": 0.710094
       },
       "slotScale": {
-        "hat": 0.435
+        "hat": 0.694129
       },
       "hatFit": {
-        "width": 0.54,
-        "baseY": 0.3907142857142858
-      }
+        "width": 0.482003,
+        "baseY": 0.389945
+      },
+      "body": {
+        "cx": 0.478091,
+        "top": 0.290505,
+        "feet": 0.818432,
+        "headWidth": 0.43036
+      },
+      "sourceSha256": "14143def074003e7f83a5013adaab7da4a6513fad2e36fc8ee0eac27303c9c87"
     },
     "kn2": {
-      "src": "character-art-v1/kn2.png?v=8c8151e2e1bf",
-      "sha256": "8c8151e2e1bf18b0411d297cb42412a173dae1b2c5deb35e3c6cd2102577dfbc",
+      "src": "character-art-v1/kn2.png?v=03eda4cbb2a4",
+      "sha256": "03eda4cbb2a455912f3900054b76d78ff57e82cc747ac3a57051e620e784fdce",
       "anchor": {
-        "hx": 0.48,
-        "hy": 0.23,
-        "wx": 0.28,
-        "wy": 0.53,
-        "bx": 0.5,
-        "by": 0.51,
-        "px": 0.83,
-        "py": 0.81,
-        "s": 0.544
+        "hx": 0.469919,
+        "hy": 0.36608,
+        "wx": 0.3,
+        "wy": 0.551326,
+        "bx": 0.490244,
+        "by": 0.603589,
+        "px": 0.794309,
+        "py": 0.841098,
+        "s": 0.610366
       },
       "slotScale": {
-        "hat": 0.435
+        "hat": 0.596643
       },
       "hatFit": {
-        "width": 0.544,
-        "baseY": 0.3935714285714286
-      }
+        "width": 0.414309,
+        "baseY": 0.36608
+      },
+      "body": {
+        "cx": 0.48252,
+        "top": 0.279555,
+        "feet": 0.844002,
+        "headWidth": 0.369919
+      },
+      "sourceSha256": "879cbec7cb4b95e37bf8884be764241191809d0824fe5452a4203cdf1ab58bdc"
     },
     "kn3": {
-      "src": "character-art-v1/kn3.png?v=7d765a0ce678",
-      "sha256": "7d765a0ce678f24e9e887a17e3b09b5a23d5abbeddbb1fde782d4328d51f4c46",
+      "src": "character-art-v1/kn3.png?v=4b476ae7e1dd",
+      "sha256": "4b476ae7e1ddd3eac5daecb54791f00f0d36c1d41be0f85aaf0674bd77bcfac7",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.24,
-        "wx": 0.32,
-        "wy": 0.56,
-        "bx": 0.5,
-        "by": 0.5,
-        "px": 0.84,
-        "py": 0.76,
-        "s": 0.52
+        "hx": 0.489828,
+        "hy": 0.369275,
+        "wx": 0.280125,
+        "wy": 0.568714,
+        "bx": 0.489828,
+        "by": 0.596088,
+        "px": 0.769171,
+        "py": 0.816197,
+        "s": 0.56162
       },
       "slotScale": {
-        "hat": 0.416
+        "hat": 0.548993
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.381221,
+        "baseY": 0.369275
+      },
+      "body": {
+        "cx": 0.476135,
+        "top": 0.324024,
+        "feet": 0.821225,
+        "headWidth": 0.340376
+      },
+      "sourceSha256": "ae5f1e76095ca1d4ce2154ea62310c4f9bf7794f86a51439df959b903fb2c749"
     },
     "kn4": {
-      "src": "character-art-v1/kn4.png?v=d87fc24275d8",
-      "sha256": "d87fc24275d8cc9009294bcec823f85bf887f6adfe2cdc35433895b8c012c8a2",
+      "src": "character-art-v1/kn4.png?v=ee94e7a86684",
+      "sha256": "ee94e7a8668497f9e6d2d18da14f33248e8ae54c9ddae2828582ac1c19633a46",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.26,
-        "wx": 0.28,
-        "wy": 0.55,
-        "bx": 0.5,
-        "by": 0.53,
-        "px": 0.84,
-        "py": 0.82,
-        "s": 0.478
+        "hx": 0.5196,
+        "hy": 0.320128,
+        "wx": 0.340284,
+        "wy": 0.554795,
+        "bx": 0.5196,
+        "by": 0.578024,
+        "px": 0.758132,
+        "py": 0.851405,
+        "s": 0.462385
       },
       "slotScale": {
-        "hat": 0.382
+        "hat": 0.45199
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.313862,
+        "baseY": 0.320128
+      },
+      "body": {
+        "cx": 0.504587,
+        "top": 0.22245,
+        "feet": 0.856765,
+        "headWidth": 0.280234
+      },
+      "sourceSha256": "918a9817d442a00c5d1eb474aa819e25769c563046da746dc1403777056ba397"
     },
     "kn5": {
-      "src": "character-art-v1/kn5.png?v=e356d4315deb",
-      "sha256": "e356d4315deb4c36573adb7f76d6a8bd80a035b9979c4b1d6a79b71666240b36",
+      "src": "character-art-v1/kn5.png?v=631544e61a16",
+      "sha256": "631544e61a16e879e6847b63645a0ef6b9b489cec30dd64a6d2743dcc66fe124",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.36,
-        "wx": 0.35,
-        "wy": 0.57,
-        "bx": 0.5,
-        "by": 0.59,
-        "px": 0.8,
-        "py": 0.82,
-        "s": 0.5
+        "hx": 0.479751,
+        "hy": 0.431857,
+        "wx": 0.320093,
+        "wy": 0.615982,
+        "bx": 0.489875,
+        "by": 0.60875,
+        "px": 0.711059,
+        "py": 0.806782,
+        "s": 0.429206
       },
-      "slotScale": {},
-      "hatFit": null
+      "slotScale": {
+        "hat": 0.419556
+      },
+      "hatFit": {
+        "width": 0.29134,
+        "baseY": 0.431857
+      },
+      "body": {
+        "cx": 0.477025,
+        "top": 0.370668,
+        "feet": 0.811788,
+        "headWidth": 0.260125
+      },
+      "sourceSha256": "89360c95559ec6db283d6f5ee8097e472779e0f52f3f0c08962dd1e6f89e95e9"
     },
     "dr1": {
-      "src": "character-art-v1/dr1.png?v=e55693cc86ae",
-      "sha256": "e55693cc86aec4116ac985c2564c312a8fc08ec1439a0581b5a2e6b19ce27a27",
+      "src": "character-art-v1/dr1.png?v=a80a850c6c81",
+      "sha256": "a80a850c6c81c0c8497f70e61face017683a461247c42d7796e65c1be81513a7",
       "anchor": {
-        "hx": 0.49,
-        "hy": 0.17,
-        "wx": 0.7,
-        "wy": 0.6,
-        "bx": 0.49,
-        "by": 0.53,
-        "px": 0.84,
-        "py": 0.9,
-        "s": 0.578
+        "hx": 0.510367,
+        "hy": 0.350194,
+        "wx": 0.689793,
+        "wy": 0.507405,
+        "bx": 0.510367,
+        "by": 0.550125,
+        "px": 0.848485,
+        "py": 0.814422,
+        "s": 0.676316
       },
       "slotScale": {
-        "hat": 0.44
+        "hat": 0.66111
       },
       "hatFit": {
-        "width": 0.48,
-        "baseY": 0.34785714285714286
-      }
+        "width": 0.459075,
+        "baseY": 0.350194
+      },
+      "body": {
+        "cx": 0.5,
+        "top": 0.214058,
+        "feet": 0.814422,
+        "headWidth": 0.409888
+      },
+      "sourceSha256": "eeab242192037623e35b0129f70325abee544c6b5312585bed950db08403c302"
     },
     "dr2": {
-      "src": "character-art-v1/dr2.png?v=56379ccb84d8",
-      "sha256": "56379ccb84d89b358432863ceb1e817372253794d7edff411c965587905dbb3c",
+      "src": "character-art-v1/dr2.png?v=68c45d218c34",
+      "sha256": "68c45d218c34e7687411e31ff1d4ae08ab487d985e11b40721eb1531b0d16cf6",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.22,
-        "wx": 0.67,
-        "wy": 0.57,
-        "bx": 0.5,
-        "by": 0.52,
-        "px": 0.84,
-        "py": 0.79,
-        "s": 0.52
+        "hx": 0.480183,
+        "hy": 0.356524,
+        "wx": 0.66997,
+        "wy": 0.506262,
+        "bx": 0.490091,
+        "by": 0.545466,
+        "px": 0.770579,
+        "py": 0.793758,
+        "s": 0.54455
       },
       "slotScale": {
-        "hat": 0.416
+        "hat": 0.532307
       },
       "hatFit": {
-        "width": 0.52,
-        "baseY": 0.37642857142857145
-      }
+        "width": 0.369634,
+        "baseY": 0.356524
+      },
+      "body": {
+        "cx": 0.490091,
+        "top": 0.25198,
+        "feet": 0.793758,
+        "headWidth": 0.33003
+      },
+      "sourceSha256": "cba8c24e13cbc7a2143951d329ebe78014b04fc2a59a9c6d0807024dc492a8bf"
     },
     "dr3": {
-      "src": "character-art-v1/dr3.png?v=fd2795fbb2b1",
-      "sha256": "fd2795fbb2b1ef0e9b50f3c5f3ec6aa8173ce9812de15cee1e450e97297220f1",
+      "src": "character-art-v1/dr3.png?v=f100bf91b4bc",
+      "sha256": "f100bf91b4bc3ef0f2190ec3e640480b2ee2c0c426dd24dd360af437abbdc9ff",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.24,
-        "wx": 0.64,
-        "wy": 0.53,
+        "hx": 0.490091,
+        "hy": 0.395728,
+        "wx": 0.710366,
+        "wy": 0.493738,
         "bx": 0.5,
-        "by": 0.48,
-        "px": 0.84,
-        "py": 0.71,
-        "s": 0.52
+        "by": 0.565068,
+        "px": 0.814787,
+        "py": 0.800293,
+        "s": 0.609947
       },
       "slotScale": {
-        "hat": 0.416
+        "hat": 0.596233
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.414024,
+        "baseY": 0.395728
+      },
+      "body": {
+        "cx": 0.5,
+        "top": 0.323854,
+        "feet": 0.800293,
+        "headWidth": 0.369665
+      },
+      "sourceSha256": "af5ca7bbdbe4276cad3b07251ee2668fd4521fa44bcf1d135f85e5efc3f2b511"
     },
     "dr4": {
-      "src": "character-art-v1/dr4.png?v=425a75644b27",
-      "sha256": "425a75644b2737722aeb21e9e1fae153b0bc812961d5636dd854ce17f1faa875",
+      "src": "character-art-v1/dr4.png?v=5f2d78a323b4",
+      "sha256": "5f2d78a323b440993127f590c469eead2d27d2c456b35048613966e697a198d9",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.26,
-        "wx": 0.68,
-        "wy": 0.54,
+        "hx": 0.490091,
+        "hy": 0.41533,
+        "wx": 0.300305,
+        "wy": 0.565068,
         "bx": 0.5,
-        "by": 0.52,
-        "px": 0.84,
-        "py": 0.83,
-        "s": 0.478
+        "by": 0.591204,
+        "px": 0.772104,
+        "py": 0.793758,
+        "s": 0.528201
       },
       "slotScale": {
-        "hat": 0.382
+        "hat": 0.516326
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.358537,
+        "baseY": 0.41533
+      },
+      "body": {
+        "cx": 0.5,
+        "top": 0.363058,
+        "feet": 0.793758,
+        "headWidth": 0.320122
+      },
+      "sourceSha256": "1addfdc667bf407a8489e593881620d1506ebda4d723cc203d3cde8f7ffdd7f8"
     },
     "dr5": {
-      "src": "character-art-v1/dr5.png?v=745e9e662635",
-      "sha256": "745e9e662635786e49d68b8c99e4c9ac2b712b1b2153df1844fdbb54e1a8f68e",
+      "src": "character-art-v1/dr5.png?v=4aa3396d1167",
+      "sha256": "4aa3396d1167eb2d6f95173efda1b39dba6dcab1387e23b28f532474e9e08ba1",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.32,
-        "wx": 0.33,
-        "wy": 0.57,
-        "bx": 0.5,
-        "by": 0.54,
-        "px": 0.84,
-        "py": 0.84,
-        "s": 0.462
+        "hx": 0.509909,
+        "hy": 0.467602,
+        "wx": 0.320122,
+        "wy": 0.604272,
+        "bx": 0.509909,
+        "by": 0.623874,
+        "px": 0.765244,
+        "py": 0.806827,
+        "s": 0.495503
       },
       "slotScale": {
-        "hat": 0.37
+        "hat": 0.484363
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.336341,
+        "baseY": 0.467602
+      },
+      "body": {
+        "cx": 0.509909,
+        "top": 0.395728,
+        "feet": 0.806827,
+        "headWidth": 0.300305
+      },
+      "sourceSha256": "d24ccbdebc5a0d700b9efcdfd2a047cd34deb58972d5eb0b2adff4f167b7e8e5"
     },
     "novice_m": {
       "src": "character-art-v1/novice_m.png?v=6da4adfffc83",
@@ -673,610 +939,874 @@ window.CH_CHARACTER_ART_V1={
       }
     },
     "fl1_m": {
-      "src": "character-art-v1/fl1_m.png?v=ff9e52913ef3",
-      "sha256": "ff9e52913ef33d2b68fb8f03d8e9cb046be3a002b5e5a13d4a57fe794c1e89e4",
+      "src": "character-art-v1/fl1_m.png?v=5ec51dfdfd3e",
+      "sha256": "5ec51dfdfd3e6f7785a7cc9fb3772dfa8ad0e4c07407677dd0a137be097d800b",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.18,
-        "wx": 0.77,
-        "wy": 0.7,
-        "bx": 0.5,
-        "by": 0.56,
-        "px": 0.83,
-        "py": 0.93,
-        "s": 0.6
+        "hx": 0.519817,
+        "hy": 0.428398,
+        "wx": 0.300305,
+        "wy": 0.597738,
+        "bx": 0.509909,
+        "by": 0.610806,
+        "px": 0.900152,
+        "py": 0.793758,
+        "s": 0.775953
       },
       "slotScale": {
-        "hat": 0.4
+        "hat": 0.758507
       },
       "hatFit": {
-        "width": 0.54,
-        "baseY": 0.3907142857142858
-      }
+        "width": 0.526707,
+        "baseY": 0.428398
+      },
+      "body": {
+        "cx": 0.509909,
+        "top": 0.258514,
+        "feet": 0.793758,
+        "headWidth": 0.470274
+      },
+      "sourceSha256": "3fcfa461ae7a8f57db84de0e4da34a702bb8982dfeb149142d907ba249400bbb"
     },
     "fl2_m": {
-      "src": "character-art-v1/fl2_m.png?v=6686e748ae4a",
-      "sha256": "6686e748ae4a556aa16d231e2f2cfce51740d2a1e55633355478dff729ce66f1",
+      "src": "character-art-v1/fl2_m.png?v=a5994a6f102d",
+      "sha256": "a5994a6f102da488035dac31aa6af188d93c9fd25bc60cd881c55ade24e35d6a",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.32,
-        "wx": 0.65,
-        "wy": 0.66,
-        "bx": 0.5,
-        "by": 0.57,
-        "px": 0.82,
-        "py": 0.85,
-        "s": 0.48
+        "hx": 0.490091,
+        "hy": 0.402262,
+        "wx": 0.310213,
+        "wy": 0.578136,
+        "bx": 0.480183,
+        "by": 0.591204,
+        "px": 0.862805,
+        "py": 0.78069,
+        "s": 0.741997
       },
       "slotScale": {
-        "hat": 0.36
+        "hat": 0.725315
       },
       "hatFit": {
-        "width": 0.48,
-        "baseY": 0.34785714285714286
-      }
+        "width": 0.503659,
+        "baseY": 0.402262
+      },
+      "body": {
+        "cx": 0.480183,
+        "top": 0.25198,
+        "feet": 0.78069,
+        "headWidth": 0.449695
+      },
+      "sourceSha256": "ad2cec962a116821762968bdfae9801b40cf9be3709cc2ab25c9791890366515"
     },
     "fl3_m": {
-      "src": "character-art-v1/fl3_m.png?v=4d0ad644f6c6",
-      "sha256": "4d0ad644f6c6282165961fd2915449110e800781b1097d497aaf6fff7d60bf78",
+      "src": "character-art-v1/fl3_m.png?v=17734106049d",
+      "sha256": "17734106049d58b4ad73ac302c4cba715afe61dabaf1ca5505bd0f03d05c7798",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.38,
-        "wx": 0.68,
-        "wy": 0.7,
-        "bx": 0.5,
-        "by": 0.57,
-        "px": 0.82,
-        "py": 0.93,
-        "s": 0.54
+        "hx": 0.490091,
+        "hy": 0.441466,
+        "wx": 0.660061,
+        "wy": 0.591204,
+        "bx": 0.490091,
+        "by": 0.61734,
+        "px": 0.864329,
+        "py": 0.774156,
+        "s": 0.725648
       },
       "slotScale": {
-        "hat": 0.4
+        "hat": 0.709333
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.492561,
+        "baseY": 0.441466
+      },
+      "body": {
+        "cx": 0.490091,
+        "top": 0.31732,
+        "feet": 0.774156,
+        "headWidth": 0.439787
+      },
+      "sourceSha256": "a6024ee3881dc40fe66cc1c5435335c4be7cca07583a9da9a2ddae155f8d217d"
     },
     "fl4_m": {
-      "src": "character-art-v1/fl4_m.png?v=e4b235557cad",
-      "sha256": "e4b235557cade7085a48d1cc51eb1fe79e393dce02a3193388a4055e4bbbb0d5",
+      "src": "character-art-v1/fl4_m.png?v=424ef00b1b33",
+      "sha256": "424ef00b1b33d89c2f7a3f8e2ab181ee67e4140fd7f8037670ba58e7d3104557",
       "anchor": {
         "hx": 0.5,
-        "hy": 0.32,
-        "wx": 0.73,
-        "wy": 0.64,
+        "hy": 0.395728,
+        "wx": 0.689787,
+        "wy": 0.552,
         "bx": 0.5,
-        "by": 0.54,
-        "px": 0.82,
-        "py": 0.94,
-        "s": 0.5
+        "by": 0.597738,
+        "px": 0.807165,
+        "py": 0.793758,
+        "s": 0.577248
       },
       "slotScale": {
-        "hat": 0.38
+        "hat": 0.56427
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.391829,
+        "baseY": 0.395728
+      },
+      "body": {
+        "cx": 0.509909,
+        "top": 0.28465,
+        "feet": 0.793758,
+        "headWidth": 0.349848
+      },
+      "sourceSha256": "222f04401989666711d72e88447678904b4f397bab4c5fa123edd430401045cd"
     },
     "fl5_m": {
-      "src": "character-art-v1/fl5_m.png?v=dc766cc0f563",
-      "sha256": "dc766cc0f563dbadc9085e10e690323579b61d54109d910614dab27317e7c46f",
+      "src": "character-art-v1/fl5_m.png?v=3d51b5626d66",
+      "sha256": "3d51b5626d6665695cee9abac3aadabe32b25bfa7bb5059452a5cb3b48ca59d3",
       "anchor": {
         "hx": 0.5,
-        "hy": 0.3,
-        "wx": 0.71,
-        "wy": 0.68,
+        "hy": 0.461068,
+        "wx": 0.66997,
+        "wy": 0.597738,
         "bx": 0.5,
-        "by": 0.55,
-        "px": 0.82,
-        "py": 0.93,
-        "s": 0.5
+        "by": 0.623874,
+        "px": 0.79878,
+        "py": 0.793758,
+        "s": 0.560899
       },
       "slotScale": {
-        "hat": 0.38
+        "hat": 0.548289
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.380732,
+        "baseY": 0.461068
+      },
+      "body": {
+        "cx": 0.509909,
+        "top": 0.363058,
+        "feet": 0.793758,
+        "headWidth": 0.339939
+      },
+      "sourceSha256": "4ae1b3a671a567974bc1f68b501d6af9900bdecf16362d860df0106d7e5dc436"
     },
     "st1_m": {
-      "src": "character-art-v1/st1_m.png?v=7aae6e325f1d",
-      "sha256": "7aae6e325f1de05b7cab59958af3f4bd0e973e81f58734c0aa2237afa33dd4e0",
+      "src": "character-art-v1/st1_m.png?v=fb74c326bb19",
+      "sha256": "fb74c326bb1999425d77f94476412a6af3d8fde6abc3f94a4dd12feeebd9b31e",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.17,
-        "wx": 0.25,
-        "wy": 0.68,
-        "bx": 0.5,
-        "by": 0.57,
-        "px": 0.82,
-        "py": 0.95,
-        "s": 0.527
+        "hx": 0.490091,
+        "hy": 0.428398,
+        "wx": 0.289634,
+        "wy": 0.597738,
+        "bx": 0.480183,
+        "by": 0.61734,
+        "px": 0.853659,
+        "py": 0.800293,
+        "s": 0.725648
       },
       "slotScale": {
-        "hat": 0.422
+        "hat": 0.709333
       },
       "hatFit": {
-        "width": 0.527,
-        "baseY": 0.38142857142857145
-      }
+        "width": 0.492561,
+        "baseY": 0.428398
+      },
+      "body": {
+        "cx": 0.480183,
+        "top": 0.245446,
+        "feet": 0.800293,
+        "headWidth": 0.439787
+      },
+      "sourceSha256": "1749766eab09957c2b1008367f2bb48bc4fee3ca697fe8d2460ffadccd50726a"
     },
     "st2_m": {
-      "src": "character-art-v1/st2_m.png?v=a2856cd40171",
-      "sha256": "a2856cd401710ee037753e1fef3c5927186c0c1396636f3f3ab36dfddac8611f",
+      "src": "character-art-v1/st2_m.png?v=779dfeda7584",
+      "sha256": "779dfeda75843d9ccc8bd817aca6ef239c14003978944910eb5705d4eae08044",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.28,
-        "wx": 0.23,
-        "wy": 0.61,
-        "bx": 0.5,
-        "by": 0.57,
-        "px": 0.84,
-        "py": 0.95,
-        "s": 0.544
+        "hx": 0.509591,
+        "hy": 0.390409,
+        "wx": 0.320267,
+        "wy": 0.593509,
+        "bx": 0.509591,
+        "by": 0.617333,
+        "px": 0.824854,
+        "py": 0.812691,
+        "s": 0.611009
       },
       "slotScale": {
-        "hat": 0.435
+        "hat": 0.597272
       },
       "hatFit": {
-        "width": 0.544,
-        "baseY": 0.3935714285714286
-      }
+        "width": 0.414746,
+        "baseY": 0.390409
+      },
+      "body": {
+        "cx": 0.509591,
+        "top": 0.320128,
+        "feet": 0.812691,
+        "headWidth": 0.370309
+      },
+      "sourceSha256": "7bd7889311a5face2944e50f49038595985021aa3082680e2b7446748593f2f2"
     },
     "st3_m": {
-      "src": "character-art-v1/st3_m.png?v=af223d77c741",
-      "sha256": "af223d77c741f1f84372e67664d6b10a9d08ca8cf3dbec5d6e13fffa2994d0a2",
+      "src": "character-art-v1/st3_m.png?v=bb21c5b575c7",
+      "sha256": "bb21c5b575c76f9ab1ec6e40f40baf5f782de355fb929e2a1f8ba329c066a06f",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.28,
-        "wx": 0.23,
-        "wy": 0.63,
-        "bx": 0.5,
-        "by": 0.58,
-        "px": 0.84,
-        "py": 0.93,
-        "s": 0.544
+        "hx": 0.519817,
+        "hy": 0.434932,
+        "wx": 0.289634,
+        "wy": 0.565068,
+        "bx": 0.509909,
+        "by": 0.597738,
+        "px": 0.79878,
+        "py": 0.806827,
+        "s": 0.560899
       },
       "slotScale": {
-        "hat": 0.435
+        "hat": 0.548289
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.380732,
+        "baseY": 0.434932
+      },
+      "body": {
+        "cx": 0.509909,
+        "top": 0.356524,
+        "feet": 0.806827,
+        "headWidth": 0.339939
+      },
+      "sourceSha256": "2344bb09e7ddda5ab5e5fafa2ec287420312e73fd7810dc6d9b868613ed1654a"
     },
     "st4_m": {
-      "src": "character-art-v1/st4_m.png?v=711a64cdbcd5",
-      "sha256": "711a64cdbcd52be6e27953320d7d971cd93d0b1418fd64f3fb1faee4830b10be",
+      "src": "character-art-v1/st4_m.png?v=5ad048a527fa",
+      "sha256": "5ad048a527fae29fdd0d20a4be47b553321cf3fd81e9f50e869a6293b8d95f37",
       "anchor": {
-        "hx": 0.53,
-        "hy": 0.25,
-        "wx": 0.23,
-        "wy": 0.53,
-        "bx": 0.52,
-        "by": 0.55,
-        "px": 0.84,
-        "py": 0.9,
-        "s": 0.495
+        "hx": 0.529726,
+        "hy": 0.402262,
+        "wx": 0.310213,
+        "wy": 0.558534,
+        "bx": 0.529726,
+        "by": 0.591204,
+        "px": 0.836128,
+        "py": 0.78069,
+        "s": 0.593598
       },
       "slotScale": {
-        "hat": 0.396
+        "hat": 0.580252
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.402927,
+        "baseY": 0.402262
+      },
+      "body": {
+        "cx": 0.529726,
+        "top": 0.271582,
+        "feet": 0.78069,
+        "headWidth": 0.359756
+      },
+      "sourceSha256": "b4698568ce1f30ee0e511a678e4997617ed43db372511d0b3c88bafef0373f33"
     },
     "st5_m": {
-      "src": "character-art-v1/st5_m.png?v=5f0c8779f701",
-      "sha256": "5f0c8779f70175aa7cc4bc2b487dbf0a8e7d49ed583d3f4ea4a8eb84919abc1a",
+      "src": "character-art-v1/st5_m.png?v=8930e93bb62e",
+      "sha256": "8930e93bb62ecf5743c3e3cb6edd09d89bc5171440e06fed454e2313c0b06a9b",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.26,
-        "wx": 0.75,
-        "wy": 0.58,
-        "bx": 0.5,
-        "by": 0.54,
-        "px": 0.84,
-        "py": 0.91,
-        "s": 0.46
+        "hx": 0.510301,
+        "hy": 0.443062,
+        "wx": 0.309826,
+        "wy": 0.570369,
+        "bx": 0.510301,
+        "by": 0.612239,
+        "px": 0.798732,
+        "py": 0.781417,
+        "s": 0.560895
       },
       "slotScale": {
-        "hat": 0.368
+        "hat": 0.548285
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.380729,
+        "baseY": 0.443062
+      },
+      "body": {
+        "cx": 0.510301,
+        "top": 0.30953,
+        "feet": 0.781417,
+        "headWidth": 0.339937
+      },
+      "sourceSha256": "414b443156b7a5907f7cd6a91d603aaf79ac7c7d3b6006ded5f9e5a48b92f79e"
     },
     "bf1_m": {
-      "src": "character-art-v1/bf1_m.png?v=7cd9d6bb91db",
-      "sha256": "7cd9d6bb91dbd9d2017309623bcd495ed53b4201abba870ef16de8bdba97931d",
+      "src": "character-art-v1/bf1_m.png?v=2fe2b4779bcc",
+      "sha256": "2fe2b4779bcca16b24df8ea1425787a658172007c6c4c6edaa24017c0440583f",
       "anchor": {
         "hx": 0.5,
-        "hy": 0.18,
-        "wx": 0.73,
-        "wy": 0.68,
+        "hy": 0.402262,
+        "wx": 0.369665,
+        "wy": 0.630408,
         "bx": 0.5,
-        "by": 0.56,
-        "px": 0.83,
-        "py": 0.9,
-        "s": 0.52
+        "by": 0.61734,
+        "px": 0.856707,
+        "py": 0.793758,
+        "s": 0.69295
       },
       "slotScale": {
-        "hat": 0.416
+        "hat": 0.67737
       },
       "hatFit": {
-        "width": 0.52,
-        "baseY": 0.37642857142857145
-      }
+        "width": 0.470366,
+        "baseY": 0.402262
+      },
+      "body": {
+        "cx": 0.5,
+        "top": 0.25198,
+        "feet": 0.793758,
+        "headWidth": 0.41997
+      },
+      "sourceSha256": "0a7239ffbb35d696c1e51315aade7c9518dc91dfb201c3bd917ce3e155082342"
     },
     "bf2_m": {
-      "src": "character-art-v1/bf2_m.png?v=299555a26c2c",
-      "sha256": "299555a26c2c93c55659c26dc8082b6325bea6242824279c25c80185651fec5f",
+      "src": "character-art-v1/bf2_m.png?v=8f6adc517280",
+      "sha256": "8f6adc517280f065d167ba89b2c2f027c1da7662a584ff113c0be5dbbf86432e",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.24,
-        "wx": 0.64,
-        "wy": 0.65,
-        "bx": 0.5,
-        "by": 0.53,
-        "px": 0.83,
-        "py": 0.89,
-        "s": 0.52
+        "hx": 0.509591,
+        "hy": 0.351695,
+        "wx": 0.509591,
+        "wy": 0.617333,
+        "bx": 0.509591,
+        "by": 0.617333,
+        "px": 0.867389,
+        "py": 0.867486,
+        "s": 0.693578
       },
       "slotScale": {
-        "hat": 0.416
+        "hat": 0.677984
       },
       "hatFit": {
-        "width": 0.52,
-        "baseY": 0.37642857142857145
-      }
+        "width": 0.470792,
+        "baseY": 0.351695
+      },
+      "body": {
+        "cx": 0.509591,
+        "top": 0.202795,
+        "feet": 0.867486,
+        "headWidth": 0.42035
+      },
+      "sourceSha256": "c2f4fad4c10da9f9970dcc09666bf2ec2c1fe6a52949833204025c486a0c8941"
     },
     "bf3_m": {
-      "src": "character-art-v1/bf3_m.png?v=1811b860b1e6",
-      "sha256": "1811b860b1e6a63c6e7f08c0240479eaf0c47122794e1d273d093d2cf5fb0416",
+      "src": "character-art-v1/bf3_m.png?v=0ab2c38dfccb",
+      "sha256": "0ab2c38dfccb86b764e22976c00fb992ae1c11719333c4456fb4c1c09868c7e8",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.15,
-        "wx": 0.68,
-        "wy": 0.67,
-        "bx": 0.5,
-        "by": 0.54,
-        "px": 0.84,
-        "py": 0.9,
-        "s": 0.52
+        "hx": 0.509909,
+        "hy": 0.402262,
+        "wx": 0.640244,
+        "wy": 0.610806,
+        "bx": 0.509909,
+        "by": 0.604272,
+        "px": 0.833079,
+        "py": 0.800293,
+        "s": 0.627553
       },
       "slotScale": {
-        "hat": 0.416
+        "hat": 0.613444
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.425976,
+        "baseY": 0.402262
+      },
+      "body": {
+        "cx": 0.509909,
+        "top": 0.271582,
+        "feet": 0.800293,
+        "headWidth": 0.380335
+      },
+      "sourceSha256": "1ed875dbbe9a73f936cc9c21f5f92714beaa285b366c7c6ec0d1165f7fe3a007"
     },
     "bf4_m": {
-      "src": "character-art-v1/bf4_m.png?v=63f91e76e713",
-      "sha256": "63f91e76e7139beb1d3511371b4257857467866a67098b90a892368a09ec90da",
+      "src": "character-art-v1/bf4_m.png?v=11462feda9cc",
+      "sha256": "11462feda9ccb5d81dcba6add8575b2d01374081f2660f311e0595653f2aa56e",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.22,
-        "wx": 0.73,
-        "wy": 0.64,
-        "bx": 0.5,
-        "by": 0.55,
-        "px": 0.84,
-        "py": 0.92,
-        "s": 0.46
+        "hx": 0.509909,
+        "hy": 0.402262,
+        "wx": 0.679878,
+        "wy": 0.578136,
+        "bx": 0.509909,
+        "by": 0.604272,
+        "px": 0.816311,
+        "py": 0.793758,
+        "s": 0.593598
       },
       "slotScale": {
-        "hat": 0.368
+        "hat": 0.580252
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.402927,
+        "baseY": 0.402262
+      },
+      "body": {
+        "cx": 0.509909,
+        "top": 0.291184,
+        "feet": 0.793758,
+        "headWidth": 0.359756
+      },
+      "sourceSha256": "895b331afc637f2eccd87fcded73e0e58b68aa8c13cf538535023f55793ea721"
     },
     "bf5_m": {
-      "src": "character-art-v1/bf5_m.png?v=08c10823441b",
-      "sha256": "08c10823441bfbd26228b86f4a7e3b34b87b72683b0f4b936a742e6c932b359c",
+      "src": "character-art-v1/bf5_m.png?v=32c92e451a46",
+      "sha256": "32c92e451a460f24141a38b3e039fb95ab7711d831073f31f4739b29237a239e",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.3,
-        "wx": 0.72,
-        "wy": 0.65,
-        "bx": 0.5,
-        "by": 0.57,
-        "px": 0.84,
-        "py": 0.91,
-        "s": 0.46
+        "hx": 0.509909,
+        "hy": 0.441466,
+        "wx": 0.630335,
+        "wy": 0.597738,
+        "bx": 0.509909,
+        "by": 0.61734,
+        "px": 0.75686,
+        "py": 0.761088,
+        "s": 0.477896
       },
       "slotScale": {
-        "hat": 0.368
+        "hat": 0.467152
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.32439,
+        "baseY": 0.441466
+      },
+      "body": {
+        "cx": 0.509909,
+        "top": 0.369592,
+        "feet": 0.761088,
+        "headWidth": 0.289634
+      },
+      "sourceSha256": "92f7ae62c94d7c60135a2f5012e555ab94216dd8098f6e178d16a5bbd2f0eeda"
     },
     "ic1_m": {
-      "src": "character-art-v1/ic1_m.png?v=2cd97feb5168",
-      "sha256": "2cd97feb5168882ca346adb12c745671d5a1efaf6007504eec405e456bf017f6",
+      "src": "character-art-v1/ic1_m.png?v=396a7435e4ea",
+      "sha256": "396a7435e4ea57a74a59b5735b122cefd78b17f9e4940b6372899b7b899d9b6f",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.17,
-        "wx": 0.21,
-        "wy": 0.66,
-        "bx": 0.5,
-        "by": 0.56,
-        "px": 0.84,
-        "py": 0.96,
-        "s": 0.578
+        "hx": 0.480183,
+        "hy": 0.428398,
+        "wx": 0.289634,
+        "wy": 0.61734,
+        "bx": 0.480183,
+        "by": 0.623874,
+        "px": 0.879573,
+        "py": 0.806827,
+        "s": 0.775953
       },
       "slotScale": {
-        "hat": 0.44
+        "hat": 0.758507
       },
       "hatFit": {
-        "width": 0.54,
-        "baseY": 0.3907142857142858
-      }
+        "width": 0.526707,
+        "baseY": 0.428398
+      },
+      "body": {
+        "cx": 0.480183,
+        "top": 0.245446,
+        "feet": 0.806827,
+        "headWidth": 0.470274
+      },
+      "sourceSha256": "7b108bb32d6da6f46a97031b091ab108b059db1903c3926807ca10444b3c83d4"
     },
     "ic2_m": {
-      "src": "character-art-v1/ic2_m.png?v=0aa208fa146d",
-      "sha256": "0aa208fa146dea045ec65dd8aa0a9531cc480755f5cc279f25058f41fa745106",
+      "src": "character-art-v1/ic2_m.png?v=0c73ca3d21c4",
+      "sha256": "0c73ca3d21c403d6fd4c77258de678edb4ee92bd8a1a2400462d7ff70931a17c",
       "anchor": {
         "hx": 0.5,
-        "hy": 0.14,
-        "wx": 0.21,
-        "wy": 0.62,
-        "bx": 0.53,
-        "by": 0.56,
-        "px": 0.84,
-        "py": 0.96,
-        "s": 0.52
+        "hy": 0.434932,
+        "wx": 0.310213,
+        "wy": 0.623874,
+        "bx": 0.5,
+        "by": 0.630408,
+        "px": 0.891006,
+        "py": 0.787224,
+        "s": 0.759604
       },
       "slotScale": {
-        "hat": 0.416
+        "hat": 0.742526
       },
       "hatFit": {
-        "width": 0.52,
-        "baseY": 0.37642857142857145
-      }
+        "width": 0.51561,
+        "baseY": 0.434932
+      },
+      "body": {
+        "cx": 0.5,
+        "top": 0.271582,
+        "feet": 0.787224,
+        "headWidth": 0.460366
+      },
+      "sourceSha256": "44f447d635bf686b48d7400cada76a3541685d1c56652d03b9f1fdaf2d3fe312"
     },
     "ic3_m": {
-      "src": "character-art-v1/ic3_m.png?v=68674dd06ba2",
-      "sha256": "68674dd06ba212b2c42c77b56c5b56193f2cac1923904640973bcd8732ccf945",
+      "src": "character-art-v1/ic3_m.png?v=331c854478b6",
+      "sha256": "331c854478b648935ec6c1911cb17c34008bb92e2862ba2df4eab657cf49f235",
       "anchor": {
         "hx": 0.5,
-        "hy": 0.19,
-        "wx": 0.75,
-        "wy": 0.69,
+        "hy": 0.454534,
+        "wx": 0.320122,
+        "wy": 0.610806,
         "bx": 0.5,
-        "by": 0.56,
-        "px": 0.84,
-        "py": 0.94,
-        "s": 0.52
+        "by": 0.630408,
+        "px": 0.831555,
+        "py": 0.793758,
+        "s": 0.643902
       },
       "slotScale": {
-        "hat": 0.416
+        "hat": 0.629426
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.437073,
+        "baseY": 0.454534
+      },
+      "body": {
+        "cx": 0.5,
+        "top": 0.34999,
+        "feet": 0.793758,
+        "headWidth": 0.390244
+      },
+      "sourceSha256": "3c40dc13256f12ce56b6a4dc00b06bb30a0282267395ee2df81f8627bc1c44a9"
     },
     "ic4_m": {
-      "src": "character-art-v1/ic4_m.png?v=64a9f7dbc1e3",
-      "sha256": "64a9f7dbc1e33d228046e3efa1467b658c2e19287b1791a85fb55734268082b5",
+      "src": "character-art-v1/ic4_m.png?v=39ec65fe0cee",
+      "sha256": "39ec65fe0cee7bb28259f714d3defe7e831fefa0ab141eee7a06aeb9f63cc68a",
       "anchor": {
-        "hx": 0.52,
-        "hy": 0.19,
-        "wx": 0.25,
-        "wy": 0.56,
-        "bx": 0.52,
-        "by": 0.52,
-        "px": 0.84,
-        "py": 0.91,
-        "s": 0.462
+        "hx": 0.509909,
+        "hy": 0.441466,
+        "wx": 0.279726,
+        "wy": 0.591204,
+        "bx": 0.509909,
+        "by": 0.623874,
+        "px": 0.824695,
+        "py": 0.793758,
+        "s": 0.609947
       },
       "slotScale": {
-        "hat": 0.37
+        "hat": 0.596233
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.414024,
+        "baseY": 0.441466
+      },
+      "body": {
+        "cx": 0.509909,
+        "top": 0.343456,
+        "feet": 0.793758,
+        "headWidth": 0.369665
+      },
+      "sourceSha256": "5b99aa912d428289771e8eae9b853c31e35a8e094b21bd56890260d80a9f468b"
     },
     "ic5_m": {
-      "src": "character-art-v1/ic5_m.png?v=75ab746052ad",
-      "sha256": "75ab746052ad630ee97b99429edb03211964af9fb8436ec7dbece61bb6dc6a31",
+      "src": "character-art-v1/ic5_m.png?v=0bfd02c50dde",
+      "sha256": "0bfd02c50dde45bffc6f7f2362ee9a95bd4fe274ea32eee5ad841dcbb1037f5e",
       "anchor": {
         "hx": 0.5,
-        "hy": 0.27,
-        "wx": 0.26,
-        "wy": 0.62,
+        "hy": 0.434932,
+        "wx": 0.310213,
+        "wy": 0.591204,
         "bx": 0.5,
-        "by": 0.57,
-        "px": 0.84,
-        "py": 0.91,
-        "s": 0.46
+        "by": 0.610806,
+        "px": 0.807165,
+        "py": 0.761088,
+        "s": 0.577248
       },
       "slotScale": {
-        "hat": 0.368
+        "hat": 0.56427
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.391829,
+        "baseY": 0.434932
+      },
+      "body": {
+        "cx": 0.509909,
+        "top": 0.363058,
+        "feet": 0.761088,
+        "headWidth": 0.349848
+      },
+      "sourceSha256": "571e04f7b4417f9780a8f11abb50ce4f46260c0e8c86a7d24db9c2e108efb88c"
     },
     "kn1_m": {
-      "src": "character-art-v1/kn1_m.png?v=9a6b84e6fb05",
-      "sha256": "9a6b84e6fb05fe9fec407121dc91128b78984ff8aafcbe7117c7bc30ab8e5836",
+      "src": "character-art-v1/kn1_m.png?v=8d1184130db1",
+      "sha256": "8d1184130db1c831d1a2300372527cc5032c4fb59e9c70bb4e817e5d504a92cf",
       "anchor": {
-        "hx": 0.52,
-        "hy": 0.21,
-        "wx": 0.29,
-        "wy": 0.64,
-        "bx": 0.52,
-        "by": 0.55,
-        "px": 0.84,
-        "py": 0.9,
-        "s": 0.52
+        "hx": 0.500417,
+        "hy": 0.374924,
+        "wx": 0.350292,
+        "wy": 0.640562,
+        "bx": 0.509591,
+        "by": 0.617333,
+        "px": 0.899917,
+        "py": 0.859743,
+        "s": 0.792661
       },
       "slotScale": {
-        "hat": 0.416
+        "hat": 0.774839
       },
       "hatFit": {
-        "width": 0.52,
-        "baseY": 0.37642857142857145
-      }
+        "width": 0.538048,
+        "baseY": 0.374924
+      },
+      "body": {
+        "cx": 0.517515,
+        "top": 0.168846,
+        "feet": 0.859743,
+        "headWidth": 0.4804
+      },
+      "sourceSha256": "e7c50eb8bcc906f764c29b8dfba96dfff481748615f7bb8dd4ce6cb3c311b37d"
     },
     "kn2_m": {
-      "src": "character-art-v1/kn2_m.png?v=538e138d1bd5",
-      "sha256": "538e138d1bd5fd24b7a70c73a08f55037ea471dfdcb84399169b35a78ba41d6f",
+      "src": "character-art-v1/kn2_m.png?v=8a683392abbf",
+      "sha256": "8a683392abbf6fdce900c01b45913f21cecf403d7e06fe9c676a7603dd6f3dcf",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.19,
-        "wx": 0.28,
-        "wy": 0.6,
-        "bx": 0.5,
-        "by": 0.53,
-        "px": 0.84,
-        "py": 0.91,
-        "s": 0.52
+        "hx": 0.529726,
+        "hy": 0.395728,
+        "wx": 0.359756,
+        "wy": 0.532398,
+        "bx": 0.529726,
+        "by": 0.591204,
+        "px": 0.844512,
+        "py": 0.800293,
+        "s": 0.609947
       },
       "slotScale": {
-        "hat": 0.416
+        "hat": 0.596233
       },
       "hatFit": {
-        "width": 0.52,
-        "baseY": 0.37642857142857145
-      }
+        "width": 0.414024,
+        "baseY": 0.395728
+      },
+      "body": {
+        "cx": 0.531631,
+        "top": 0.260692,
+        "feet": 0.810094,
+        "headWidth": 0.369665
+      },
+      "sourceSha256": "e9c9c70340f14d17062f1df2882a09676fe971f0676a8afc666b385bdf672283"
     },
     "kn3_m": {
-      "src": "character-art-v1/kn3_m.png?v=fe57a8ca0680",
-      "sha256": "fe57a8ca0680eb9f175482546660ce9f041a17b40b2bf3595ef742f873a5d3f3",
+      "src": "character-art-v1/kn3_m.png?v=c547d7f08752",
+      "sha256": "c547d7f08752998d6babe4540453bc96b4a9900932ce5530fd7d16b7ebb4ec6b",
       "anchor": {
         "hx": 0.5,
-        "hy": 0.23,
-        "wx": 0.28,
-        "wy": 0.64,
+        "hy": 0.406519,
+        "wx": 0.31,
+        "wy": 0.601221,
         "bx": 0.5,
-        "by": 0.55,
-        "px": 0.84,
-        "py": 0.92,
-        "s": 0.52
+        "by": 0.625038,
+        "px": 0.856667,
+        "py": 0.842962,
+        "s": 0.693
       },
       "slotScale": {
-        "hat": 0.416
+        "hat": 0.677419
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.4704,
+        "baseY": 0.406519
+      },
+      "body": {
+        "cx": 0.496667,
+        "top": 0.288626,
+        "feet": 0.844153,
+        "headWidth": 0.42
+      },
+      "sourceSha256": "c7257b3cb8adb90c603d7162cb70141d891a40de0f577cafa5b6d7861d25880d"
     },
     "kn4_m": {
-      "src": "character-art-v1/kn4_m.png?v=515fb8060671",
-      "sha256": "515fb80606719dc34b2f354f71828d66385fe612d4c394dd48a3856d5657602e",
+      "src": "character-art-v1/kn4_m.png?v=fd665b92e040",
+      "sha256": "fd665b92e0401f16adc2916e666ba154139548749c8ebd9900146ad7d32dd91f",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.27,
-        "wx": 0.29,
-        "wy": 0.62,
-        "bx": 0.5,
-        "by": 0.54,
-        "px": 0.84,
-        "py": 0.9,
-        "s": 0.462
+        "hx": 0.520098,
+        "hy": 0.333626,
+        "wx": 0.350287,
+        "wy": 0.590803,
+        "bx": 0.520098,
+        "by": 0.575571,
+        "px": 0.83429,
+        "py": 0.840364,
+        "s": 0.610459
       },
       "slotScale": {
-        "hat": 0.37
+        "hat": 0.596734
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.414372,
+        "baseY": 0.333626
+      },
+      "body": {
+        "cx": 0.533634,
+        "top": 0.174867,
+        "feet": 0.846808,
+        "headWidth": 0.369975
+      },
+      "sourceSha256": "2029edc3e964d397c7f01e82662c157cff288a46cf1ee4136161917b40ccf086"
     },
     "kn5_m": {
-      "src": "character-art-v1/kn5_m.png?v=351b197b35c8",
-      "sha256": "351b197b35c8fe673033a79a268e95e699038524330a248a5a60973a527ad022",
+      "src": "character-art-v1/kn5_m.png?v=e0bfa1107ca5",
+      "sha256": "e0bfa1107ca599e42c6737d9b23649d9ce2b54cb13d922aa1a2eb6bd609f3a16",
       "anchor": {
         "hx": 0.5,
-        "hy": 0.3,
-        "wx": 0.32,
-        "wy": 0.65,
-        "bx": 0.5,
-        "by": 0.57,
-        "px": 0.84,
-        "py": 0.87,
-        "s": 0.46
+        "hy": 0.396789,
+        "wx": 0.360032,
+        "wy": 0.610008,
+        "bx": 0.509709,
+        "by": 0.61752,
+        "px": 0.799353,
+        "py": 0.815716,
+        "s": 0.56068
       },
       "slotScale": {
-        "hat": 0.368
+        "hat": 0.548074
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.380583,
+        "baseY": 0.396789
+      },
+      "body": {
+        "cx": 0.511327,
+        "top": 0.259265,
+        "feet": 0.817449,
+        "headWidth": 0.339806
+      },
+      "sourceSha256": "8852fe75e178349d3aa599804c1408239e3e700974f481f1c2a00b232c3ee986"
     },
     "dr1_m": {
-      "src": "character-art-v1/dr1_m.png?v=4339c4c99107",
-      "sha256": "4339c4c9910754d934d80c257d5992466075bf6ce6193cdf4d74a1b70186302c",
+      "src": "character-art-v1/dr1_m.png?v=cdfc9a094590",
+      "sha256": "cdfc9a09459045f23481f7efa89d753bfed9d97d586d0c048ffbdc44c3ca3572",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.21,
-        "wx": 0.7,
-        "wy": 0.68,
-        "bx": 0.5,
-        "by": 0.55,
-        "px": 0.84,
-        "py": 0.94,
-        "s": 0.52
+        "hx": 0.500417,
+        "hy": 0.406491,
+        "wx": 0.739783,
+        "wy": 0.53931,
+        "bx": 0.509591,
+        "by": 0.601848,
+        "px": 0.88407,
+        "py": 0.859743,
+        "s": 0.726606
       },
       "slotScale": {
-        "hat": 0.416
+        "hat": 0.710269
       },
       "hatFit": {
-        "width": 0.52,
-        "baseY": 0.37642857142857145
-      }
+        "width": 0.493211,
+        "baseY": 0.406491
+      },
+      "body": {
+        "cx": 0.509591,
+        "top": 0.218876,
+        "feet": 0.859743,
+        "headWidth": 0.440367
+      },
+      "sourceSha256": "db34db04dbba8aeb2b16965fa681fc6cb1e0d611590fa089c6a5a81944975923"
     },
     "dr2_m": {
-      "src": "character-art-v1/dr2_m.png?v=de9a5466dacd",
-      "sha256": "de9a5466dacd80ee88e6d613ff8ab5eea383c69c8da671d2d23f30194c9efb39",
+      "src": "character-art-v1/dr2_m.png?v=256d62e2b921",
+      "sha256": "256d62e2b921a247e8f9f473f019207aa3fbeb94f1c0d93d64a8c145ba1b3228",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.22,
-        "wx": 0.3,
-        "wy": 0.69,
-        "bx": 0.5,
-        "by": 0.54,
-        "px": 0.84,
-        "py": 0.87,
-        "s": 0.52
+        "hx": 0.509909,
+        "hy": 0.421864,
+        "wx": 0.33003,
+        "wy": 0.558534,
+        "bx": 0.509909,
+        "by": 0.597738,
+        "px": 0.841463,
+        "py": 0.774156,
+        "s": 0.643902
       },
       "slotScale": {
-        "hat": 0.416
+        "hat": 0.629426
       },
       "hatFit": {
-        "width": 0.52,
-        "baseY": 0.37642857142857145
-      }
+        "width": 0.437073,
+        "baseY": 0.421864
+      },
+      "body": {
+        "cx": 0.509909,
+        "top": 0.28465,
+        "feet": 0.774156,
+        "headWidth": 0.390244
+      },
+      "sourceSha256": "25700d07283b0df76998d3e6a92ef63fc5d138f23664bc84348302baedf0698f"
     },
     "dr3_m": {
-      "src": "character-art-v1/dr3_m.png?v=26267b48f78b",
-      "sha256": "26267b48f78bd26216c83427b2c7f76629395862eb9687f5a1ca97f03e1d8a7f",
+      "src": "character-art-v1/dr3_m.png?v=abfabe39f471",
+      "sha256": "abfabe39f4711f26f0d7acf982333f923620f1cff2ad00256e381ea6e34d7877",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.23,
-        "wx": 0.29,
-        "wy": 0.68,
-        "bx": 0.5,
-        "by": 0.55,
-        "px": 0.84,
-        "py": 0.88,
-        "s": 0.52
+        "hx": 0.509909,
+        "hy": 0.41533,
+        "wx": 0.269817,
+        "wy": 0.565068,
+        "bx": 0.509909,
+        "by": 0.604272,
+        "px": 0.849848,
+        "py": 0.78069,
+        "s": 0.660252
       },
       "slotScale": {
-        "hat": 0.416
+        "hat": 0.645407
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.448171,
+        "baseY": 0.41533
+      },
+      "body": {
+        "cx": 0.509909,
+        "top": 0.291184,
+        "feet": 0.78069,
+        "headWidth": 0.400152
+      },
+      "sourceSha256": "212a1f47ff4b753d40895b881c37b854ee2e5749514773d39fcf66100a8a4171"
     },
     "dr4_m": {
-      "src": "character-art-v1/dr4_m.png?v=873ac43c63c4",
-      "sha256": "873ac43c63c4e78e9e63b6eb56b8465b04639617768f0b8b535df2a8b7f897d1",
+      "src": "character-art-v1/dr4_m.png?v=536b9b0f854c",
+      "sha256": "536b9b0f854ca7c4b616de519f080445e6e8454db91163fc43524b125f7544b2",
       "anchor": {
-        "hx": 0.5,
-        "hy": 0.26,
-        "wx": 0.24,
-        "wy": 0.6,
+        "hx": 0.490091,
+        "hy": 0.421864,
+        "wx": 0.650152,
+        "wy": 0.538932,
         "bx": 0.5,
-        "by": 0.56,
-        "px": 0.84,
-        "py": 0.92,
-        "s": 0.495
+        "by": 0.604272,
+        "px": 0.788872,
+        "py": 0.793758,
+        "s": 0.560899
       },
       "slotScale": {
-        "hat": 0.396
+        "hat": 0.548289
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.380732,
+        "baseY": 0.421864
+      },
+      "body": {
+        "cx": 0.5,
+        "top": 0.28465,
+        "feet": 0.793758,
+        "headWidth": 0.339939
+      },
+      "sourceSha256": "904af90c185c0996192165ad12284d57f51e3e57b3bb2dc545898b3f6790714e"
     },
     "dr5_m": {
-      "src": "character-art-v1/dr5_m.png?v=e2495c014923",
-      "sha256": "e2495c0149233cb0a2b0cec00798b37751713d068eac47cc25299338cad23194",
+      "src": "character-art-v1/dr5_m.png?v=108a93eca0f3",
+      "sha256": "108a93eca0f39010419f81c898aa0be6c4815666e70093b4cbaf58455baa4b85",
       "anchor": {
         "hx": 0.5,
-        "hy": 0.39,
-        "wx": 0.25,
-        "wy": 0.62,
+        "hy": 0.441466,
+        "wx": 0.699695,
+        "wy": 0.591204,
         "bx": 0.5,
-        "by": 0.58,
-        "px": 0.84,
-        "py": 0.93,
-        "s": 0.478
+        "by": 0.610806,
+        "px": 0.788872,
+        "py": 0.767622,
+        "s": 0.560899
       },
       "slotScale": {
-        "hat": 0.382
+        "hat": 0.548289
       },
-      "hatFit": null
+      "hatFit": {
+        "width": 0.380732,
+        "baseY": 0.441466
+      },
+      "body": {
+        "cx": 0.5,
+        "top": 0.304252,
+        "feet": 0.767622,
+        "headWidth": 0.339939
+      },
+      "sourceSha256": "4178939ff6aa2cef73788b3505ba26f6a7d86fbcf4e0cceb57f1e3c116c55c8b"
     },
     "novice_f_1": {
       "src": "character-art-v1/novice_f_1.png?v=aa74f4d8a309",

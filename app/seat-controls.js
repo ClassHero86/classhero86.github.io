@@ -296,12 +296,21 @@
   if(artBounds.has(img.src))return artBounds.get(img.src);
   try{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);const d=ctx.getImageData(0,0,c.width,c.height).data;let l=c.width,t=c.height,r=-1,z=-1;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>8){l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x);z=Math.max(z,y);}const b=r<0?null:{x:l,y:t,r:r+1,b:z+1};artBounds.set(img.src,b);return b;}catch(e){artBounds.set(img.src,null);return null;}
  }
+ // Approved anatomy applies only to the exact built-in image, never user artwork.
+ function bodyOf(img){
+  const entries=window.CH_CHARACTER_ART_V1?.characters||{};
+  for(const entry of Object.values(entries))if(entry.body&&new URL(entry.src,document.baseURI).href===img.src){
+   const a=entry.body;return{cx:a.cx*img.naturalWidth,top:a.top*img.naturalHeight,feet:a.feet*img.naturalHeight};
+  }
+  return null;
+ }
  // Fit the visible illustration, not its transparent canvas; move equipment as one group.
  function fitCharacterGroups(grid){for(const img of grid.querySelectorAll('.sav .chx>img.chb')){
   const b=opaqueBounds(img);
   if(!b)continue;const group=img.parentElement,box=group.parentElement,w=box.clientWidth,h=box.clientHeight;if(!w||!h)continue;
-  let scale=Math.min((w-8)/(b.r-b.x),(h-3)/(b.b-b.y));
-  const place=()=>{for(const [key,value] of Object.entries({position:'absolute',width:img.naturalWidth*scale+'px',height:img.naturalHeight*scale+'px',left:(w/2-(b.x+b.r)/2*scale)+'px',top:(h-b.b*scale)+'px',margin:'0'}))group.style.setProperty(key,value,'important');};
+  const anatomy=bodyOf(img),centerX=anatomy?anatomy.cx:(b.x+b.r)/2;
+  let scale=Math.min((w-8)/(2*Math.max(centerX-b.x,b.r-centerX)),(h-3)/(b.b-b.y));
+  const place=()=>{for(const [key,value] of Object.entries({position:'absolute',width:img.naturalWidth*scale+'px',height:img.naturalHeight*scale+'px',left:(w/2-centerX*scale)+'px',top:(h-b.b*scale)+'px',margin:'0'}))group.style.setProperty(key,value,'important');};
   place();
   // Include equipped artwork above/beside the body before accepting the scale.
   // The body remains the contact anchor; a hat must not move it off the chair.
@@ -310,19 +319,48 @@
    if(parent.transform!=='none'){x=r.left;y=r.top;x2=r.right;}else{const k=Math.min(r.width/gear.naturalWidth,r.height/gear.naturalHeight),ox=(r.width-gear.naturalWidth*k)/2,oy=cs.objectPosition.includes('100%')||cs.objectPosition.includes('bottom')?r.height-gear.naturalHeight*k:(r.height-gear.naturalHeight*k)/2;x=r.left+ox+gb.x*k;y=r.top+oy+gb.y*k;x2=r.left+ox+gb.r*k;}
    top=Math.min(top,(y-gr.top)/scale);left=Math.min(left,(x-gr.left)/scale);right=Math.max(right,(x2-gr.left)/scale);
   }
-  const center=(b.x+b.r)/2,span=2*Math.max(center-left,right-center);scale=Math.min(scale,(w-8)/span,(h-3)/(b.b-top));
+  const center=centerX,span=2*Math.max(center-left,right-center);scale=Math.min(scale,(w-8)/span,(h-3)/(b.b-top));
   // Bottom alignment places the solid artwork on the chair seat; no bitmap is cropped.
   place();
-  group.dataset.chSeatFit='visible-bottom';
-  const seat=box.closest('.seat'),chairH=Math.max(1,(b.b-b.y)*scale*1.08);seat.style.setProperty('--ch-chair-height',chairH+'px');seat.style.setProperty('--ch-chair-top',(box.offsetTop+h-chairH*.77)+'px');
+  group.dataset.chSeatFit=anatomy?'anatomical-sole':'visible-bottom';
+  const seat=box.closest('.seat'),bodyHeight=anatomy?anatomy.feet-anatomy.top:b.b-b.y,sole=anatomy?anatomy.feet:b.b,chairH=Math.max(1,bodyHeight*scale*1.08);seat.style.setProperty('--ch-chair-height',chairH+'px');seat.style.setProperty('--ch-chair-top',(box.offsetTop+h-(b.b-sole)*scale-chairH*.77)+'px');
  }}
  function fillArt(grid){for(const img of grid.querySelectorAll('.seat .sav>img')){
   // File-backed and user-imported artwork both have transparent canvas padding.
   const b=opaqueBounds(img);if(!b)continue;const box=img.parentElement,w=box.clientWidth,h=box.clientHeight;if(!w||!h)continue;
-  const scale=Math.min(w/(b.r-b.x),h/(b.b-b.y));box.style.overflow='hidden';img.__chTrim=true;
-  for(const [key,value] of Object.entries({position:'absolute',width:img.naturalWidth*scale+'px',height:img.naturalHeight*scale+'px','max-width':'none',margin:'0',left:((w-(b.r-b.x)*scale)/2-b.x*scale)+'px',top:(h-b.b*scale)+'px'}))img.style.setProperty(key,value,'important');
-  const seat=box.closest('.seat'),chairH=Math.max(1,(b.b-b.y)*scale*1.08);seat.style.setProperty('--ch-chair-height',chairH+'px');seat.style.setProperty('--ch-chair-top',(box.offsetTop+h-chairH*.77)+'px');
+  const anatomy=bodyOf(img),centerX=anatomy?anatomy.cx:(b.x+b.r)/2;
+  const scale=Math.min(w/(2*Math.max(centerX-b.x,b.r-centerX)),h/(b.b-b.y));box.style.overflow='hidden';img.__chTrim=true;
+  for(const [key,value] of Object.entries({position:'absolute',width:img.naturalWidth*scale+'px',height:img.naturalHeight*scale+'px','max-width':'none',margin:'0',left:(w/2-centerX*scale)+'px',top:(h-b.b*scale)+'px'}))img.style.setProperty(key,value,'important');
+  const seat=box.closest('.seat'),bodyHeight=anatomy?anatomy.feet-anatomy.top:b.b-b.y,sole=anatomy?anatomy.feet:b.b,chairH=Math.max(1,bodyHeight*scale*1.08);seat.style.setProperty('--ch-chair-height',chairH+'px');seat.style.setProperty('--ch-chair-top',(box.offsetTop+h-(b.b-sole)*scale-chairH*.77)+'px');
  }}
+
+ // Let large effects use empty row space, while reserving every neighbour's body.
+ // Bounds include all opaque artwork and equipment; anatomy is never used to crop.
+ function expandApprovedBodies(grid){
+  const seats=[...grid.querySelectorAll('.seat:not(.empty)')],items=[];
+  for(const seat of seats){const box=seat.querySelector('.sav'),img=box?.querySelector('.chx>img.chb')||box?.querySelector(':scope>img');if(!img)continue;
+   const a=bodyOf(img),b=opaqueBounds(img);if(!a||!b)continue;
+   const entry=Object.values(window.CH_CHARACTER_ART_V1.characters).find(e=>e.body&&new URL(e.src,document.baseURI).href===img.src),group=img.classList.contains('chb')?img.parentElement:img,br=box.getBoundingClientRect(),gr=group.getBoundingClientRect(),oldScale=gr.width/img.naturalWidth;
+   let left=b.x,right=b.r,top=b.y,bottom=b.b;
+   if(group!==img&&oldScale>0)for(const gear of group.querySelectorAll('.eqo>img,.eqo>svg')){if(gear.tagName==='IMG'&&!gear.complete)continue;const r=gear.getBoundingClientRect();left=Math.min(left,(r.left-gr.left)/oldScale);right=Math.max(right,(r.right-gr.left)/oldScale);top=Math.min(top,(r.top-gr.top)/oldScale);bottom=Math.max(bottom,(r.bottom-gr.top)/oldScale);}
+   const cx=br.left+br.width/2,k=Math.min(Math.min(46,br.height*.9)/(a.feet-a.top),(br.height-2)/(bottom-top),(cx-1)/(a.cx-left),(innerWidth-1-cx)/(right-a.cx));
+   if(!(k>0))continue;items.push({seat,box,img,group,a,left,right,top,bottom,cx,k,bottomY:br.bottom,br,head:entry.body.headWidth*img.naturalWidth});
+  }
+  const rect=t=>({left:t.cx+(t.left-t.a.cx)*t.k,right:t.cx+(t.right-t.a.cx)*t.k,top:t.bottomY-(t.bottom-t.top)*t.k,bottom:t.bottomY});
+  const core=t=>({left:t.cx-t.head*t.k*.6,right:t.cx+t.head*t.k*.6,top:t.bottomY-(t.bottom-t.a.top)*t.k,bottom:t.bottomY-(t.bottom-t.a.feet)*t.k});
+  const overlaps=(a,b)=>a.left<b.right+1&&a.right>b.left-1&&a.top<b.bottom+1&&a.bottom>b.top-1;
+  // Reserve existing non-approved characters as well as approved anatomical cores.
+  const fixed=seats.filter(s=>!items.some(t=>t.seat===s)).map(s=>s.querySelector('.sav')?.getBoundingClientRect()).filter(Boolean);
+  for(let pass=0;pass<8;pass++)for(const t of items)for(let n=0;n<100;n++){
+   const r=rect(t);if(!items.some(o=>o!==t&&overlaps(r,core(o)))&&!fixed.some(o=>overlaps(r,o)))break;t.k*=.97;
+  }
+  for(const t of items){const {group,img,box,seat,a,k,br}=t;box.style.setProperty('overflow','visible','important');seat.style.setProperty('overflow','visible','important');
+   const x=t.cx-a.cx*k-br.left,y=t.bottomY-t.bottom*k-br.top;
+   for(const [key,value]of Object.entries({position:'absolute',width:img.naturalWidth*k+'px',height:img.naturalHeight*k+'px',left:x+'px',top:y+'px','max-width':'none',margin:'0'}))group.style.setProperty(key,value,'important');
+   const bodyHeight=(a.feet-a.top)*k,chairH=bodyHeight*1.08;seat.style.setProperty('--ch-chair-height',chairH+'px');seat.style.setProperty('--ch-chair-top',(box.offsetTop+y+a.feet*k-chairH*.77)+'px');
+   group.dataset.chSeatFit='anatomical-whitespace';group.dataset.chBodyHeight=bodyHeight.toFixed(2);group.dataset.chArtBounds=JSON.stringify(rect(t));group.dataset.chBodyBounds=JSON.stringify(core(t));
+  }
+ }
 
  // The viewport budget is owned here; readability must never enlarge a fitted row.
  function fit(){
@@ -353,7 +391,7 @@
    name.style.setProperty('--fit-name',lo+'px');name.title=name.textContent;
   }
   for(const info of grid.querySelectorAll('.sinfo')){info.setAttribute('role','button');info.tabIndex=0;info.setAttribute('aria-label',document.documentElement.classList.contains('i18n-en')?'Student details':'學生詳細資料');info.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();info.click();}};}
-  fillArt(grid);fitCharacterGroups(grid);
+  fillArt(grid);fitCharacterGroups(grid);expandApprovedBodies(grid);
  }
  function schedule(){if(!queued){queued=true;requestAnimationFrame(fit);}}
  const originalInstall=window.CH_SEAT_CONTROLS?.install;
