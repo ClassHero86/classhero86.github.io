@@ -290,7 +290,9 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
 
  html body.fcC #sg.ch-projector .seat{min-width:0!important;min-height:0!important}
  html body.fcC #sg.ch-projector .seat .sav{top:var(--fit-stat-height)!important;bottom:34%!important}
- html body.fcC #sg.ch-projector .seat .snm{bottom:4%;left:8%;right:8%;height:var(--fit-name-height)!important;padding:0!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-all!important;letter-spacing:0!important;font-size:var(--fit-name,var(--read-name))!important;max-height:none;line-height:1.04!important}
+ html body.fcC #v-seat #sg.ch-projector .seat .snm{bottom:6.5%;left:8%;right:8%;height:26%!important;border-width:0!important;border-radius:3px!important;background:transparent!important;box-shadow:none!important;padding:0!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-all!important;letter-spacing:0!important;font-size:var(--fit-name,var(--read-name))!important;max-height:none;line-height:1.04!important}
+ html body.fcC #v-seat #sg.ch-projector .seat .snm::after{content:'';position:absolute;inset:0 3.5714%;z-index:-1;pointer-events:none;box-sizing:border-box;border:1px solid #a17448;border-color:inherit;border-radius:3px;background:#fff8dc}
+ html[data-seasonal-theme="christmas"] body.fcC #v-seat #sg.ch-projector .seat .snm::after{background:linear-gradient(#fffdf0,#ffedc4)}
  html body.fcC #sg.ch-projector .seat .slv>span:first-child{left:1px;top:0;padding:0 1px;max-width:48%}
  html body.fcC #sg.ch-projector .seat .slv>span:last-child{right:1px;top:0;padding:0 1px;max-width:48%}
  html body.fcC #sg.ch-projector .seat .sinfo{top:var(--fit-stat-height);width:12px;height:12px;font-size:9px;line-height:10px}
