@@ -264,7 +264,7 @@
 
  /* Furniture silhouette: an angled desktop, apron and legs; hit boxes stay intact. */
  html body.fcC #sg:is(.ch-projector,.ch-readable) .seat{border-color:transparent;background-color:transparent}
- html body.fcC #sg:is(.ch-projector,.ch-readable) .seat::before{border:0;border-radius:0;box-shadow:none;background:transparent url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20stroke%3D%22%2369452c%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20fill%3D%22%23bd874e%22%20d%3D%22M10%2021H18V98H10ZM82%2021H90V98H82Z%22%2F%3E%3Cpath%20fill%3D%22%23edc58a%22%20d%3D%22M5%2013Q50%20-7%2095%2013V58Q50%2069%205%2058Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23ffe4b4%22%20d%3D%22M12%2018Q50%201%2088%2018%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23bd874e%22%20d%3D%22M16%2027V52M84%2027V52%22%2F%3E%3Cpath%20fill%3D%22%23d9a96d%22%20d%3D%22M8%2070H92L99%2084H1Z%22%2F%3E%3Cpath%20fill%3D%22%23bd874e%22%20d%3D%22M1%2084H99V90H1Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/100% 100% no-repeat}
+ html body.fcC #sg:is(.ch-projector,.ch-readable) .seat::before{border:0;border-radius:0;box-shadow:none;background:transparent url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2295%22%20rx%3D%2233%22%20ry%3D%223%22%20fill%3D%22%23503c29%22%20opacity%3D%22.14%22%2F%3E%3Cg%20stroke%3D%22%2367442c%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20fill%3D%22%23b98149%22%20d%3D%22M24%2055H31L28%2094H21ZM69%2055H76L79%2094H72Z%22%2F%3E%3Cpath%20fill%3D%22%23d9a466%22%20d%3D%22M23%2016Q50%204%2077%2016L75%2053Q50%2061%2025%2053Z%22%2F%3E%3Cpath%20fill%3D%22%23efc88d%22%20d%3D%22M30%2022Q50%2013%2070%2022L68%2045Q50%2052%2032%2045Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23fff0c7%22%20stroke-width%3D%222%22%20d%3D%22M35%2025Q50%2019%2065%2025%22%2F%3E%3Cpath%20fill%3D%22%23c28c53%22%20d%3D%22M20%2072H28L25%2096H18ZM72%2072H80L82%2096H75Z%22%2F%3E%3Cpath%20fill%3D%22%23e6ba78%22%20d%3D%22M23%2062Q50%2057%2077%2062L85%2070Q50%2078%2015%2070Z%22%2F%3E%3Cpath%20fill%3D%22%23b77f46%22%20d%3D%22M15%2070Q50%2078%2085%2070L82%2078Q50%2085%2018%2078Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23ffe0a4%22%20stroke-width%3D%222%22%20d%3D%22M25%2064Q50%2060%2075%2064%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/100% 100% no-repeat}
  html body.fcC #sg:is(.ch-projector,.ch-readable) .seat::after{border:0;border-radius:0;box-shadow:none;background:transparent url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cellipse%20cx%3D%22100%22%20cy%3D%2294%22%20rx%3D%2291%22%20ry%3D%225%22%20fill%3D%22%23664527%22%20opacity%3D%22.18%22%2F%3E%3Cg%20stroke%3D%22%2369452c%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20fill%3D%22%23bd864d%22%20d%3D%22M12%2047H23V93H12ZM177%2047H188V93H177Z%22%2F%3E%3Cpath%20fill%3D%22%23d9a66c%22%20d%3D%22M4%2026H196V71H4Z%22%2F%3E%3Cpath%20fill%3D%22%23f2d09b%22%20d%3D%22M15%203H185L198%2027H2Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23ffedc6%22%20d%3D%22M17%209H182%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23bd874e%22%20d%3D%22M13%2059H187%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/100% 100% no-repeat;height:33%;left:7%;right:7%}
  html body.fcC #sg.ch-projector .seat .snm{top:auto;left:8%;right:8%;bottom:4%;height:28%;border:2px solid #a17448;border-radius:7px;background:#fff8dc;box-shadow:0 2px 0 #9b7146,inset 0 2px #fffdf0}
  html body.fcC #sg.ch-projector .seat .slv{display:contents!important}
@@ -284,13 +284,26 @@
  html.ch-seat-viewport #v-seat .board{box-sizing:border-box;position:relative;width:clamp(160px,42vw,480px)!important;max-width:95%;height:28px!important;min-height:28px!important;margin:4px auto!important;display:flex;align-items:center;justify-content:center;line-height:1;font-size:14px!important;font-weight:950;border:3px solid #9e713e;border-radius:8px;background:#285940;color:#fff8d8;box-shadow:inset 0 0 0 1px #d8b270,0 2px 0 #65452b}
  @media(max-height:560px){html.ch-seat-viewport #v-seat .board{height:23px!important;min-height:23px!important;font-size:12px!important;margin:2px auto!important}}
  /* All viewport sizes share one proportional furniture layout. */
+ html body.fcC #sg.ch-projector{max-width:none!important;width:100%;}
+html.ch-seat-viewport body.fcC #v-seat.on .board{height:18px!important;min-height:18px!important;font-size:11px!important;line-height:1!important;margin:2px auto!important;border-width:2px!important;letter-spacing:0!important}
+html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport body.fcC #v-seat.on .board::after{width:22px!important;height:22px!important}
+
  html body.fcC #sg.ch-projector .seat{min-width:0!important;min-height:0!important}
- html body.fcC #sg.ch-projector .seat .sav{top:var(--fit-stat-height)!important;bottom:30%!important}
- html body.fcC #sg.ch-projector .seat .snm{bottom:1%;height:28%!important;white-space:normal!important;overflow-wrap:anywhere!important;font-size:var(--fit-name,var(--read-name))!important;max-height:none;line-height:1.04!important}
+ html body.fcC #sg.ch-projector .seat .sav{top:var(--fit-stat-height)!important;bottom:var(--fit-name-height)!important}
+ html body.fcC #sg.ch-projector .seat .snm{bottom:1%;left:2%;right:2%;height:var(--fit-name-height)!important;padding:0!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-all!important;letter-spacing:0!important;font-size:var(--fit-name,var(--read-name))!important;max-height:none;line-height:1.04!important}
  html body.fcC #sg.ch-projector .seat .slv>span:first-child{left:1px;top:0;padding:0 1px;max-width:48%}
  html body.fcC #sg.ch-projector .seat .slv>span:last-child{right:1px;top:0;padding:0 1px;max-width:48%}
  html body.fcC #sg.ch-projector .seat .sinfo{top:var(--fit-stat-height);width:12px;height:12px;font-size:9px;line-height:10px}
  html body.fcC #sg.ch-projector .seat::before{top:var(--ch-chair-top,17%);height:var(--ch-chair-height,76%)}
+ /* Notifications use the reserved bottom controls, never another classroom row. */
+ html.ch-seat-viewport #seatNoticeSummary{position:fixed!important;left:118px!important;bottom:7px!important;top:auto!important;right:auto!important;margin:0!important;max-width:calc(100vw - 174px);height:30px;z-index:44;overflow:hidden;white-space:nowrap}
+ html.ch-seat-viewport #seatNoticeDismissAll{display:none!important}
+ /* The asynchronous notice module can coexist with the original card queue. */
+ html.ch-seat-viewport #nqCs.seat-summary{position:fixed!important;left:118px!important;right:auto!important;top:auto!important;bottom:7px!important;height:30px;width:max-content;max-width:calc(100vw - 174px);margin:0!important;z-index:44!important;gap:3px;padding:2px 4px;font-size:11px;white-space:nowrap;box-sizing:border-box}
+ html.ch-seat-viewport #nqCs.seat-summary>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+ html.ch-seat-viewport #nqCs.seat-summary>.nb{flex:0 0 auto;min-width:22px;padding:1px 4px}
+ html.ch-seat-viewport:has(#seatNoticeSummary) #nqCs.seat-summary{max-width:calc((100vw - 174px)/2 - 4px)}
+ html.ch-seat-viewport:has(#nqCs.seat-summary) #seatNoticeSummary{left:calc(118px + (100vw - 174px)/2 + 4px)!important;max-width:calc((100vw - 174px)/2 - 4px);text-overflow:ellipsis}
  /* Keep the earned aura as a static glow: animating bitmap filters repaints
     every high-level student on every frame, even when only one score changes. */
  html body.fcC #sg .sav img[style*="auraPulse"]{animation:none!important}
@@ -298,7 +311,19 @@
  let queued=false, fittedGrid=null, fittedKey="", fittedNodes=[];
  // Score updates and celebration overlays must not remeasure every name.
  // Node identities still invalidate a cache hit after a character is redrawn.
- const nameFits=new Map();
+ const nameFits=new Map(),textMetrics=new Map();
+ const textCanvas=document.createElement('canvas'),textContext=textCanvas.getContext('2d');
+ function nameSize(text,font,width,height){
+  const key=[text,font,width,height].join('|');if(nameFits.has(key))return nameFits.get(key);
+  let metrics=textMetrics.get(font+'|'+text);
+  if(!metrics){textContext.font=font;const measured=Array.from(text).map(c=>textContext.measureText(c));metrics={advances:measured.map(m=>m.width/100),glyphHeight:Math.max(1,...measured.map(m=>((m.fontBoundingBoxAscent??110)+(m.fontBoundingBoxDescent??35))/100))};textMetrics.set(font+'|'+text,metrics);}
+  let low=1,high=Math.min(48,height/1.08,width);
+  for(let pass=0;pass<12;pass++){const size=(low+high)/2;let lines=1,line=0,valid=true;
+   for(const advance of metrics.advances){const w=advance*size;if(w>width){valid=false;break;}if(line+w>width){lines++;line=0;}line+=w;}
+   if(valid&&((lines-1)*1.04+metrics.glyphHeight)*size<=height)low=size;else high=size;
+  }
+  const result=Math.floor(low*10)/10;if(nameFits.size>2000)nameFits.clear();nameFits.set(key,result);return result;
+ }
  const budgetWatched=new WeakSet(),budgetObserver=typeof ResizeObserver==='function'?new ResizeObserver(schedule):null;
  const artBounds=new Map();
  function opaqueBounds(img){
@@ -306,14 +331,13 @@
   if(artBounds.has(img.src))return artBounds.get(img.src);
   try{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);const d=ctx.getImageData(0,0,c.width,c.height).data;let l=c.width,t=c.height,r=-1,z=-1;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>8){l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x);z=Math.max(z,y);}const b=r<0?null:{x:l,y:t,r:r+1,b:z+1};artBounds.set(img.src,b);return b;}catch(e){artBounds.set(img.src,null);return null;}
  }
- // Approved anatomy applies only to the exact built-in image, never user artwork.
- function bodyOf(img){
-  const entries=window.CH_CHARACTER_ART_V1?.characters||{};
-  for(const entry of Object.values(entries))if(entry.body&&new URL(entry.src,document.baseURI).href===img.src){
-   const a=entry.body;return{cx:a.cx*img.naturalWidth,top:a.top*img.naturalHeight,feet:a.feet*img.naturalHeight};
-  }
-  return null;
+ // Resolve each built-in URL once, not once per student on every resize.
+ let artEntries=null;const artByUrl=new Map();
+ function entryOf(img){const entries=window.CH_CHARACTER_ART_V1?.characters||{};
+  if(entries!==artEntries){artEntries=entries;artByUrl.clear();for(const entry of Object.values(entries))if(entry.body)artByUrl.set(new URL(entry.src,document.baseURI).href,entry);}
+  return artByUrl.get(img.src);
  }
+ function bodyOf(img){const a=entryOf(img)?.body;return a?{cx:a.cx*img.naturalWidth,top:a.top*img.naturalHeight,feet:a.feet*img.naturalHeight}:null;}
  // Fit the visible illustration, not its transparent canvas; move equipment as one group.
  function fitCharacterGroups(grid){for(const img of grid.querySelectorAll('.sav .chx>img.chb')){
   const b=opaqueBounds(img);
@@ -357,7 +381,7 @@
   const seats=[...grid.querySelectorAll('.seat:not(.empty)')],items=[];
   for(const seat of seats){const box=seat.querySelector('.sav'),img=box?.querySelector('.chx>img.chb')||box?.querySelector(':scope>img');if(!img)continue;
    const a=bodyOf(img),b=opaqueBounds(img);if(!a||!b)continue;
-   const entry=Object.values(window.CH_CHARACTER_ART_V1.characters).find(e=>e.body&&new URL(e.src,document.baseURI).href===img.src),group=img.classList.contains('chb')?img.parentElement:img,br=box.getBoundingClientRect(),gr=group.getBoundingClientRect(),oldScale=gr.width/img.naturalWidth;
+   const entry=entryOf(img),group=img.classList.contains('chb')?img.parentElement:img,br=box.getBoundingClientRect(),gr=group.getBoundingClientRect(),oldScale=gr.width/img.naturalWidth;
    let left=b.x,right=b.r,top=b.y,bottom=b.b;
    if(group!==img&&oldScale>0)for(const gear of group.querySelectorAll('.eqo>img,.eqo>svg')){if(gear.tagName==='IMG'&&!gear.complete)continue;const r=gear.getBoundingClientRect();left=Math.min(left,(r.left-gr.left)/oldScale);right=Math.max(right,(r.right-gr.left)/oldScale);top=Math.min(top,(r.top-gr.top)/oldScale);bottom=Math.max(bottom,(r.bottom-gr.top)/oldScale);}
    const cx=br.left+br.width/2,k=Math.min((br.height*.98)/(a.feet-a.top),(br.height-2)/(bottom-top),(cx-1)/(a.cx-left),(innerWidth-1-cx)/(right-a.cx));
@@ -371,10 +395,11 @@
   for(let pass=0;pass<8;pass++)for(const t of items)for(let n=0;n<100;n++){
    const r=rect(t);if(!items.some(o=>o!==t&&overlaps(r,core(o)))&&!fixed.some(o=>overlaps(r,o)))break;t.k*=.97;
   }
-  for(const t of items){const {group,img,box,seat,a,k,br}=t;box.style.setProperty('overflow','visible','important');seat.style.setProperty('overflow','visible','important');
+  const boxTops=items.map(t=>t.box.offsetTop);
+  for(let index=0;index<items.length;index++){const t=items[index],{group,img,box,seat,a,k,br}=t;box.style.setProperty('overflow','visible','important');seat.style.setProperty('overflow','visible','important');
    const x=t.cx-a.cx*k-br.left,y=t.bottomY-t.bottom*k-br.top;
    for(const [key,value]of Object.entries({position:'absolute',width:img.naturalWidth*k+'px',height:img.naturalHeight*k+'px',left:x+'px',top:y+'px','max-width':'none',margin:'0'}))group.style.setProperty(key,value,'important');
-   const bodyHeight=(a.feet-a.top)*k,chairH=bodyHeight*1.08;seat.style.setProperty('--ch-chair-height',chairH+'px');seat.style.setProperty('--ch-chair-top',(box.offsetTop+y+a.feet*k-chairH*.77)+'px');
+   const bodyHeight=(a.feet-a.top)*k,chairH=bodyHeight*1.08;seat.style.setProperty('--ch-chair-height',chairH+'px');seat.style.setProperty('--ch-chair-top',(boxTops[index]+y+a.feet*k-chairH*.77)+'px');
    group.dataset.chSeatFit='anatomical-whitespace';group.dataset.chBodyHeight=bodyHeight.toFixed(2);group.dataset.chArtBounds=JSON.stringify(rect(t));group.dataset.chBodyBounds=JSON.stringify(core(t));
   }
  }
@@ -400,34 +425,31 @@
   grid.classList.remove('ch-readable');grid.classList.add('ch-projector');
   grid.style.setProperty('--cw',width+'px');grid.style.setProperty('--ch',height+'px');grid.style.gap=gap+'px';
   grid.style.gridTemplateColumns='repeat('+columns+','+width+'px)';grid.style.gridTemplateRows='repeat('+rows+','+height+'px)';
-  const level=Math.max(1,Math.min(18,height*.14,width/5.6));
+  const level=Math.max(1,Math.min(12,height*.11,width/6.5));
   grid.style.setProperty('--read-level',level+'px');grid.style.setProperty('--fit-stat-height',(level*1.2+1)+'px');
   grid.style.setProperty('--read-name',Math.max(1,Math.min(48,height*.28,width*.5))+'px');
-  // Measure each complete name, including wrapped long names, instead of shrinking the whole class.
-  const names=[...grid.querySelectorAll('.snm')],pending=[];
-  // Keep writes and measurements in separate phases: nine layouts per class,
-  // rather than nine forced layouts for every student during a resize.
-  for(const name of names){name.style.fontSize='';name.style.removeProperty('--fit-name');}
-  const nameKeys=names.map(name=>[name.textContent,width,height,name.clientWidth,name.clientHeight,getComputedStyle(name).fontFamily].join('|'));
-  for(let n=0;n<names.length;n++){
-   const name=names[n],key=nameKeys[n];name.title=name.textContent;
-   if(nameFits.has(key)){name.style.setProperty('--fit-name',nameFits.get(key)+'px');continue;}
-   const range=document.createRange();range.selectNodeContents(name);
-   pending.push({name,key,range,lo:1,hi:Math.max(1,Math.min(48,height*.28,width*.5)),mid:0});
+  // Reserve legible nameplates; solve wrapping in memory instead of forcing nine layouts.
+  const nameHeight=Math.min(height*.40,Math.max(32,height*.28));
+  grid.style.setProperty('--fit-name-height',nameHeight+'px');
+  const names=[...grid.querySelectorAll('.snm')];
+  const font=names.length?getComputedStyle(names[0]).fontFamily:'sans-serif';
+  const nameWidth=Math.max(1,(width-4)*.96-6),nameSpace=Math.max(1,nameHeight-6);
+  for(const name of names){
+   const text=name.textContent,fontKey='950 100px '+font,target=Array.from(text).length<=4?Math.min(20,Math.max(14,width*.13)):Math.min(16,Math.max(10,width*.10));
+   nameSize(text,fontKey,nameWidth,nameSpace);const metrics=textMetrics.get(fontKey+'|'+text);let lines=1,line=0;
+   for(const advance of metrics.advances){const next=advance*target;if(line+next>nameWidth){lines++;line=0;}line+=next;}
+   const needed=Math.min(height*.40,Math.ceil(((lines-1)*1.04+metrics.glyphHeight)*target+6));
+   name.closest('.seat').style.setProperty('--fit-name-height',needed+'px');
+   name.title=text;name.style.fontSize='';name.style.setProperty('--fit-name',nameSize(text,fontKey,nameWidth,Math.max(1,needed-6))+'px');
   }
-  for(let i=0;i<9&&pending.length;i++){
-   for(const item of pending){item.mid=(item.lo+item.hi)/2;item.name.style.setProperty('--fit-name',item.mid+'px');}
-   for(const item of pending){const r=item.range.getBoundingClientRect();if(r.width<=item.name.clientWidth-2&&r.height<=item.name.clientHeight-2)item.lo=item.mid;else item.hi=item.mid;}
-  }
-  for(const item of pending){item.name.style.setProperty('--fit-name',item.lo+'px');if(nameFits.size>2000)nameFits.clear();nameFits.set(item.key,item.lo);}
   for(const info of grid.querySelectorAll('.sinfo')){info.setAttribute('role','button');info.tabIndex=0;info.setAttribute('aria-label',document.documentElement.classList.contains('i18n-en')?'Student details':'學生詳細資料');info.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();info.click();}};}
   fillArt(grid);fitCharacterGroups(grid);expandApprovedBodies(grid);
  }
  function schedule(){if(!queued){queued=true;requestAnimationFrame(fit);}}
  const originalInstall=window.CH_SEAT_CONTROLS?.install;
  if(originalInstall)window.CH_SEAT_CONTROLS.install=function(){const result=originalInstall.apply(this,arguments);wrap();return result;};
- let wrapped=false;function wrap(){if(wrapped||typeof seatZoom!=='function')return;wrapped=true;const original=seatZoom;seatZoom=function(){const result=original.apply(this,arguments);fit();return result;};schedule();}
+ let wrapped=false;function wrap(){if(wrapped||typeof seatZoom!=='function')return;wrapped=true;const original=seatZoom;seatZoom=function(){if(document.querySelector('#v-seat.on')){schedule();return;}return original.apply(this,arguments);};schedule();}
  function observeSeats(){new MutationObserver(records=>{wrap();if(records.some(r=>r.target.nodeType===1&&(r.target.closest('#v-seat,#dock,header,#fcBar')||[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches('#v-seat,#dock,#fcBar')||n.querySelector('#sg')))))){schedule();}}).observe(document.body,{childList:true,subtree:true});wrap();schedule();}
  if(document.body)observeSeats();else document.addEventListener('DOMContentLoaded',observeSeats,{once:true});
- addEventListener('resize',schedule);if(window.visualViewport){visualViewport.addEventListener('resize',schedule);visualViewport.addEventListener('scroll',schedule);}document.fonts?.ready.then(()=>{nameFits.clear();fittedGrid=null;schedule();});wrap();schedule();
+ addEventListener('resize',schedule);if(window.visualViewport){visualViewport.addEventListener('resize',schedule);visualViewport.addEventListener('scroll',schedule);}document.fonts?.ready.then(()=>{nameFits.clear();textMetrics.clear();fittedGrid=null;schedule();});wrap();schedule();
 })();
