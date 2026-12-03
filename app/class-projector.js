@@ -56,7 +56,7 @@
         const gap=Math.max(1,Math.min(4,Math.floor(Math.min(w/cols,h/rows)*.025)));
         const width=(w-gap*(cols-1))/cols, height=Math.floor((h-gap*(rows-1))/rows);
         if(width<=0||height<=0)continue;
-        const stat=Math.max(1,Math.min(22,height*.16,(width-8)/statWidth));
+        const stat=Math.max(1,Math.min(22,height*.16,(width-10)/statWidth));
         const name=Math.max(1,Math.min(54,height*.27,(width-8)*.48));
         const statLine=Math.ceil(stat*1.16)+2,nameLine=Math.ceil(name*1.44)+3;
         const art=Math.max(0,Math.min(width-8,(height-4-statLine-nameLine)*.88));
