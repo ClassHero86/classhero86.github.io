@@ -8,20 +8,26 @@
   // Only the disposable demonstration rearranges seats to suit the screen.
   // A real class, or a teacher's manual demo arrangement, is never overwritten.
   let demoRoomId = null, demoColumns = 0, demoAutoSeats = true;
-  const initialDemoColumns = () => innerWidth / Math.max(1, innerHeight) >= 1.15 ? 10 : 6;
+  // Compare the room each student actually gets. A middle layout avoids the
+  // jump from three rows straight to five on near-square classroom screens.
+  function preferredDemoColumns(current = 0) {
+    const width = Math.max(1, innerWidth - 28);
+    const height = Math.max(1, innerHeight - 222);
+    const size = columns => Math.min(width / columns - 4, height / Math.ceil(30 / columns) * .52);
+    const best = [6, 8, 10].reduce((a, b) => size(b) > size(a) ? b : a);
+    return current && size(current) >= size(best) * .96 ? current : best;
+  }
   function fitDemoArrangement() {
     if (!demoAutoSeats || !window.CH_GUEST?.enabled || !demoRoomId || typeof S === 'undefined' || !S || S.id !== demoRoomId) return;
     const students = S.students || [];
-    if (students.length !== 30 || S.grid?.c !== demoColumns || S.grid?.r !== 30 / demoColumns ||
+    if (students.length !== 30 || S.grid?.c !== demoColumns || S.grid?.r !== Math.ceil(30 / demoColumns) ||
         students.some((student, i) => !student.seat || student.seat[0] !== i % demoColumns || student.seat[1] !== Math.floor(i / demoColumns))) {
       demoAutoSeats = false;
       return;
     }
-    const ratio = innerWidth / Math.max(1, innerHeight);
-    // A small hysteresis band prevents repeated full renders while dragging near a breakpoint.
-    const columns = demoColumns === 10 ? (ratio < 1.05 ? 6 : 10) : (ratio > 1.25 ? 10 : 6);
+    const columns = preferredDemoColumns(demoColumns);
     if (columns === demoColumns) return;
-    S.grid = { c: columns, r: 30 / columns };
+    S.grid = { c: columns, r: Math.ceil(30 / columns) };
     students.forEach((student, i) => { student.seat = [i % columns, Math.floor(i / columns)]; });
     demoColumns = columns;
     if (document.querySelector('#v-seat.on') && typeof renderSeat === 'function') renderSeat();
@@ -73,7 +79,7 @@
         DB = blank(); DB.lang = en ? 'en' : 'zh'; DB.askedFx = true; DB.noRoll = true;
         DB.sound = true; DB.cur = 0;
         S = DB.rooms[0]; S.name = t('冒險示範班（虛構學生）', 'Adventure demo (fictional students)');
-        S.demo = true; S.gender = 'mix'; demoColumns = initialDemoColumns(); demoRoomId = S.id; demoAutoSeats = true; S.grid = { c: demoColumns, r: 30 / demoColumns }; S.seatOnePage = true; S.flip = false;
+        S.demo = true; S.gender = 'mix'; demoColumns = preferredDemoColumns(); demoRoomId = S.id; demoAutoSeats = true; S.grid = { c: demoColumns, r: Math.ceil(30 / demoColumns) }; S.seatOnePage = true; S.flip = false;
         const names = en ? ['Alex','Mia','Leo','Zoe','Kai','Emma','Ryan','Lily','Noah','Ivy','Ben','Amy','Ethan','Chloe','Lucas','Ella','Owen','Grace','Jack','Ruby','Henry','Alice','Theo','Sophie','Max','Lucy','Finn','Eva','Oscar','Nora'] : ['子朗','心晴','樂言','雅琳','宇軒','詠恩','俊熙','芷晴','承希','思穎','柏言','曉彤','梓軒','可欣','皓然','樂瑤','朗熙','凱晴','浩天','子萱','睿謙','雅琪','逸朗','芷柔','俊賢','穎欣','柏熙','曉嵐','奕辰','心怡'];
         const exp = Array.from({ length: LV_T2 - 1 }, (_, i) => need(i + 1)).reduce((a, b) => a + b, 0);
         // The sandbox starts after today's first participation bonus. Real classes
@@ -135,13 +141,16 @@
       }, true);
       const mark = () => document.querySelectorAll('[data-hk]').forEach(el => {if(!available.has(el.dataset.hk))el.classList.add('chGuestLocked');});
       new MutationObserver(mark).observe(document.getElementById('v-hall'), {childList:true,subtree:true});mark();
-      let demoResizeTimer;
-      window.addEventListener('resize', () => { clearTimeout(demoResizeTimer); demoResizeTimer = setTimeout(fitDemoArrangement, 120); });
+      let demoResizeFrame;
+      window.addEventListener('resize', () => {
+        if (demoResizeFrame) return;
+        demoResizeFrame = requestAnimationFrame(() => { demoResizeFrame = 0; fitDemoArrangement(); });
+      });
       window.dispatchEvent(new Event('resize'));
       try { dirty = false; fileDirty = false; } catch (_) {}
     };
     try {
-      const response = await fetch('guest-art.json');
+      const response = await fetch('guest-art.json?v=a257cdabcdfd');
       if (response.ok) {
         const artwork = await response.json();
         // Guest art omits legacy hall/BOSS assets. Seed the same versioned

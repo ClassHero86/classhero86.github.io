@@ -112,7 +112,7 @@
     }
     const open = isOpen(), seatMode = !!document.querySelector('#v-seat.on');
     B.classList.toggle('chSeatDockCollapsed', seatMode && !open);
-    const need = (seatMode || B.classList.contains('nwhasdock')) && !B.classList.contains('inhall') && !B.classList.contains('rdView') && (open || !dockReachable());
+    const need = (seatMode || B.classList.contains('nwhasdock')) && !B.classList.contains('inhall') && !B.classList.contains('rdView') && (seatMode || open || !dockReachable());
     B.classList.toggle('chTabOn', !!need); B.classList.toggle('chTabOpen', open);
     const label = open ? (en() ? '▼ Close' : '▼ 收埋') : (en() ? '⭐ Award ▲' : '⭐ 加分 ▲');
     if (t.textContent !== label) t.textContent = label;
@@ -204,9 +204,27 @@
       const orr = render;
       render = function () { try { applyDock(); } catch (e) {} return orr.apply(this, arguments); };
     }
+    // Mini/narrow mode changes rebuild the navigation and dock via render().
+    // The seated students and event handlers already exist. Keep that grid
+    // until the projector fits it or a real seating change requests a render.
+    let modeRefresh = 0;
+    function chromeMode(original) {
+      return function () {
+        if (!document.querySelector('#v-seat.on #sg.ch-projector')) return original.apply(this, arguments);
+        modeRefresh++;
+        try { return original.apply(this, arguments); }
+        finally { modeRefresh--; }
+      };
+    }
+    if (typeof applyMini === 'function') applyMini = chromeMode(applyMini);
+    if (typeof applyNarrow === 'function') applyNarrow = chromeMode(applyNarrow);
     const original = renderSeat;
-    renderSeat = function () { const result = original.apply(this, arguments); sync(); lastGrid = null; seatZoom(true); refit(); return result; };
-    addEventListener('resize', () => { try { tabSync(); applyDock(); if (typeof syncPad === 'function') syncPad(); } catch (e) {} sync(); lastGrid = null; if (document.getElementById('sg')) seatZoom(true); });
+    renderSeat = function () {
+      if (modeRefresh) { refit(); return; }
+      const result = original.apply(this, arguments); sync(); lastGrid = null; seatZoom(true); refit(); return result; };
+    // The core already updates dock padding on resize. The seat grid and tab
+    // have their own viewport/size observers; do not synchronously measure both again.
+    addEventListener('resize', refit);
     if (window.visualViewport) window.visualViewport.addEventListener('resize', refit);
     sync();
     refit();
@@ -365,6 +383,9 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
   const items=[];
   // Read each box once before resizing any artwork, then position all chairs.
   for(const img of grid.querySelectorAll('.seat .sav>img')){
+   // Built-in illustrations are positioned by the anatomical pass below.
+   // Fitting them here first forces a second layout of the entire class.
+   if(entryOf(img))continue;
    const b=opaqueBounds(img);if(!b)continue;const box=img.parentElement,w=box.clientWidth,h=box.clientHeight;if(!w||!h)continue;
    const anatomy=bodyOf(img),centerX=anatomy?anatomy.cx:(b.x+b.r)/2;
    const scale=Math.min(w/(2*Math.max(centerX-b.x,b.r-centerX)),h/(b.b-b.y));
@@ -383,7 +404,8 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
   const seats=[...grid.querySelectorAll('.seat:not(.empty)')],items=[];
   for(const seat of seats){const box=seat.querySelector('.sav'),img=box?.querySelector('.chx>img.chb')||box?.querySelector(':scope>img');if(!img)continue;
    const a=bodyOf(img),b=opaqueBounds(img);if(!a||!b)continue;
-   const entry=entryOf(img),group=img.classList.contains('chb')?img.parentElement:img,br=box.getBoundingClientRect(),gr=group.getBoundingClientRect(),oldScale=gr.width/img.naturalWidth;
+   const entry=entryOf(img),group=img.classList.contains('chb')?img.parentElement:img,br=box.getBoundingClientRect();
+   const gr=group!==img?group.getBoundingClientRect():null,oldScale=gr?gr.width/img.naturalWidth:0;
    let left=b.x,right=b.r,top=b.y,bottom=b.b;
    if(group!==img&&oldScale>0)for(const gear of group.querySelectorAll('.eqo>img,.eqo>svg')){if(gear.tagName==='IMG'&&!gear.complete)continue;const r=gear.getBoundingClientRect();left=Math.min(left,(r.left-gr.left)/oldScale);right=Math.max(right,(r.right-gr.left)/oldScale);top=Math.min(top,(r.top-gr.top)/oldScale);bottom=Math.max(bottom,(r.bottom-gr.top)/oldScale);}
    const cx=br.left+br.width/2,k=Math.min((br.height*.98)/(a.feet-a.top),(br.height-2)/(bottom-top),(cx-1)/(a.cx-left),(innerWidth-1-cx)/(right-a.cx));
@@ -394,8 +416,13 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
   const overlaps=(a,b)=>a.left<b.right+1&&a.right>b.left-1&&a.top<b.bottom+1&&a.bottom>b.top-1;
   // Reserve existing non-approved characters as well as approved anatomical cores.
   const fixed=seats.filter(s=>!items.some(t=>t.seat===s)).map(s=>s.querySelector('.sav')?.getBoundingClientRect()).filter(Boolean);
-  for(let pass=0;pass<8;pass++)for(const t of items)for(let n=0;n<100;n++){
-   const r=rect(t);if(!items.some(o=>o!==t&&overlaps(r,core(o)))&&!fixed.some(o=>overlaps(r,o)))break;t.k*=.97;
+  for(let pass=0;pass<8;pass++){
+   let shrank=false;
+   for(const t of items)for(let n=0;n<100;n++){
+    const r=rect(t);if(!items.some(o=>o!==t&&overlaps(r,core(o)))&&!fixed.some(o=>overlaps(r,o)))break;
+    t.k*=.97;shrank=true;
+   }
+   if(!shrank)break;
   }
   const boxTops=items.map(t=>t.box.offsetTop);
   for(let index=0;index<items.length;index++){const t=items[index],{group,img,box,seat,a,k,br}=t;box.style.setProperty('overflow','visible','important');seat.style.setProperty('overflow','visible','important');
@@ -448,7 +475,7 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
  const originalInstall=window.CH_SEAT_CONTROLS?.install;
  if(originalInstall)window.CH_SEAT_CONTROLS.install=function(){const result=originalInstall.apply(this,arguments);wrap();return result;};
  let wrapped=false;function wrap(){if(wrapped||typeof seatZoom!=='function')return;wrapped=true;const original=seatZoom;seatZoom=function(){if(document.querySelector('#v-seat.on')){schedule();return;}return original.apply(this,arguments);};schedule();}
- function observeSeats(){new MutationObserver(records=>{wrap();if(records.some(r=>r.target.nodeType===1&&(r.target.closest('#v-seat,#dock,header,#fcBar')||[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches('#v-seat,#dock,#fcBar')||n.querySelector('#sg')))))){schedule();}}).observe(document.body,{childList:true,subtree:true});wrap();schedule();}
+ function observeSeats(){new MutationObserver(records=>{wrap();if(records.some(r=>r.target.nodeType===1&&((!r.target.closest('#sg .slv,#sg .sbar')&&r.target.closest('#v-seat,#dock,header,#fcBar'))||[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches('#v-seat,#dock,#fcBar')||n.querySelector('#sg')))))){schedule();}}).observe(document.body,{childList:true,subtree:true});wrap();schedule();}
  if(document.body)observeSeats();else document.addEventListener('DOMContentLoaded',observeSeats,{once:true});
  addEventListener('resize',schedule);if(window.visualViewport){visualViewport.addEventListener('resize',schedule);visualViewport.addEventListener('scroll',schedule);}document.fonts?.ready.then(()=>{nameFits.clear();textMetrics.clear();fittedGrid=null;schedule();});wrap();schedule();
 })();

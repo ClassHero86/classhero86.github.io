@@ -10,7 +10,11 @@
   function audioContext() {
     if (!audible()) return null;
     try {
-      context = context || new (window.AudioContext || window.webkitAudioContext)();
+      // Share the audio device with the core beeps and level-up sounds.
+      context = context || (typeof AC !== 'undefined' && AC) || new (window.AudioContext || window.webkitAudioContext)();
+      if (typeof AC !== 'undefined' || typeof bp === 'function') {
+        try { AC = context; } catch (_) { /* Older embedding without a shared context. */ }
+      }
       if (context.state === 'suspended') context.resume().catch(() => {});
       return context;
     } catch (_) { return null; }
@@ -221,6 +225,14 @@
     };
     const oldUndo=undo;undo=function(){stop();return oldUndo.apply(this,arguments)};
     document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+    // Open the audio device after the teacher enters a scoring view and the
+    // tab has painted. The first student click can then play its note immediately.
+    document.addEventListener('click', event => {
+      if (context || !event.isTrusted || !event.target.closest?.('[data-v="seat"],[data-v="class"]')) return;
+      requestAnimationFrame(() => setTimeout(() => {
+        if (!document.hidden && (view === 'seat' || view === 'class') && audible()) audioContext();
+      }, 0));
+    }, true);
     window.addEventListener('resize',stop);
     return true;
   }
