@@ -5,6 +5,27 @@
   if (!enabled) return;
   const en = new URLSearchParams(location.search).get('lang') === 'en';
   const t = (zh, english) => en ? english : zh;
+  // Only the disposable demonstration rearranges seats to suit the screen.
+  // A real class, or a teacher's manual demo arrangement, is never overwritten.
+  let demoRoomId = null, demoColumns = 0, demoAutoSeats = true;
+  const initialDemoColumns = () => innerWidth / Math.max(1, innerHeight) >= 1.15 ? 10 : 6;
+  function fitDemoArrangement() {
+    if (!demoAutoSeats || !window.CH_GUEST?.enabled || !demoRoomId || typeof S === 'undefined' || !S || S.id !== demoRoomId) return;
+    const students = S.students || [];
+    if (students.length !== 30 || S.grid?.c !== demoColumns || S.grid?.r !== 30 / demoColumns ||
+        students.some((student, i) => !student.seat || student.seat[0] !== i % demoColumns || student.seat[1] !== Math.floor(i / demoColumns))) {
+      demoAutoSeats = false;
+      return;
+    }
+    const ratio = innerWidth / Math.max(1, innerHeight);
+    // A small hysteresis band prevents repeated full renders while dragging near a breakpoint.
+    const columns = demoColumns === 10 ? (ratio < 1.05 ? 6 : 10) : (ratio > 1.25 ? 10 : 6);
+    if (columns === demoColumns) return;
+    S.grid = { c: columns, r: 30 / columns };
+    students.forEach((student, i) => { student.seat = [i % columns, Math.floor(i / columns)]; });
+    demoColumns = columns;
+    if (document.querySelector('#v-seat.on') && typeof renderSeat === 'function') renderSeat();
+  }
   function memoryStorage() {
     const values = new Map();
     return { get length() { return values.size; }, key(i) { return Array.from(values.keys())[i] || null; },
@@ -52,7 +73,7 @@
         DB = blank(); DB.lang = en ? 'en' : 'zh'; DB.askedFx = true; DB.noRoll = true;
         DB.sound = true; DB.cur = 0;
         S = DB.rooms[0]; S.name = t('冒險示範班（虛構學生）', 'Adventure demo (fictional students)');
-        S.demo = true; S.gender = 'mix'; S.grid = { c: 6, r: 5 }; S.seatOnePage = true; S.flip = true;
+        S.demo = true; S.gender = 'mix'; demoColumns = initialDemoColumns(); demoRoomId = S.id; demoAutoSeats = true; S.grid = { c: demoColumns, r: 30 / demoColumns }; S.seatOnePage = true; S.flip = false;
         const names = en ? ['Alex','Mia','Leo','Zoe','Kai','Emma','Ryan','Lily','Noah','Ivy','Ben','Amy','Ethan','Chloe','Lucas','Ella','Owen','Grace','Jack','Ruby','Henry','Alice','Theo','Sophie','Max','Lucy','Finn','Eva','Oscar','Nora'] : ['子朗','心晴','樂言','雅琳','宇軒','詠恩','俊熙','芷晴','承希','思穎','柏言','曉彤','梓軒','可欣','皓然','樂瑤','朗熙','凱晴','浩天','子萱','睿謙','雅琪','逸朗','芷柔','俊賢','穎欣','柏熙','曉嵐','奕辰','心怡'];
         const exp = Array.from({ length: LV_T2 - 1 }, (_, i) => need(i + 1)).reduce((a, b) => a + b, 0);
         // The sandbox starts after today's first participation bonus. Real classes
@@ -64,6 +85,19 @@
     };
     window.CH_POST = function () {
       setView('hall');
+      // Warm only this demo class, after boot/first paint; share URLs with seats.
+      requestAnimationFrame(() => setTimeout(() => {
+        const urls = [...new Set(S.students.map(st => artOf(artKey(st))).filter(Boolean))];
+        let next = 0;
+        const loadNext = () => {
+          if (next >= urls.length) return;
+          const image = new Image(); image.decoding = 'async'; image.fetchPriority = 'low';
+          image.onload = () => { const decoded = image.decode ? image.decode() : Promise.resolve(); decoded.catch(() => {}).finally(loadNext); };
+          image.onerror = loadNext;
+          image.src = urls[next++];
+        };
+        for (let n = 0; n < Math.min(4, urls.length); n++) loadNext();
+      }, 0));
       const bar = document.createElement('section'); bar.id = 'chGuestBar'; bar.setAttribute('data-notr', '');
       bar.innerHTML = '<strong></strong><span id="chGuestHint" role="status"></span><nav aria-label="Demo activities"><button data-demo="seat"></button><button data-demo="boss"></button><button data-demo="quiet"></button><button data-demo="save" class="primary"></button></nav>';
       bar.querySelector('strong').textContent = t('免登入示範 · 放心試玩', 'Try it freely · No sign-in');
@@ -101,6 +135,8 @@
       }, true);
       const mark = () => document.querySelectorAll('[data-hk]').forEach(el => {if(!available.has(el.dataset.hk))el.classList.add('chGuestLocked');});
       new MutationObserver(mark).observe(document.getElementById('v-hall'), {childList:true,subtree:true});mark();
+      let demoResizeTimer;
+      window.addEventListener('resize', () => { clearTimeout(demoResizeTimer); demoResizeTimer = setTimeout(fitDemoArrangement, 120); });
       window.dispatchEvent(new Event('resize'));
       try { dirty = false; fileDirty = false; } catch (_) {}
     };

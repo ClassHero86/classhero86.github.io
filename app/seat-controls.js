@@ -357,7 +357,7 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
   // Bottom alignment places the solid artwork on the chair seat; no bitmap is cropped.
   place();
   group.dataset.chSeatFit=anatomy?'anatomical-sole':'visible-bottom';
-  const seat=box.closest('.seat'),bodyHeight=anatomy?anatomy.feet-anatomy.top:b.b-b.y,sole=anatomy?anatomy.feet:b.b,chairH=Math.max(1,bodyHeight*scale*1.08);seat.style.setProperty('--ch-chair-height',chairH+'px');seat.style.setProperty('--ch-chair-top',(box.offsetTop+h-(b.b-sole)*scale-chairH*.77)+'px');
+  const seat=box.closest('.seat'),bodyHeight=anatomy?anatomy.feet-anatomy.top:b.b-b.y,sole=anatomy?anatomy.feet:b.b,chairH=Math.max(1,bodyHeight*scale*1.08);seat.style.setProperty('--ch-chair-height',chairH+'px');seat.style.setProperty('--ch-chair-top',(box.offsetTop+h-(b.b-sole)*scale-chairH*.66)+'px');
  }}
  function fillArt(grid){
   const items=[];
@@ -372,7 +372,7 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
    for(const [key,value] of Object.entries({position:'absolute',width:img.naturalWidth*scale+'px',height:img.naturalHeight*scale+'px','max-width':'none',margin:'0',left:(w/2-centerX*scale)+'px',top:(h-b.b*scale)+'px'}))img.style.setProperty(key,value,'important');
   }
   const tops=items.map(item=>item.box.offsetTop);
-  items.forEach(({b,h,anatomy,scale,seat},i)=>{const bodyHeight=anatomy?anatomy.feet-anatomy.top:b.b-b.y,sole=anatomy?anatomy.feet:b.b,chairH=Math.max(1,bodyHeight*scale*1.08);seat.style.setProperty('--ch-chair-height',chairH+'px');seat.style.setProperty('--ch-chair-top',(tops[i]+h-(b.b-sole)*scale-chairH*.77)+'px');});
+  items.forEach(({b,h,anatomy,scale,seat},i)=>{const bodyHeight=anatomy?anatomy.feet-anatomy.top:b.b-b.y,sole=anatomy?anatomy.feet:b.b,chairH=Math.max(1,bodyHeight*scale*1.08);seat.style.setProperty('--ch-chair-height',chairH+'px');seat.style.setProperty('--ch-chair-top',(tops[i]+h-(b.b-sole)*scale-chairH*.66)+'px');});
  }
 
  // Let large effects use empty row space, while reserving every neighbour's body.
@@ -399,7 +399,7 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
   for(let index=0;index<items.length;index++){const t=items[index],{group,img,box,seat,a,k,br}=t;box.style.setProperty('overflow','visible','important');seat.style.setProperty('overflow','visible','important');
    const x=t.cx-a.cx*k-br.left,y=t.bottomY-t.bottom*k-br.top;
    for(const [key,value]of Object.entries({position:'absolute',width:img.naturalWidth*k+'px',height:img.naturalHeight*k+'px',left:x+'px',top:y+'px','max-width':'none',margin:'0'}))group.style.setProperty(key,value,'important');
-   const bodyHeight=(a.feet-a.top)*k,chairH=bodyHeight*1.08;seat.style.setProperty('--ch-chair-height',chairH+'px');seat.style.setProperty('--ch-chair-top',(boxTops[index]+y+a.feet*k-chairH*.77)+'px');
+   const bodyHeight=(a.feet-a.top)*k,chairH=bodyHeight*1.08;seat.style.setProperty('--ch-chair-height',chairH+'px');seat.style.setProperty('--ch-chair-top',(boxTops[index]+y+a.feet*k-chairH*.66)+'px');
    group.dataset.chSeatFit='anatomical-whitespace';group.dataset.chBodyHeight=bodyHeight.toFixed(2);group.dataset.chArtBounds=JSON.stringify(rect(t));group.dataset.chBodyBounds=JSON.stringify(core(t));
   }
  }
@@ -425,7 +425,7 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
   grid.classList.remove('ch-readable');grid.classList.add('ch-projector');
   grid.style.setProperty('--cw',width+'px');grid.style.setProperty('--ch',height+'px');grid.style.gap=gap+'px';
   grid.style.gridTemplateColumns='repeat('+columns+','+width+'px)';grid.style.gridTemplateRows='repeat('+rows+','+height+'px)';
-  const level=Math.max(1,Math.min(12,height*.11,width/6.5));
+  const level=Math.max(1,Math.min(14,height*.11,width/6.5));
   grid.style.setProperty('--read-level',level+'px');grid.style.setProperty('--fit-stat-height',(level*1.2+1)+'px');
   grid.style.setProperty('--read-name',Math.max(1,Math.min(48,height*.28,width*.5))+'px');
   // Keep large names on the original desk; solve wrapping without repeated layouts.

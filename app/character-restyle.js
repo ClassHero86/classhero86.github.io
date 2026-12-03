@@ -54,7 +54,7 @@
    if(!expected.includes(key))throw new Error('Unknown character key: '+key);
    const entry=data.characters[key];if(!entry||typeof entry.src!=='string')throw new Error('Missing character image: '+key);
    const source=new URL(entry.src,options.baseURL||document.baseURI);if(source.origin!==location.origin)throw new Error('Character assets must share the app origin');
-   if(!options.preview&&!/^character-art-v1\/[a-z0-9_]+\.png(?:\?v=[a-f0-9]+)?$/.test(entry.src))throw new Error('Unexpected versioned image path: '+key);
+   if(!options.preview&&!/^character-art-v1\/[a-z0-9_]+\.(?:png|webp)(?:\?v=[a-f0-9]+)?$/.test(entry.src))throw new Error('Unexpected versioned image path: '+key);
    const anchor=entry.anchor||{};
    for(const field of anchorKeys){if(options.preview&&anchor[field]===undefined)continue;if(/^(egg|fairy)(?:_[fm]_[1-4])?$/.test(key)&&!['px','py','s'].includes(field)&&anchor[field]===undefined)continue;const value=anchor[field];if(typeof value!=='number'||!Number.isFinite(value)||value<0||value>1)throw new Error('Invalid '+field+' for '+key);}
    const slotScale=entry.slotScale||null;if(slotScale)for(const [slot,value] of Object.entries(slotScale))if(!['hat','wep','cape','pet'].includes(slot)||typeof value!=='number'||!Number.isFinite(value)||value<.2||value>1)throw new Error('Invalid equipment scale: '+key+'/'+slot);
