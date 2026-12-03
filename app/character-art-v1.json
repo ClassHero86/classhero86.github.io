@@ -1258,33 +1258,33 @@
       "sourceSha256": "0a7239ffbb35d696c1e51315aade7c9518dc91dfb201c3bd917ce3e155082342"
     },
     "bf2_m": {
-      "src": "character-art-v1/bf2_m.png?v=8f6adc517280",
-      "sha256": "8f6adc517280f065d167ba89b2c2f027c1da7662a584ff113c0be5dbbf86432e",
+      "src": "character-art-v1/bf2_m.png?v=f0f8fd1634e2",
+      "sha256": "f0f8fd1634e2d9015a5aab815c01873ae902a73c96dab1b1226e702d68517c62",
       "anchor": {
-        "hx": 0.509591,
-        "hy": 0.351695,
-        "wx": 0.509591,
-        "wy": 0.617333,
-        "bx": 0.509591,
-        "by": 0.617333,
-        "px": 0.867389,
-        "py": 0.867486,
-        "s": 0.693578
+        "hx": 0.499238,
+        "hy": 0.323309,
+        "wx": 0.50686,
+        "wy": 0.644565,
+        "bx": 0.499238,
+        "by": 0.581947,
+        "px": 0.807927,
+        "py": 0.821528,
+        "s": 0.892912
       },
       "slotScale": {
-        "hat": 0.677984
+        "hat": 0.872836
       },
       "hatFit": {
-        "width": 0.470792,
-        "baseY": 0.351695
+        "width": 0.606098,
+        "baseY": 0.323309
       },
       "body": {
-        "cx": 0.509591,
-        "top": 0.202795,
-        "feet": 0.867486,
-        "headWidth": 0.42035
+        "cx": 0.499238,
+        "top": 0.181739,
+        "feet": 0.821528,
+        "headWidth": 0.541159
       },
-      "sourceSha256": "c2f4fad4c10da9f9970dcc09666bf2ec2c1fe6a52949833204025c486a0c8941"
+      "sourceSha256": "781d753f82591f6a2a4a8c67001e2af7352b9c76444e4a55c7f7f3a5219d3d6e"
     },
     "bf3_m": {
       "src": "character-art-v1/bf3_m.png?v=0ab2c38dfccb",

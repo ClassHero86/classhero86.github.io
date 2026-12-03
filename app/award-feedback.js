@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   if (window.CH_AWARD_FEEDBACK) return;
-  const DURATION = 1400, TAIL = 210;
+  const DURATION = 3000, CASCADE = 2000, TAIL = 210;
   let installed = false, depth = 0, batchDepth = 0, sequence = null, context = null;
   let last = null, serial = 0, pendingGoodTails = [];
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || !!DB.calm || !!S.quiet;
@@ -21,7 +21,7 @@
     cancelAnimationFrame(q.frame); clearTimeout(q.timer);
     q.animations.forEach(a => a.cancel());
     q.nodes.forEach(n => { try { n.stop(); n.disconnect(); } catch (_) {} });
-    q.layer?.remove();
+    q.layer?.remove();q.performanceStyle?.remove();
   }
   function targets(ids) {
     const wanted = new Set(ids), found = new Map();
@@ -65,80 +65,119 @@
     oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
     q.nodes.push(oscillator);
   }
+  function celebrationFrequency(index, count) {
+    const steps = [0,2,4,7,9];
+    const step = Math.floor(index * 10 / Math.max(1,count-1));
+    return 329.627557 * Math.pow(2,(12*Math.floor(step/5)+steps[step%5])/12);
+  }
+  function pluck(q, hz, delay, length, volume=.055) {
+    const ac=audioContext(); if(!ac || ac.state==='closed')return;
+    // One shared clock keeps all voices aligned, even with large classes.
+    q.audioStart ??= ac.currentTime;
+    const start=q.audioStart+delay/1000,end=start+length/1000;
+    const osc=ac.createOscillator(),gain=ac.createGain(),filter=ac.createBiquadFilter();
+    osc.type='triangle';osc.frequency.setValueAtTime(hz,start);
+    filter.type='lowpass';filter.frequency.setValueAtTime(2400,start);filter.Q.value=.4;
+    gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(volume,start+.003);
+    gain.gain.exponentialRampToValueAtTime(.0001,end);
+    osc.connect(filter);filter.connect(gain);gain.connect(ac.destination);
+    osc.start(start);osc.stop(end+.001);
+    osc.onended=()=>{osc.disconnect();filter.disconnect();gain.disconnect()};q.nodes.push(osc);
+  }
   function fireworks(layer, q) {
-    const canvas = document.createElement('canvas');
-    canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
-    const scale = Math.min(2,devicePixelRatio || 1), width = innerWidth, height = innerHeight;
-    canvas.width = width*scale; canvas.height = height*scale; layer.append(canvas);
-    const ctx = canvas.getContext('2d'); if (!ctx) return;
-    ctx.scale(scale,scale);
-    const bursts = [{x:.24,y:.28,t:0},{x:.73,y:.32,t:160},{x:.5,y:.2,t:360}];
-    const colors = ['#ffd565','#ff9cb7','#8ee2d0','#9ccaff','#d3aff4'];
+    const canvas=document.createElement('canvas');
+    canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+    const scale=Math.min(1.5,devicePixelRatio||1),width=innerWidth,height=innerHeight;
+    canvas.width=width*scale;canvas.height=height*scale;layer.append(canvas);
+    const ctx=canvas.getContext('2d');if(!ctx)return;ctx.scale(scale,scale);
+    const bursts=[{x:.21,y:.32,t:0},{x:.79,y:.35,t:170},{x:.50,y:.27,t:480},
+      {x:.12,y:.64,t:950},{x:.88,y:.64,t:1250},{x:.33,y:.38,t:1850},{x:.68,y:.35,t:2220}];
+    const colors=['#ffe078','#83e8df','#ffa6c8'];
+    function star(x,y,size,rotation,color,alpha) {
+      ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.strokeStyle='#69442f';ctx.lineWidth=2.2;
+      ctx.lineJoin='round';ctx.beginPath();
+      for(let j=0;j<10;j++) {const a=rotation+j*Math.PI/5,r=j%2?size*.48:size;
+        if(j===0)ctx.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r);else ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}
+      ctx.closePath();ctx.stroke();ctx.fill();
+      ctx.fillStyle='#fff8df';ctx.beginPath();ctx.arc(x-size*.15,y-size*.24,Math.max(1,size*.13),0,Math.PI*2);ctx.fill();
+    }
     function draw(now) {
-      if (sequence !== q) return;
-      const elapsed = now-q.start;
-      if (elapsed >= DURATION) return;
-      ctx.clearRect(0,0,width,height);
-      for (const b of bursts) {
-        const t = (elapsed-b.t)/950;
-        if (t<0 || t>1) continue;
-        const radius = Math.min(width,height)*.19*Math.pow(t,.6);
-        for (let n=0;n<22;n++) {
-          const angle = n*Math.PI*2/22;
-          ctx.globalAlpha = Math.pow(1-t,1.2);
-          const x=b.x*width+Math.cos(angle)*radius,y=b.y*height+Math.sin(angle)*radius+35*t*t;
-          const size=(n%3===0?7:4)*(1-t*.45);
-          ctx.fillStyle=colors[n%colors.length];ctx.strokeStyle='#80603e';
-          ctx.lineWidth=1.2;ctx.lineJoin='round';ctx.shadowColor='#ffeab3';ctx.shadowBlur=4;
-          ctx.beginPath();
-          if(n%3===0){
-            for(let point=0;point<10;point++){
-              const a=point*Math.PI/5-Math.PI/2,r=point%2?size*.48:size;
-              if(!point)ctx.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r);else ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);
-            }
-            ctx.closePath();
-          }else ctx.arc(x,y,size,0,Math.PI*2);
-          ctx.fill();ctx.stroke();
+      if(sequence!==q)return;const elapsed=now-q.start;if(elapsed>=DURATION)return;
+      ctx.clearRect(0,0,width,height);ctx.lineCap='round';
+      for(const [bi,b] of bursts.entries()) {
+        const t=(elapsed-b.t)/780;if(t<0||t>1)continue;
+        const fade=Math.min(1,(1-t)*2.8),radius=Math.min(width*.22,height*.32)*Math.pow(t,.65);
+        const cx=b.x*width,cy=b.y*height;
+        // Soft halo and a star core: no opaque banner over student names.
+        const halo=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(1,radius*.65));
+        halo.addColorStop(0,'#fff1ba99');halo.addColorStop(1,'#ffe9aa00');
+        ctx.globalAlpha=fade;ctx.fillStyle=halo;ctx.fillRect(cx-radius,cy-radius,radius*2,radius*2);
+        star(cx,cy,38*(1-t)+12,-Math.PI/2,colors[bi%3],fade);
+        ctx.globalAlpha=fade*.7;ctx.strokeStyle='#fff4c9';ctx.lineWidth=4;
+        ctx.beginPath();ctx.arc(cx,cy,Math.max(1,radius*.42),0,Math.PI*2);ctx.stroke();
+        for(let n=0;n<14;n++) {
+          const a=n*Math.PI*2/14+bi*.3,ring=n%2?1:.68;
+          const dx=Math.cos(a)*radius*ring,dy=Math.sin(a)*radius*ring;
+          const x=cx+dx,y=cy+dy+24*t*t,color=colors[(n+bi)%3];
+          ctx.globalAlpha=fade*.65;ctx.strokeStyle=color;ctx.lineWidth=n%2?5:3;
+          ctx.beginPath();ctx.moveTo(cx+dx*.66,cy+dy*.66+24*t*t);ctx.lineTo(x,y);ctx.stroke();
+          star(x,y,(n%2?19:12)*(1-t*.25),a+t*1.1,color,fade);
+          if(n%3===0){ctx.globalAlpha=fade*.8;ctx.strokeStyle='#fff0c4';ctx.lineWidth=2;
+            const sx=cx+dx*1.2,sy=cy+dy*1.2;ctx.beginPath();ctx.moveTo(sx-3,sy);ctx.lineTo(sx+3,sy);ctx.moveTo(sx,sy-3);ctx.lineTo(sx,sy+3);ctx.stroke()}
         }
       }
-      q.frame = requestAnimationFrame(draw);
+      ctx.globalAlpha=1;q.frames=(q.frames||0)+1;last.frames=q.frames;last.lastFrameAt=elapsed;q.frame=requestAnimationFrame(draw);
     }
-    q.frame=requestAnimationFrame(draw);
+    draw(q.start);
   }
   function play(ids, whole, room, initiated) {
     stop();
     const q = sequence = {id:++serial,room,start:initiated,animations:[],nodes:[],frame:0,timer:0,layer:null};
+    // Animated aura filters repaint every student each frame; temporarily use
+    // the celebration's lightweight glow while it owns the visual feedback.
+    if(whole){const style=document.createElement('style');style.textContent='html body #sg .sav,html body #sg .sav *,html body #grid .av,html body #grid .av *{animation:none!important;filter:none!important}';document.head.append(style);q.performanceStyle=style;}
     // Wait for the caller's synchronous render before finding the new cards.
     q.frame = requestAnimationFrame(() => {
       if (sequence !== q || S !== room || document.hidden) { stop(); return; }
-      // The 1.4-second presentation starts after the scoring render, never
+      // The presentation starts after the scoring render, never
       // silently skips a large class just because its render took longer.
-      q.start = performance.now();
       const elapsed = 0;
       const list = targets(ids), gentle = reduced();
+      // All geometry reads precede overlay insertion and animation writes.
+      list.forEach(target=>{target.figure=target.element?.querySelector('.sav,.av');target.figureRect=target.figure?.getBoundingClientRect() || target.rect});
       const layer = document.createElement('div');q.layer=layer;
       layer.id='award-feedback-layer';layer.setAttribute('aria-hidden','true');
       layer.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:85;overflow:hidden;contain:strict';
-      (document.getElementById('app') || document.body).append(layer);
-      const total = whole ? DURATION-elapsed : Math.min(420,DURATION-elapsed);
+      document.body.append(layer);
+      // Let the score render and overlay layout reach a painted frame first.
+      q.frame=requestAnimationFrame(()=>{
+      if(sequence!==q || S!==room || document.hidden){stop();return}
+      q.start=performance.now();
+      const total = whole ? CASCADE-elapsed : Math.min(420,DURATION-elapsed);
       const span = whole ? Math.max(0,total-TAIL-12) : 0;
       const length = whole ? 75 : 110;
-      last = {id:q.id,whole,ids:list.map(t=>t.id),started:q.start,renderDelay:q.start-initiated,duration:elapsed+total,
-        notes:list.map((t,i)=>({id:t.id,delay:span*i/Math.max(1,list.length-1),frequency:frequency(i,list.length)})),muted:!audible(),reduced:gentle};
+      last = {id:q.id,whole,ids:list.map(t=>t.id),started:q.start,renderDelay:q.start-initiated,duration:elapsed+total,fireworksDuration:whole&&!gentle?DURATION:0,
+        notes:list.map((t,i)=>({id:t.id,delay:span*i/Math.max(1,list.length-1),frequency:whole?celebrationFrequency(i,list.length):frequency(i,list.length)})),muted:!audible(),reduced:gentle};
       list.forEach((target,index) => {
-        const delay=span*index/Math.max(1,list.length-1), f=frequency(index,list.length);
-        tone(q,f,delay,length,list.length);
+        const delay=span*index/Math.max(1,list.length-1), f=whole?celebrationFrequency(index,list.length):frequency(index,list.length);
+        if(whole)pluck(q,f,delay,Math.min(95,span/Math.max(1,list.length-1)*2.6),.045);
+        else tone(q,f,delay,length,list.length);
         if (!target.rect || !target.element) return;
-        const figure=target.element.querySelector('.sav,.av');
-        const r=figure?.getBoundingClientRect() || target.rect, glow=document.createElement('i');
+        const figure=target.figure;
+        const r=target.figureRect, glow=document.createElement('i');
         glow.dataset.student=target.id;
         glow.style.cssText=`position:absolute;left:${r.left-3}px;top:${r.top-3}px;width:${r.width+6}px;height:${r.height+6}px;border-radius:50%;box-sizing:border-box;pointer-events:none;background:radial-gradient(ellipse at 25% 25%,#ffaccf88,transparent 65%),radial-gradient(ellipse at 75% 30%,#a6e7ff88,transparent 65%),radial-gradient(ellipse at 45% 75%,#ffe396aa,transparent 70%);box-shadow:inset 0 0 9px #fff9,0 0 12px #ffdc8c99;opacity:0`;
         layer.append(glow);
         q.animations.push(glow.animate([{opacity:0},{opacity:gentle?.25:.72,offset:.25},{opacity:0}],{duration:TAIL,delay,fill:'none',easing:'ease-out'}));
         if (figure && !gentle) q.animations.push(figure.animate([{translate:'0 0'},{translate:'0 -5px',offset:.35},{translate:'0 0'}],{duration:TAIL,delay,easing:'ease-out'}));
       });
+      if(whole) {
+        // A warm major arpeggio resolves the cascade before the 2s musical cutoff.
+        [659.255114,830.609395,987.766603].forEach((hz,i)=>pluck(q,hz,1880+i*32,115-i*32,.045));
+      }
       if (whole && !gentle) fireworks(layer,q);
-      q.timer=setTimeout(() => { if(sequence===q)stop(); },Math.max(0,DURATION-(performance.now()-q.start)));
+      q.timer=setTimeout(() => { if(sequence===q)stop(); },Math.max(0,(whole&&!gentle?DURATION:total)-(performance.now()-q.start)));
+      });
     });
   }
   function changed(st, before) {

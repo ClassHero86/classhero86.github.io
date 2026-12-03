@@ -59,7 +59,7 @@
 /* Interactive Christmas layer: native reward fields, one receipt per class/flight. */
 const PERIOD=90000;let activeFlight=null,claiming=false,undoInstalled=false,lastGift=null;
 const extraStyle=el('style');extraStyle.textContent=`
-#seasonal-decor{z-index:60}#seasonal-decor .season-snow{width:6px;height:6px;opacity:.9;box-shadow:0 0 2px #53799a99}#seasonal-decor #season-sleigh{pointer-events:auto!important}
+#seasonal-decor{z-index:62}#seasonal-decor .season-snow{width:6px;height:6px;opacity:.9;box-shadow:0 0 2px #53799a99}#seasonal-decor #season-sleigh{pointer-events:auto!important}
 #seasonal-lane[data-theme="christmas"]{display:none!important}
 .season-frame{position:absolute;inset:0;border:5px solid #66875855;border-top-width:10px;border-bottom-width:8px;border-radius:8px;box-shadow:inset 0 0 25px #dde9d755}
 #seasonal-decor .season-lights{inset:2px 8px auto;height:14px;border-top:2px solid #527744}#seasonal-decor .season-lights.bottom{top:auto;bottom:1px;transform:rotate(180deg)}#seasonal-decor .season-lights i{width:7px;height:10px;animation:seasonGlow 3.8s ease-in-out infinite alternate}
@@ -155,7 +155,7 @@ html[data-seasonal-theme="summer"] .season-festoon i{border-bottom-width:4px}htm
 @media(max-width:600px){.season-scene-art{width:115px;height:115px;opacity:.48;bottom:58px}.season-scene-art.left{left:-43px}.season-scene-art.right{right:-43px}.season-scene-art.upper{width:76px;height:76px;opacity:.35}.season-festoon i{width:38px}.season-festoon i:before{left:14px}.season-sprig{width:26px;height:26px}.season-frame{border-width:4px}.season-side{width:7px}#seasonal-decor .season-lights i{width:5px;height:8px}}
 @media(prefers-reduced-motion:reduce){#seasonal-decor .season-present{display:block;animation:none!important;left:calc(50% + var(--gift-dx) * .2);top:auto;bottom:125px;transform:scale(.8)}.season-gift-spark{display:none}.season-festoon,.season-lights i{animation:none!important}}
 
-/* Interactive classroom surfaces sit in front of the sleigh; empty scenery remains catchable. */
+/* Santa crosses above classroom scenery; teacher controls retain priority. */
 html[data-seasonal-theme="christmas"] #app > header,
 html[data-seasonal-theme="christmas"] #app #dock,
 html[data-seasonal-theme="christmas"] #app #dockTog{z-index:65!important}
@@ -166,11 +166,11 @@ html[data-seasonal-theme="christmas"] #v-seat .seatbar,
 html[data-seasonal-theme="christmas"] #v-seat #sn,
 html[data-seasonal-theme="christmas"] #v-class #goal,
 html[data-seasonal-theme="christmas"] #v-class #slots,
-html[data-seasonal-theme="christmas"] #fcBar,
-html[data-seasonal-theme="christmas"] #seatNoticeSummary,
-html[data-seasonal-theme="christmas"] #chClassTools,
+
+
+
 html[data-seasonal-theme="christmas"] #v-hall .hgrp{position:relative;z-index:61!important}
-html[data-seasonal-theme="christmas"] #seatNoticePanel{z-index:65!important}
+html[data-seasonal-theme="christmas"] :is(#fcBar,#seatNoticeSummary,#chClassTools,#seatNoticePanel){position:relative;z-index:65!important}
 /* Christmas classroom: warm workshop floor, evergreen furniture and framed student portraits. */
 html[data-seasonal-theme="christmas"][data-seasonal-theme] body.fcC #sg:is(.ch-projector,.ch-readable){border-radius:14px;background-color:#f4dfb2!important;background-image:repeating-linear-gradient(0deg,transparent 0 39px,#b8854930 40px,#ffefc666 42px),repeating-linear-gradient(90deg,#f2d6a54d 0 110px,#dcb77f44 111px 112px,#f8e9c34d 113px 225px)!important;background-size:auto!important;box-shadow:inset 0 0 0 2px #bd975d,inset 0 0 30px #ba8b4130!important}
 html[data-seasonal-theme="christmas"][data-seasonal-theme] body.fcC #sg .seat::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20stroke%3D%22%2369452c%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20fill%3D%22%23bd874e%22%20d%3D%22M10%2021H18V98H10ZM82%2021H90V98H82Z%22%2F%3E%3Cpath%20fill%3D%22%238fbc8b%22%20d%3D%22M5%2013Q50%20-7%2095%2013V58Q50%2069%205%2058Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23e3edc3%22%20d%3D%22M12%2018Q50%201%2088%2018%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23bd874e%22%20d%3D%22M16%2027V52M84%2027V52%22%2F%3E%3Cpath%20fill%3D%22%23d9a96d%22%20d%3D%22M8%2070H92L99%2084H1Z%22%2F%3E%3Cpath%20fill%3D%22%23bd874e%22%20d%3D%22M1%2084H99V90H1Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")!important}

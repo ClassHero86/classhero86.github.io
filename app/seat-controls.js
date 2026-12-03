@@ -283,8 +283,8 @@
  html body.fcC #sg.ch-projector .seat{min-width:0!important;min-height:0!important}
  html body.fcC #sg.ch-projector .seat .sav{top:var(--fit-stat-height)!important;bottom:34%!important}
  html body.fcC #sg.ch-projector .seat .snm{font-size:var(--fit-name,var(--read-name))!important;max-height:none;line-height:1.04!important}
- html body.fcC #sg.ch-projector .seat .slv>span:first-child{left:1px;top:0;padding:0 1px;max-width:46%}
- html body.fcC #sg.ch-projector .seat .slv>span:last-child{right:1px;top:0;padding:0 1px;max-width:52%}
+ html body.fcC #sg.ch-projector .seat .slv>span:first-child{left:1px;top:0;padding:0 1px;max-width:48%}
+ html body.fcC #sg.ch-projector .seat .slv>span:last-child{right:1px;top:0;padding:0 1px;max-width:48%}
  html body.fcC #sg.ch-projector .seat .sinfo{top:var(--fit-stat-height);width:12px;height:12px;font-size:9px;line-height:10px}
  html body.fcC #sg.ch-projector .seat::before{top:var(--ch-chair-top,17%);height:var(--ch-chair-height,76%)}
  `;document.head.append(style);
@@ -343,7 +343,7 @@
    const entry=Object.values(window.CH_CHARACTER_ART_V1.characters).find(e=>e.body&&new URL(e.src,document.baseURI).href===img.src),group=img.classList.contains('chb')?img.parentElement:img,br=box.getBoundingClientRect(),gr=group.getBoundingClientRect(),oldScale=gr.width/img.naturalWidth;
    let left=b.x,right=b.r,top=b.y,bottom=b.b;
    if(group!==img&&oldScale>0)for(const gear of group.querySelectorAll('.eqo>img,.eqo>svg')){if(gear.tagName==='IMG'&&!gear.complete)continue;const r=gear.getBoundingClientRect();left=Math.min(left,(r.left-gr.left)/oldScale);right=Math.max(right,(r.right-gr.left)/oldScale);top=Math.min(top,(r.top-gr.top)/oldScale);bottom=Math.max(bottom,(r.bottom-gr.top)/oldScale);}
-   const cx=br.left+br.width/2,k=Math.min(Math.min(46,br.height*.9)/(a.feet-a.top),(br.height-2)/(bottom-top),(cx-1)/(a.cx-left),(innerWidth-1-cx)/(right-a.cx));
+   const cx=br.left+br.width/2,k=Math.min((br.height*.98)/(a.feet-a.top),(br.height-2)/(bottom-top),(cx-1)/(a.cx-left),(innerWidth-1-cx)/(right-a.cx));
    if(!(k>0))continue;items.push({seat,box,img,group,a,left,right,top,bottom,cx,k,bottomY:br.bottom,br,head:entry.body.headWidth*img.naturalWidth});
   }
   const rect=t=>({left:t.cx+(t.left-t.a.cx)*t.k,right:t.cx+(t.right-t.a.cx)*t.k,top:t.bottomY-(t.bottom-t.top)*t.k,bottom:t.bottomY});
@@ -379,13 +379,13 @@
   grid.classList.remove('ch-readable');grid.classList.add('ch-projector');
   grid.style.setProperty('--cw',width+'px');grid.style.setProperty('--ch',height+'px');grid.style.gap=gap+'px';
   grid.style.gridTemplateColumns='repeat('+columns+','+width+'px)';grid.style.gridTemplateRows='repeat('+rows+','+height+'px)';
-  const level=Math.max(1,Math.min(12,height*.12,width/11));
+  const level=Math.max(1,Math.min(18,height*.14,width/5.6));
   grid.style.setProperty('--read-level',level+'px');grid.style.setProperty('--fit-stat-height',(level*1.2+1)+'px');
-  grid.style.setProperty('--read-name',Math.max(1,Math.min(32,height*.22,width*.24))+'px');
+  grid.style.setProperty('--read-name',Math.max(1,Math.min(48,height*.28,width*.5))+'px');
   // Measure each complete name, including wrapped long names, instead of shrinking the whole class.
   for(const name of grid.querySelectorAll('.snm')){
    name.style.fontSize='';name.style.removeProperty('--fit-name');
-   let lo=1,hi=Math.max(1,Math.min(32,height*.22,width*.24));
+   let lo=1,hi=Math.max(1,Math.min(48,height*.28,width*.5));
    const range=document.createRange();range.selectNodeContents(name);
    for(let i=0;i<9;i++){const mid=(lo+hi)/2;name.style.setProperty('--fit-name',mid+'px');const r=range.getBoundingClientRect();if(r.width<=name.clientWidth-2&&r.height<=name.clientHeight-2)lo=mid;else hi=mid;}
    name.style.setProperty('--fit-name',lo+'px');name.title=name.textContent;
