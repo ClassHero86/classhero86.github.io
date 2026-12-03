@@ -53,22 +53,8 @@
     const semitones = count <= 22 ? 12*Math.floor(index/7)+steps[index%7] : 36*index/Math.max(1,count-1);
     return 261.625565 * Math.pow(2,semitones/12);
   }
-  function tone(q, frequency, delay, length, count) {
-    const ac = audioContext(); if (!ac || ac.state === 'closed') return;
-    const start = ac.currentTime + delay/1000, end = start + length/1000;
-    const oscillator = ac.createOscillator(), gain = ac.createGain();
-    oscillator.type = 'sine'; oscillator.frequency.setValueAtTime(frequency, start);
-    // Keep overlapping notes quiet even in a 100-student cascade.
-    const overlap = Math.max(1, length / (1190 / Math.max(1,count-1)));
-    const volume = .038 / Math.sqrt(overlap);
-    gain.gain.setValueAtTime(0, start);
-    gain.gain.linearRampToValueAtTime(volume, start+.006);
-    gain.gain.exponentialRampToValueAtTime(.0001, end);
-    oscillator.connect(gain); gain.connect(ac.destination);
-    oscillator.start(start); oscillator.stop(end+.002);
-    oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
-    q.nodes.push(oscillator);
-  }
+  // E5, G5, C6: a short rising major-chord chime for one student.
+  const singleChime = [659.255, 783.991, 1046.502];
   function celebrationFrequency(index, count) {
     const steps = [0,2,4,7,9];
     const step = Math.floor(index * 10 / Math.max(1,count-1));
@@ -139,7 +125,7 @@
     const q = sequence = {id:++serial,room,start:initiated,animations:[],nodes:[],frame:0,timer:0,layer:null};
     // Single awards acknowledge the successful mutation immediately, within the
     // trusted click stack; layout and the visual overlay must not gate audio.
-    if(!whole)tone(q,523.25113,0,180,1);
+    if (!whole) singleChime.forEach((hz, i) => pluck(q, hz, i * 48, i === 2 ? 138 : 76, .047));
     // Animated aura filters repaint every student each frame; temporarily use
     // the celebration's lightweight glow while it owns the visual feedback.
     if(whole){const style=document.createElement('style');style.textContent='html body #sg .sav,html body #sg .sav *,html body #grid .av,html body #grid .av *{animation:none!important;filter:none!important}';document.head.append(style);q.performanceStyle=style;}
@@ -164,11 +150,11 @@
       const span = whole ? Math.max(0,total-TAIL-12) : 0;
       const length = whole ? 75 : 110;
       last = {id:q.id,whole,ids:list.map(t=>t.id),started:q.start,renderDelay:q.start-initiated,duration:elapsed+total,fireworksDuration:whole&&!gentle?DURATION:0,
-        notes:list.map((t,i)=>({id:t.id,delay:span*i/Math.max(1,list.length-1),frequency:whole?celebrationFrequency(i,list.length):523.25113})),muted:!audible(),reduced:gentle};
+        notes:whole ? list.map((t,i)=>({id:t.id,delay:span*i/Math.max(1,list.length-1),frequency:celebrationFrequency(i,list.length)})) : singleChime.map((frequency,i)=>({id:ids[0],delay:i*48,frequency})),muted:!audible(),reduced:gentle};
       list.forEach((target,index) => {
-        const delay=span*index/Math.max(1,list.length-1), f=whole?celebrationFrequency(index,list.length):523.25113;
-        if(whole)pluck(q,f,delay,Math.min(95,span/Math.max(1,list.length-1)*2.6),.045);
-        // The single note was already scheduled before waiting for layout.
+        const delay=span*index/Math.max(1,list.length-1);
+        if(whole)pluck(q,celebrationFrequency(index,list.length),delay,Math.min(95,span/Math.max(1,list.length-1)*2.6),.045);
+        // The single-student chime was already scheduled before waiting for layout.
         if (!target.rect || !target.element) return;
         const figure=target.figure;
         const r=target.figureRect, glow=document.createElement('i');

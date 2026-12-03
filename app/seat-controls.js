@@ -472,6 +472,7 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
   fillArt(grid);fitCharacterGroups(grid);expandApprovedBodies(grid);
  }
  function schedule(){if(!queued){queued=true;requestAnimationFrame(fit);}}
+ if(window.CH_SEAT_CONTROLS)window.CH_SEAT_CONTROLS.artMetrics={opaqueBounds,nameSize};
  const originalInstall=window.CH_SEAT_CONTROLS?.install;
  if(originalInstall)window.CH_SEAT_CONTROLS.install=function(){const result=originalInstall.apply(this,arguments);wrap();return result;};
  let wrapped=false;function wrap(){if(wrapped||typeof seatZoom!=='function')return;wrapped=true;const original=seatZoom;seatZoom=function(){if(document.querySelector('#v-seat.on')){schedule();return;}return original.apply(this,arguments);};schedule();}
