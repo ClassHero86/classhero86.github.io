@@ -11,6 +11,8 @@
   const STYLE = "/* ===== 座位表「一頁睇晒」（body.fcC＝座位頁，任何闊度）：cw×ch 由 fitCompleteSeatGrid 按視窗計；變數 --ph 公仔高／--nf 名／--lf Lv·金幣 ===== */\nhtml body.narrow.fcC:has(#v-seat.on) main{padding:4px 2px 4px!important}\nhtml body.fcC #v-seat .board{font-size:11px;line-height:16px;padding:0 8px;border-width:2px;border-radius:6px;margin:3px auto 0;box-shadow:none;max-width:260px}\nhtml body.fcC #v-seat .editwarn{margin:0 0 4px;padding:3px 8px;font-size:12px}\nhtml body.fcC .seatwrap{scrollbar-gutter:auto;overflow:visible;transition:none}\nhtml body.fcC #seatNoticeSummary{padding:2px 10px;min-height:0;font-size:12px;margin:0 0 3px}\nhtml body.fcC .seat-preview-toggle,html body.fcC #chSeatControls{display:none!important}\nhtml body.fcC #sg.sfx{max-width:none;justify-content:center;align-content:start;grid-auto-rows:var(--ch,116px)}\nhtml body.fcC #sg.sfx .seat{min-height:0;padding:2px;border-width:2px;border-radius:8px;overflow:hidden;box-sizing:border-box;box-shadow:0 2px 0 #180b40;\n display:flex;flex-direction:column;align-items:stretch;justify-content:center}\nhtml body.fcC #sg.sfx .sav{flex:0 0 auto;height:var(--ph);display:flex;justify-content:center;align-items:flex-end;line-height:0}\nhtml body.fcC #sg.sfx .sav>img,html body.fcC #sg.sfx .sav>svg,html body.fcC #sg.sfx .sav .chb{height:var(--ph)!important;width:calc(var(--ph) * .7164)!important}\nhtml body.fcC #sg.sfx .snm{flex:0 0 auto;font-size:var(--nf);font-weight:900;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:clip;margin:0}\nhtml body.fcC #sg.sfx:not(.sf-rich) .snmen,html body.fcC #sg.sfx:not(.sf-rich) .slv .stars,html body.fcC #sg.sfx .sjob{display:none}\nhtml body.fcC #sg.sfx .snmen{flex:0 0 auto;font-size:var(--lf);line-height:1.1}\nhtml body.fcC #sg.sfx .slv{flex:0 0 auto;font-size:var(--lf);line-height:1.2;flex-wrap:nowrap;justify-content:center;gap:0 6px;overflow:hidden}\nhtml body.fcC #sg.sfx.sf-stack .slv{flex-direction:column;align-items:center;gap:0}\nhtml body.fcC #sg.sfx .slv .co{width:.95em;height:.95em;margin-right:2px}\nhtml body.fcC #sg.sfx .sbar{display:block;flex:0 0 3px;height:3px;margin:2px 4px 0;border:0;border-radius:2px}\nhtml body.fcC #sg.sfx.sf-lo .sbar{display:none}\nhtml body.fcC #sg.sfx .sinfo{width:calc(var(--lf) * 1.5);height:calc(var(--lf) * 1.5);line-height:calc(var(--lf) * 1.4);font-size:calc(var(--lf) * .9);left:0;top:0;border-width:1px;opacity:.85}\nhtml body.fcC #sg.sfx .sflag{font-size:calc(var(--lf) * .9);top:0;right:1px}\nhtml body.fcC #sg.sfx .adv-x2,html body.fcC #sg.sfx .adv-sh,html body.fcC #sg.sfx .adv-xp,html body.fcC #sg.sfx .adv-x1{font-size:9px;padding:0 2px;left:1px;bottom:5px;border-width:1px;border-radius:5px;line-height:1.2}\nhtml body.fcC #sg.sfx .adv-sh{left:auto;right:1px}body.fcC #sg .adv-xp{bottom:19px}body.fcC #sg .adv-x1{left:auto;right:1px;bottom:19px}\nhtml body.fcC #sg.sfx .seat.empty .splus{font-size:calc(var(--nf) * 1.3);line-height:1;margin:auto}\nhtml body.fcC #sg.sfx.sf-n2 .snm{white-space:normal;overflow-wrap:anywhere;word-break:break-all;line-height:1.1;height:calc(var(--nf) * 2.2);display:flex;align-items:center;justify-content:center;text-align:center}\nhtml body.fcC #sg.sfx.sf-badge .slv>span:first-child{position:absolute;left:2px;top:2px;z-index:2;font-size:var(--lf);line-height:1.1;padding:0 3px;border-radius:5px;background:#180b40e6;color:var(--gold)}\nhtml body.fcC #sg.sfx.sf-badge .sinfo{display:none}\nhtml body.fcC #sg.sfx.sf-badge .sflag{top:1px}\n/* 橫身格（闊 > 1.3×高）：公仔喺左、字喺右 */\nhtml body.fcC #sg.sfx.sf-row .sav{position:absolute;left:3px;top:50%;transform:translateY(-50%)}\nhtml body.fcC #sg.sfx.sf-row .snm,html body.fcC #sg.sfx.sf-row .snmen,html body.fcC #sg.sfx.sf-row .slv{margin-left:calc(var(--ph) * .7164 + 8px)}\nhtml body.fcC #sg.sfx.sf-row .snm{margin-right:calc(var(--lf) * 1.5 + 2px)}\nhtml body.fcC #sg.sfx.sf-row .sbar{margin-left:calc(var(--ph) * .7164 + 12px)}\nhtml body.fcC #sg.sfx.sf-row .sinfo{left:auto;right:0}\nhtml body.fcC #sg.sfx.sf-row .sflag{right:calc(var(--lf) * 1.6)}\nhtml body.fcC #v-seat .board{max-width:min(260px,calc(100vw - 230px))}\n#chAwardTab{position:fixed;left:6px;bottom:6px;z-index:44;display:none;align-items:center;justify-content:center;gap:4px;min-height:34px;padding:3px 11px;box-sizing:border-box;border-radius:12px;font:inherit;font-size:14px;font-weight:900;line-height:1.1;white-space:nowrap;cursor:pointer;background:#ffcf3d;color:#2a1d12;border:3px solid #1d0d4d;box-shadow:0 3px 0 #1d0d4d}\n#chAwardTab:active{transform:translateY(2px);box-shadow:0 1px 0 #1d0d4d}\n#chAwardTab:focus-visible{outline:3px solid #21b6d7;outline-offset:2px}\nbody.chTabOn #chAwardTab{display:flex}\nbody.chTabOpen #chAwardTab{z-index:60;background:#fff}\nbody.chDockPop #dock{display:flex!important;flex-wrap:wrap;position:fixed!important;left:0;right:0;top:auto!important;bottom:0;z-index:45;max-height:70vh;overflow-y:auto;overflow-x:hidden;padding:12px 12px 14px!important;box-sizing:border-box;border-radius:20px 20px 0 0;transform:none!important;pointer-events:auto!important}\nbody.chDockPop #dock .rchip{display:inline-block!important}\nbody.chDockPop #dock #chScoreSummary{display:block!important}\nhtml body.fcC #sg.sfx .slv{font-size:var(--lf)!important}\nhtml body.dockmin #dock #chScoreSummary{display:none!important}\nbody.ch-seat-measuring #sg,body.ch-seat-measuring #sg *{transition:none!important}\n";
   /* ---- 一頁睇晒版面：cw×ch 格由視窗實際剩餘空間計，格內公仔／名／Lv／金幣填滿格 ---- */
   function fitSeats(sg) {
+    // Once installed, the projector pass alone owns the grid and name geometry.
+    if (sg.classList.contains('ch-projector')) return;
     const wrap = sg.parentElement, g = S.grid || { c: 6, r: 5 };
     const C = Math.max(1, g.c | 0), R = Math.max(1, g.r | 0);
     if (!wrap) return;
@@ -108,8 +110,9 @@
       t.addEventListener('click', e => { e.stopPropagation(); setOpen(!isOpen()); });
       document.body.appendChild(t);
     }
-    const open = isOpen();
-    const need = B.classList.contains('nwhasdock') && !B.classList.contains('inhall') && !B.classList.contains('rdView') && (open || !dockReachable());
+    const open = isOpen(), seatMode = !!document.querySelector('#v-seat.on');
+    B.classList.toggle('chSeatDockCollapsed', seatMode && !open);
+    const need = (seatMode || B.classList.contains('nwhasdock')) && !B.classList.contains('inhall') && !B.classList.contains('rdView') && (open || !dockReachable());
     B.classList.toggle('chTabOn', !!need); B.classList.toggle('chTabOpen', open);
     const label = open ? (en() ? '▼ Close' : '▼ 收埋') : (en() ? '⭐ Award ▲' : '⭐ 加分 ▲');
     if (t.textContent !== label) t.textContent = label;
@@ -158,7 +161,7 @@
       if (el && !watched.has(el)) { watched.add(el); sizeObserver.observe(el); }
     });
   }
-  function dockAuto() { try { return view === 'seat' && innerHeight <= 800; } catch (e) { return false; } }
+  function dockAuto() { try { return view === 'seat'; } catch (e) { return false; } }
   function sync() {
     // 舊版掣一律移除；舊存檔 seatSz／seatOnePage／窄屏座位模式正規化
     const old = document.getElementById('chSeatControls');
@@ -277,18 +280,25 @@
  /* Keep the entire classroom stationary while teachers award any row. */
  html.ch-seat-viewport,html.ch-seat-viewport body{overflow:hidden!important;overscroll-behavior:none}
  html.ch-seat-viewport #app main{padding-bottom:0!important;overflow:visible!important}
+ html body.chSeatDockCollapsed #dock{display:none!important}
  html.ch-seat-viewport #v-seat .board{box-sizing:border-box;position:relative;width:clamp(160px,42vw,480px)!important;max-width:95%;height:28px!important;min-height:28px!important;margin:4px auto!important;display:flex;align-items:center;justify-content:center;line-height:1;font-size:14px!important;font-weight:950;border:3px solid #9e713e;border-radius:8px;background:#285940;color:#fff8d8;box-shadow:inset 0 0 0 1px #d8b270,0 2px 0 #65452b}
  @media(max-height:560px){html.ch-seat-viewport #v-seat .board{height:23px!important;min-height:23px!important;font-size:12px!important;margin:2px auto!important}}
  /* All viewport sizes share one proportional furniture layout. */
  html body.fcC #sg.ch-projector .seat{min-width:0!important;min-height:0!important}
- html body.fcC #sg.ch-projector .seat .sav{top:var(--fit-stat-height)!important;bottom:34%!important}
- html body.fcC #sg.ch-projector .seat .snm{font-size:var(--fit-name,var(--read-name))!important;max-height:none;line-height:1.04!important}
+ html body.fcC #sg.ch-projector .seat .sav{top:var(--fit-stat-height)!important;bottom:30%!important}
+ html body.fcC #sg.ch-projector .seat .snm{bottom:1%;height:28%!important;white-space:normal!important;overflow-wrap:anywhere!important;font-size:var(--fit-name,var(--read-name))!important;max-height:none;line-height:1.04!important}
  html body.fcC #sg.ch-projector .seat .slv>span:first-child{left:1px;top:0;padding:0 1px;max-width:48%}
  html body.fcC #sg.ch-projector .seat .slv>span:last-child{right:1px;top:0;padding:0 1px;max-width:48%}
  html body.fcC #sg.ch-projector .seat .sinfo{top:var(--fit-stat-height);width:12px;height:12px;font-size:9px;line-height:10px}
  html body.fcC #sg.ch-projector .seat::before{top:var(--ch-chair-top,17%);height:var(--ch-chair-height,76%)}
+ /* Keep the earned aura as a static glow: animating bitmap filters repaints
+    every high-level student on every frame, even when only one score changes. */
+ html body.fcC #sg .sav img[style*="auraPulse"]{animation:none!important}
  `;document.head.append(style);
- let queued=false;
+ let queued=false, fittedGrid=null, fittedKey="", fittedNodes=[];
+ // Score updates and celebration overlays must not remeasure every name.
+ // Node identities still invalidate a cache hit after a character is redrawn.
+ const nameFits=new Map();
  const budgetWatched=new WeakSet(),budgetObserver=typeof ResizeObserver==='function'?new ResizeObserver(schedule):null;
  const artBounds=new Map();
  function opaqueBounds(img){
@@ -325,14 +335,21 @@
   group.dataset.chSeatFit=anatomy?'anatomical-sole':'visible-bottom';
   const seat=box.closest('.seat'),bodyHeight=anatomy?anatomy.feet-anatomy.top:b.b-b.y,sole=anatomy?anatomy.feet:b.b,chairH=Math.max(1,bodyHeight*scale*1.08);seat.style.setProperty('--ch-chair-height',chairH+'px');seat.style.setProperty('--ch-chair-top',(box.offsetTop+h-(b.b-sole)*scale-chairH*.77)+'px');
  }}
- function fillArt(grid){for(const img of grid.querySelectorAll('.seat .sav>img')){
-  // File-backed and user-imported artwork both have transparent canvas padding.
-  const b=opaqueBounds(img);if(!b)continue;const box=img.parentElement,w=box.clientWidth,h=box.clientHeight;if(!w||!h)continue;
-  const anatomy=bodyOf(img),centerX=anatomy?anatomy.cx:(b.x+b.r)/2;
-  const scale=Math.min(w/(2*Math.max(centerX-b.x,b.r-centerX)),h/(b.b-b.y));box.style.overflow='hidden';img.__chTrim=true;
-  for(const [key,value] of Object.entries({position:'absolute',width:img.naturalWidth*scale+'px',height:img.naturalHeight*scale+'px','max-width':'none',margin:'0',left:(w/2-centerX*scale)+'px',top:(h-b.b*scale)+'px'}))img.style.setProperty(key,value,'important');
-  const seat=box.closest('.seat'),bodyHeight=anatomy?anatomy.feet-anatomy.top:b.b-b.y,sole=anatomy?anatomy.feet:b.b,chairH=Math.max(1,bodyHeight*scale*1.08);seat.style.setProperty('--ch-chair-height',chairH+'px');seat.style.setProperty('--ch-chair-top',(box.offsetTop+h-(b.b-sole)*scale-chairH*.77)+'px');
- }}
+ function fillArt(grid){
+  const items=[];
+  // Read each box once before resizing any artwork, then position all chairs.
+  for(const img of grid.querySelectorAll('.seat .sav>img')){
+   const b=opaqueBounds(img);if(!b)continue;const box=img.parentElement,w=box.clientWidth,h=box.clientHeight;if(!w||!h)continue;
+   const anatomy=bodyOf(img),centerX=anatomy?anatomy.cx:(b.x+b.r)/2;
+   const scale=Math.min(w/(2*Math.max(centerX-b.x,b.r-centerX)),h/(b.b-b.y));
+   items.push({img,b,box,w,h,anatomy,centerX,scale,seat:box.closest('.seat')});
+  }
+  for(const {img,b,box,w,h,centerX,scale} of items){box.style.overflow='hidden';img.__chTrim=true;
+   for(const [key,value] of Object.entries({position:'absolute',width:img.naturalWidth*scale+'px',height:img.naturalHeight*scale+'px','max-width':'none',margin:'0',left:(w/2-centerX*scale)+'px',top:(h-b.b*scale)+'px'}))img.style.setProperty(key,value,'important');
+  }
+  const tops=items.map(item=>item.box.offsetTop);
+  items.forEach(({b,h,anatomy,scale,seat},i)=>{const bodyHeight=anatomy?anatomy.feet-anatomy.top:b.b-b.y,sole=anatomy?anatomy.feet:b.b,chairH=Math.max(1,bodyHeight*scale*1.08);seat.style.setProperty('--ch-chair-height',chairH+'px');seat.style.setProperty('--ch-chair-top',(tops[i]+h-(b.b-sole)*scale-chairH*.77)+'px');});
+ }
 
  // Let large effects use empty row space, while reserving every neighbour's body.
  // Bounds include all opaque artwork and equipment; anatomy is never used to crop.
@@ -367,15 +384,19 @@
   queued=false;const active=!!document.querySelector('#v-seat.on');document.documentElement.classList.toggle('ch-seat-viewport',active);const grid=document.getElementById('sg');if(!active||!grid||!grid.offsetWidth||typeof S==='undefined')return;if(scrollY||scrollX)window.scrollTo(0,0);
   const wrap=grid.parentElement,cs=getComputedStyle(wrap),vp=window.visualViewport;
   const columns=Math.max(1,S.grid?.c||1),rows=Math.max(1,S.grid?.r||1);
-  let bottom=Math.min(innerHeight,vp?vp.offsetTop+vp.height:innerHeight)-6;
-  const dock=document.getElementById('dock');if(dock&&getComputedStyle(dock).display!=='none'){const r=dock.getBoundingClientRect();if(r.height&&r.top>0)bottom=Math.min(bottom,r.top-6);}
+  let bottom=Math.min(innerHeight,vp?vp.offsetTop+vp.height:innerHeight)-6-(document.body.classList.contains('chTabOn')?42:0);
+  const dock=document.getElementById('dock');if(dock&&!document.body.classList.contains('chDockPop')&&!document.body.classList.contains('nwsheet')&&getComputedStyle(dock).display!=='none'){const r=dock.getBoundingClientRect();if(r.height&&r.top>0)bottom=Math.min(bottom,r.top-6);}
   let below=(parseFloat(cs.paddingBottom)||0)+(parseFloat(cs.marginBottom)||0);
   for(let e=wrap.nextElementSibling;e;e=e.nextElementSibling){if(budgetObserver&&!budgetWatched.has(e)){budgetWatched.add(e);budgetObserver.observe(e);}const s=getComputedStyle(e);if(s.display==='none'||s.position==='absolute'||s.position==='fixed')continue;below+=e.getBoundingClientRect().height+(parseFloat(s.marginTop)||0)+(parseFloat(s.marginBottom)||0);}
   const availableWidth=wrap.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0);
   const availableHeight=bottom-grid.getBoundingClientRect().top-below;
-  const gap=Math.max(0,Math.min(6,Math.floor(Math.min(availableWidth/columns,availableHeight/rows)*.04)));
+  const gap=Math.max(0,Math.min(3,Math.floor(Math.min(availableWidth/columns,availableHeight/rows)*.03)));
   const width=Math.max(1,Math.floor((availableWidth-gap*(columns-1))/columns));
   const height=Math.max(1,Math.floor((availableHeight-gap*(rows-1))/rows));
+  const fitKey=[width,height,columns,rows,gap,document.documentElement.className,...[...grid.querySelectorAll('.sav img')].map(i=>i.src+':'+i.naturalWidth),...[...grid.querySelectorAll('.snm')].map(n=>n.textContent)].join('|');
+  const fitNodes=[...grid.querySelectorAll('.sav img,.snm')];
+  if(grid.style.getPropertyValue('--cw')===width+'px'&&grid.style.getPropertyValue('--ch')===height+'px'&&grid.style.gap===gap+'px'&&fittedGrid===grid&&fittedKey===fitKey&&fitNodes.length===fittedNodes.length&&fitNodes.every((n,i)=>n===fittedNodes[i]))return;
+  fittedGrid=grid;fittedKey=fitKey;fittedNodes=fitNodes;
   grid.classList.remove('ch-readable');grid.classList.add('ch-projector');
   grid.style.setProperty('--cw',width+'px');grid.style.setProperty('--ch',height+'px');grid.style.gap=gap+'px';
   grid.style.gridTemplateColumns='repeat('+columns+','+width+'px)';grid.style.gridTemplateRows='repeat('+rows+','+height+'px)';
@@ -383,13 +404,22 @@
   grid.style.setProperty('--read-level',level+'px');grid.style.setProperty('--fit-stat-height',(level*1.2+1)+'px');
   grid.style.setProperty('--read-name',Math.max(1,Math.min(48,height*.28,width*.5))+'px');
   // Measure each complete name, including wrapped long names, instead of shrinking the whole class.
-  for(const name of grid.querySelectorAll('.snm')){
-   name.style.fontSize='';name.style.removeProperty('--fit-name');
-   let lo=1,hi=Math.max(1,Math.min(48,height*.28,width*.5));
+  const names=[...grid.querySelectorAll('.snm')],pending=[];
+  // Keep writes and measurements in separate phases: nine layouts per class,
+  // rather than nine forced layouts for every student during a resize.
+  for(const name of names){name.style.fontSize='';name.style.removeProperty('--fit-name');}
+  const nameKeys=names.map(name=>[name.textContent,width,height,name.clientWidth,name.clientHeight,getComputedStyle(name).fontFamily].join('|'));
+  for(let n=0;n<names.length;n++){
+   const name=names[n],key=nameKeys[n];name.title=name.textContent;
+   if(nameFits.has(key)){name.style.setProperty('--fit-name',nameFits.get(key)+'px');continue;}
    const range=document.createRange();range.selectNodeContents(name);
-   for(let i=0;i<9;i++){const mid=(lo+hi)/2;name.style.setProperty('--fit-name',mid+'px');const r=range.getBoundingClientRect();if(r.width<=name.clientWidth-2&&r.height<=name.clientHeight-2)lo=mid;else hi=mid;}
-   name.style.setProperty('--fit-name',lo+'px');name.title=name.textContent;
+   pending.push({name,key,range,lo:1,hi:Math.max(1,Math.min(48,height*.28,width*.5)),mid:0});
   }
+  for(let i=0;i<9&&pending.length;i++){
+   for(const item of pending){item.mid=(item.lo+item.hi)/2;item.name.style.setProperty('--fit-name',item.mid+'px');}
+   for(const item of pending){const r=item.range.getBoundingClientRect();if(r.width<=item.name.clientWidth-2&&r.height<=item.name.clientHeight-2)item.lo=item.mid;else item.hi=item.mid;}
+  }
+  for(const item of pending){item.name.style.setProperty('--fit-name',item.lo+'px');if(nameFits.size>2000)nameFits.clear();nameFits.set(item.key,item.lo);}
   for(const info of grid.querySelectorAll('.sinfo')){info.setAttribute('role','button');info.tabIndex=0;info.setAttribute('aria-label',document.documentElement.classList.contains('i18n-en')?'Student details':'學生詳細資料');info.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();info.click();}};}
   fillArt(grid);fitCharacterGroups(grid);expandApprovedBodies(grid);
  }
@@ -397,7 +427,7 @@
  const originalInstall=window.CH_SEAT_CONTROLS?.install;
  if(originalInstall)window.CH_SEAT_CONTROLS.install=function(){const result=originalInstall.apply(this,arguments);wrap();return result;};
  let wrapped=false;function wrap(){if(wrapped||typeof seatZoom!=='function')return;wrapped=true;const original=seatZoom;seatZoom=function(){const result=original.apply(this,arguments);fit();return result;};schedule();}
- function observeSeats(){new MutationObserver(()=>{wrap();schedule();}).observe(document.body,{childList:true,subtree:true});wrap();schedule();}
+ function observeSeats(){new MutationObserver(records=>{wrap();if(records.some(r=>r.target.nodeType===1&&(r.target.closest('#v-seat,#dock,header,#fcBar')||[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches('#v-seat,#dock,#fcBar')||n.querySelector('#sg')))))){schedule();}}).observe(document.body,{childList:true,subtree:true});wrap();schedule();}
  if(document.body)observeSeats();else document.addEventListener('DOMContentLoaded',observeSeats,{once:true});
- addEventListener('resize',schedule);if(window.visualViewport){visualViewport.addEventListener('resize',schedule);visualViewport.addEventListener('scroll',schedule);}document.fonts?.ready.then(schedule);wrap();schedule();
+ addEventListener('resize',schedule);if(window.visualViewport){visualViewport.addEventListener('resize',schedule);visualViewport.addEventListener('scroll',schedule);}document.fonts?.ready.then(()=>{nameFits.clear();fittedGrid=null;schedule();});wrap();schedule();
 })();

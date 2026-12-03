@@ -133,6 +133,9 @@
   function play(ids, whole, room, initiated) {
     stop();
     const q = sequence = {id:++serial,room,start:initiated,animations:[],nodes:[],frame:0,timer:0,layer:null};
+    // Single awards acknowledge the successful mutation immediately, within the
+    // trusted click stack; layout and the visual overlay must not gate audio.
+    if(!whole)tone(q,523.25113,0,180,1);
     // Animated aura filters repaint every student each frame; temporarily use
     // the celebration's lightweight glow while it owns the visual feedback.
     if(whole){const style=document.createElement('style');style.textContent='html body #sg .sav,html body #sg .sav *,html body #grid .av,html body #grid .av *{animation:none!important;filter:none!important}';document.head.append(style);q.performanceStyle=style;}
@@ -157,11 +160,11 @@
       const span = whole ? Math.max(0,total-TAIL-12) : 0;
       const length = whole ? 75 : 110;
       last = {id:q.id,whole,ids:list.map(t=>t.id),started:q.start,renderDelay:q.start-initiated,duration:elapsed+total,fireworksDuration:whole&&!gentle?DURATION:0,
-        notes:list.map((t,i)=>({id:t.id,delay:span*i/Math.max(1,list.length-1),frequency:whole?celebrationFrequency(i,list.length):frequency(i,list.length)})),muted:!audible(),reduced:gentle};
+        notes:list.map((t,i)=>({id:t.id,delay:span*i/Math.max(1,list.length-1),frequency:whole?celebrationFrequency(i,list.length):523.25113})),muted:!audible(),reduced:gentle};
       list.forEach((target,index) => {
-        const delay=span*index/Math.max(1,list.length-1), f=whole?celebrationFrequency(index,list.length):frequency(index,list.length);
+        const delay=span*index/Math.max(1,list.length-1), f=whole?celebrationFrequency(index,list.length):523.25113;
         if(whole)pluck(q,f,delay,Math.min(95,span/Math.max(1,list.length-1)*2.6),.045);
-        else tone(q,f,delay,length,list.length);
+        // The single note was already scheduled before waiting for layout.
         if (!target.rect || !target.element) return;
         const figure=target.figure;
         const r=target.figureRect, glow=document.createElement('i');
