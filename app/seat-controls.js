@@ -289,8 +289,8 @@ html.ch-seat-viewport body.fcC #v-seat.on .board{height:18px!important;min-heigh
 html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport body.fcC #v-seat.on .board::after{width:22px!important;height:22px!important}
 
  html body.fcC #sg.ch-projector .seat{min-width:0!important;min-height:0!important}
- html body.fcC #sg.ch-projector .seat .sav{top:var(--fit-stat-height)!important;bottom:var(--fit-name-height)!important}
- html body.fcC #sg.ch-projector .seat .snm{bottom:1%;left:2%;right:2%;height:var(--fit-name-height)!important;padding:0!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-all!important;letter-spacing:0!important;font-size:var(--fit-name,var(--read-name))!important;max-height:none;line-height:1.04!important}
+ html body.fcC #sg.ch-projector .seat .sav{top:var(--fit-stat-height)!important;bottom:34%!important}
+ html body.fcC #sg.ch-projector .seat .snm{bottom:4%;left:8%;right:8%;height:var(--fit-name-height)!important;padding:0!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-all!important;letter-spacing:0!important;font-size:var(--fit-name,var(--read-name))!important;max-height:none;line-height:1.04!important}
  html body.fcC #sg.ch-projector .seat .slv>span:first-child{left:1px;top:0;padding:0 1px;max-width:48%}
  html body.fcC #sg.ch-projector .seat .slv>span:last-child{right:1px;top:0;padding:0 1px;max-width:48%}
  html body.fcC #sg.ch-projector .seat .sinfo{top:var(--fit-stat-height);width:12px;height:12px;font-size:9px;line-height:10px}
@@ -418,7 +418,7 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
   const gap=Math.max(0,Math.min(3,Math.floor(Math.min(availableWidth/columns,availableHeight/rows)*.03)));
   const width=Math.max(1,Math.floor((availableWidth-gap*(columns-1))/columns));
   const height=Math.max(1,Math.floor((availableHeight-gap*(rows-1))/rows));
-  const fitKey=[width,height,columns,rows,gap,document.documentElement.className,...[...grid.querySelectorAll('.sav img')].map(i=>i.src+':'+i.naturalWidth),...[...grid.querySelectorAll('.snm')].map(n=>n.textContent)].join('|');
+  const fitKey=[width,height,columns,rows,gap,document.documentElement.className,...[...grid.querySelectorAll('.sav img')].map(i=>i.src+':'+i.naturalWidth+':'+i.complete),...[...grid.querySelectorAll('.snm')].map(n=>n.textContent)].join('|');
   const fitNodes=[...grid.querySelectorAll('.sav img,.snm')];
   if(grid.style.getPropertyValue('--cw')===width+'px'&&grid.style.getPropertyValue('--ch')===height+'px'&&grid.style.gap===gap+'px'&&fittedGrid===grid&&fittedKey===fitKey&&fitNodes.length===fittedNodes.length&&fitNodes.every((n,i)=>n===fittedNodes[i]))return;
   fittedGrid=grid;fittedKey=fitKey;fittedNodes=fitNodes;
@@ -428,19 +428,16 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
   const level=Math.max(1,Math.min(12,height*.11,width/6.5));
   grid.style.setProperty('--read-level',level+'px');grid.style.setProperty('--fit-stat-height',(level*1.2+1)+'px');
   grid.style.setProperty('--read-name',Math.max(1,Math.min(48,height*.28,width*.5))+'px');
-  // Reserve legible nameplates; solve wrapping in memory instead of forcing nine layouts.
-  const nameHeight=Math.min(height*.40,Math.max(32,height*.28));
+  // Keep large names on the original desk; solve wrapping without repeated layouts.
+  const nameHeight=Math.max(1,height*.28);
   grid.style.setProperty('--fit-name-height',nameHeight+'px');
   const names=[...grid.querySelectorAll('.snm')];
   const font=names.length?getComputedStyle(names[0]).fontFamily:'sans-serif';
-  const nameWidth=Math.max(1,(width-4)*.96-6),nameSpace=Math.max(1,nameHeight-6);
+  const nameWidth=Math.max(1,(width-4)*.84-6),nameSpace=Math.max(1,nameHeight-6);
   for(const name of names){
-   const text=name.textContent,fontKey='950 100px '+font,target=Array.from(text).length<=4?Math.min(20,Math.max(14,width*.13)):Math.min(16,Math.max(10,width*.10));
-   nameSize(text,fontKey,nameWidth,nameSpace);const metrics=textMetrics.get(fontKey+'|'+text);let lines=1,line=0;
-   for(const advance of metrics.advances){const next=advance*target;if(line+next>nameWidth){lines++;line=0;}line+=next;}
-   const needed=Math.min(height*.40,Math.ceil(((lines-1)*1.04+metrics.glyphHeight)*target+6));
-   name.closest('.seat').style.setProperty('--fit-name-height',needed+'px');
-   name.title=text;name.style.fontSize='';name.style.setProperty('--fit-name',nameSize(text,fontKey,nameWidth,Math.max(1,needed-6))+'px');
+   const text=name.textContent,fontKey='950 100px '+font;
+   name.closest('.seat').style.setProperty('--fit-name-height',nameHeight+'px');
+   name.title=text;name.style.fontSize='';name.style.setProperty('--fit-name',nameSize(text,fontKey,nameWidth,nameSpace)+'px');
   }
   for(const info of grid.querySelectorAll('.sinfo')){info.setAttribute('role','button');info.tabIndex=0;info.setAttribute('aria-label',document.documentElement.classList.contains('i18n-en')?'Student details':'學生詳細資料');info.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();info.click();}};}
   fillArt(grid);fitCharacterGroups(grid);expandApprovedBodies(grid);

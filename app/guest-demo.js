@@ -52,12 +52,12 @@
         DB = blank(); DB.lang = en ? 'en' : 'zh'; DB.askedFx = true; DB.noRoll = true;
         DB.sound = true; DB.cur = 0;
         S = DB.rooms[0]; S.name = t('冒險示範班（虛構學生）', 'Adventure demo (fictional students)');
-        S.demo = true; S.gender = 'mix'; S.grid = { c: 4, r: 3 }; S.seatOnePage = true; S.flip = true;
-        const names = en ? ['Alex','Mia','Leo','Zoe','Kai','Emma','Ryan','Lily','Noah','Ivy','Ben','Amy'] : ['子朗','心晴','樂言','雅琳','宇軒','詠恩','俊熙','芷晴','承希','思穎','柏言','曉彤'];
+        S.demo = true; S.gender = 'mix'; S.grid = { c: 6, r: 5 }; S.seatOnePage = true; S.flip = true;
+        const names = en ? ['Alex','Mia','Leo','Zoe','Kai','Emma','Ryan','Lily','Noah','Ivy','Ben','Amy','Ethan','Chloe','Lucas','Ella','Owen','Grace','Jack','Ruby','Henry','Alice','Theo','Sophie','Max','Lucy','Finn','Eva','Oscar','Nora'] : ['子朗','心晴','樂言','雅琳','宇軒','詠恩','俊熙','芷晴','承希','思穎','柏言','曉彤','梓軒','可欣','皓然','樂瑤','朗熙','凱晴','浩天','子萱','睿謙','雅琪','逸朗','芷柔','俊賢','穎欣','柏熙','曉嵐','奕辰','心怡'];
         const exp = Array.from({ length: LV_T2 - 1 }, (_, i) => need(i + 1)).reduce((a, b) => a + b, 0);
         // The sandbox starts after today's first participation bonus. Real classes
         // retain their normal bonus rules; the first demo click stays predictable.
-        S.students = names.map((name, i) => Object.assign(NEWSTU(name), { g: i % 2 ? 'f' : 'm', br: BR[Math.floor(i / 2) % BR.length].id, exp, coins: 100, day: TD(), seat: [i % 4, Math.floor(i / 4)] }));
+        S.students = names.map((name, i) => Object.assign(NEWSTU(name), { g: i % 2 ? 'f' : 'm', br: BR[Math.floor(i / 2) % BR.length].id, exp, coins: 100, day: TD(), seat: [i % S.grid.c, Math.floor(i / S.grid.c)] }));
         document.getElementById('DBSTATE').textContent = JSON.stringify(DB);
         return originalBoot.apply(this, arguments);
       };
