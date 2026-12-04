@@ -309,6 +309,11 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
  html body.fcC #sg.ch-projector .seat{min-width:0!important;min-height:0!important}
  html body.fcC #sg.ch-projector .seat .sav{top:var(--fit-stat-height)!important;bottom:34%!important}
  html body.fcC #v-seat #sg.ch-projector .seat .snm{bottom:6.5%;left:8%;right:8%;height:26%!important;border-width:0!important;border-radius:3px!important;background:transparent!important;box-shadow:none!important;padding:0!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-all!important;letter-spacing:0!important;font-size:var(--fit-name,var(--read-name))!important;max-height:none;line-height:1.04!important}
+ html body.fcC #v-seat #sg.ch-seat-corners .seat .snm{height:calc(26% + 12px)!important;bottom:calc(6.5% - 6px)!important}
+ html body.fcC #v-seat #sg.ch-seat-corners .seat .snm::after{top:6px!important;bottom:6px!important}
+ html[data-seasonal-theme]:not([data-seasonal-theme=""]) body.fcC #v-seat #sg.ch-seat-corners .seat .snm::before{top:1px}
+ html body.fcC #v-seat #sg.ch-projector .snm .ch-seat-number{font-size:.70em;line-height:1;white-space:pre;align-self:center}
+ html body.fcC #v-seat #sg.ch-projector .snm .ch-seat-name{font-size:inherit;line-height:1.04}
  html body.fcC #v-seat #sg.ch-projector .seat .snm::after{content:'';position:absolute;inset:0 3.5714%;z-index:-1;pointer-events:none;box-sizing:border-box;border:1px solid #a17448;border-color:inherit;border-radius:3px;background:#fff8dc}
  html[data-seasonal-theme="christmas"] body.fcC #v-seat #sg.ch-projector .seat .snm::after{background:linear-gradient(#fffdf0,#ffedc4)}
  html body.fcC #sg.ch-projector .seat .slv>span:first-child{left:1px;top:0;padding:0 1px;max-width:48%}
@@ -344,12 +349,38 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
   }
   const result=Math.floor(low*10)/10;if(nameFits.size>2000)nameFits.clear();nameFits.set(key,result);return result;
  }
+ // Keep the roll number legible while prioritising the student's full name.
+ function denseNameSize(node,text,font,width,height){
+  const parts=/^(\d{1,3}[.．、-]?)(\s+)(\S.*)$/u.exec(text);
+  textContext.font=font;
+  const whole=textContext.measureText(text);
+  const units=parts?(textContext.measureText(parts[1]).width*.70+textContext.measureText(parts[3]).width)/100+.18:whole.width/100;
+  const ink=((whole.actualBoundingBoxAscent||90)+(whole.actualBoundingBoxDescent||10))/100;
+  const one=Math.max(1,Math.min(54,width/Math.max(.1,units),height/Math.max(1.06,ink+.06)));
+  const wrapped=nameSize(text,font,width,height);
+  const number=parts&&one>=wrapped;
+  if(number&&!node.querySelector('.ch-seat-number')){
+   const prefix=document.createElement('span'),label=document.createElement('span');
+   prefix.className='ch-seat-number';label.className='ch-seat-name';prefix.textContent=parts[1]+parts[2];label.textContent=parts[3];node.replaceChildren(prefix,label);
+  }else if(!number&&node.querySelector('.ch-seat-number'))node.textContent=text;
+  return Math.floor(Math.max(one,wrapped)*10)/10;
+ }
  const budgetWatched=new WeakSet(),budgetObserver=typeof ResizeObserver==='function'?new ResizeObserver(schedule):null;
  const artBounds=new Map();
  function opaqueBounds(img){
   if(!img.complete||!img.naturalWidth){if(!img.__chSeatLoad){img.__chSeatLoad=true;img.addEventListener('load',schedule,{once:true});}return null;}
   if(artBounds.has(img.src))return artBounds.get(img.src);
-  try{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);const d=ctx.getImageData(0,0,c.width,c.height).data;let l=c.width,t=c.height,r=-1,z=-1;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>8){l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x);z=Math.max(z,y);}const b=r<0?null:{x:l,y:t,r:r+1,b:z+1};artBounds.set(img.src,b);return b;}catch(e){artBounds.set(img.src,null);return null;}
+  try{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);const d=ctx.getImageData(0,0,c.width,c.height).data;let l=c.width,t=c.height,r=-1,z=-1;
+   const step=Math.max(1,Math.ceil(c.height/64)),bands=[];
+   for(let y=0;y<c.height;y++){
+    let left=c.width,right=-1;
+    for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>8){if(left===c.width)left=x;right=x;}
+    if(right<0)continue;
+    l=Math.min(l,left);r=Math.max(r,right);t=Math.min(t,y);z=y;
+    const i=Math.floor(y/step),row=bands[i]||(bands[i]={left,right:right+1});
+    row.left=Math.min(row.left,left);row.right=Math.max(row.right,right+1);
+   }
+   const b=r<0?null:{x:l,y:t,r:r+1,b:z+1,step,bands};artBounds.set(img.src,b);return b;}catch(e){artBounds.set(img.src,null);return null;}
  }
  // Resolve each built-in URL once, not once per student on every resize.
  let artEntries=null;const artByUrl=new Map();
@@ -402,14 +433,39 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
  // Bounds include all opaque artwork and equipment; anatomy is never used to crop.
  function expandApprovedBodies(grid){
   const seats=[...grid.querySelectorAll('.seat:not(.empty)')],items=[];
+  const useCorners=grid.classList.contains('ch-seat-corners');
   for(const seat of seats){const box=seat.querySelector('.sav'),img=box?.querySelector('.chx>img.chb')||box?.querySelector(':scope>img');if(!img)continue;
-   const a=bodyOf(img),b=opaqueBounds(img);if(!a||!b)continue;
+   const b=opaqueBounds(img);if(!b)continue;
+   const anatomy=bodyOf(img);
+   if(!anatomy&&(!useCorners||img.classList.contains('chb')))continue;
+   const a=anatomy||{cx:(b.x+b.r)/2,top:b.y,feet:b.b};
    const entry=entryOf(img),group=img.classList.contains('chb')?img.parentElement:img,br=box.getBoundingClientRect();
    const gr=group!==img?group.getBoundingClientRect():null,oldScale=gr?gr.width/img.naturalWidth:0;
-   let left=b.x,right=b.r,top=b.y,bottom=b.b;
-   if(group!==img&&oldScale>0)for(const gear of group.querySelectorAll('.eqo>img,.eqo>svg')){if(gear.tagName==='IMG'&&!gear.complete)continue;const r=gear.getBoundingClientRect();left=Math.min(left,(r.left-gr.left)/oldScale);right=Math.max(right,(r.right-gr.left)/oldScale);top=Math.min(top,(r.top-gr.top)/oldScale);bottom=Math.max(bottom,(r.bottom-gr.top)/oldScale);}
-   const cx=br.left+br.width/2,k=Math.min((br.height*.98)/(a.feet-a.top),(br.height-2)/(bottom-top),(cx-1)/(a.cx-left),(innerWidth-1-cx)/(right-a.cx));
-   if(!(k>0))continue;items.push({seat,box,img,group,a,left,right,top,bottom,cx,k,bottomY:br.bottom,br,head:entry.body.headWidth*img.naturalWidth});
+   let left=b.x,right=b.r,top=b.y,bottom=b.b;const equipment=[];
+   if(group!==img&&oldScale>0)for(const gear of group.querySelectorAll('.eqo>img,.eqo>svg')){if(gear.tagName==='IMG'&&!gear.complete)continue;const r=gear.getBoundingClientRect(),piece={left:(r.left-gr.left)/oldScale,right:(r.right-gr.left)/oldScale,top:(r.top-gr.top)/oldScale,bottom:(r.bottom-gr.top)/oldScale};
+    equipment.push(piece);left=Math.min(left,piece.left);right=Math.max(right,piece.right);top=Math.min(top,piece.top);bottom=Math.max(bottom,piece.bottom);}
+   const cx=br.left+br.width/2;
+   const horizontal=Math.min((cx-1)/(a.cx-left),(innerWidth-1-cx)/(right-a.cx),anatomy?Infinity:br.width/(right-left));
+   const scaleFor=h=>Math.min(h*.98/(a.feet-a.top),(h-2)/(bottom-top),horizontal);
+   let k=scaleFor(br.height);
+   if(useCorners&&k>0){
+    // Top corners hold level, coins and details. Fit the opaque scanlines
+    // between their actual rectangles instead of reserving a full-width row.
+    const sr=seat.getBoundingClientRect(),badges=[...seat.querySelectorAll('.slv>span,.sinfo')].map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height);
+    function clears(scale){
+     const ox=cx-a.cx*scale,oy=br.bottom-bottom*scale;
+     for(const badge of badges){
+      const y0=(badge.top-oy-1)/scale,y1=(badge.bottom-oy+1)/scale,x0=(badge.left-ox-1)/scale,x1=(badge.right-ox+1)/scale;
+      for(const piece of equipment)if(piece.top<y1&&piece.bottom>y0&&piece.left<x1&&piece.right>x0)return false;
+      const end=Math.min(b.bands.length-1,Math.floor(y1/b.step));
+      for(let band=Math.max(0,Math.floor(y0/b.step));band<=end;band++){const row=b.bands[band];if(row&&row.left<x1&&row.right>x0)return false;}
+     }
+     return true;
+    }
+    const ceiling=scaleFor(br.bottom-sr.top-2);
+    for(let next=ceiling;next>k;next*=.975){if(clears(next)){k=next;break;}}
+   }
+   if(!(k>0))continue;items.push({seat,box,img,group,a,left,right,top,bottom,cx,k,bottomY:br.bottom,br,head:entry?.body.headWidth*img.naturalWidth||(b.r-b.x)*.72});
   }
   const rect=t=>({left:t.cx+(t.left-t.a.cx)*t.k,right:t.cx+(t.right-t.a.cx)*t.k,top:t.bottomY-(t.bottom-t.top)*t.k,bottom:t.bottomY});
   const core=t=>({left:t.cx-t.head*t.k*.6,right:t.cx+t.head*t.k*.6,top:t.bottomY-(t.bottom-t.a.top)*t.k,bottom:t.bottomY-(t.bottom-t.a.feet)*t.k});
@@ -452,6 +508,8 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
   if(grid.style.getPropertyValue('--cw')===width+'px'&&grid.style.getPropertyValue('--ch')===height+'px'&&grid.style.gap===gap+'px'&&fittedGrid===grid&&fittedKey===fitKey&&fitNodes.length===fittedNodes.length&&fitNodes.every((n,i)=>n===fittedNodes[i]))return;
   fittedGrid=grid;fittedKey=fitKey;fittedNodes=fitNodes;
   grid.classList.remove('ch-readable');grid.classList.add('ch-projector');
+  const dense=rows>=5&&width>=86;
+  grid.classList.toggle('ch-seat-corners',dense);
   grid.style.setProperty('--cw',width+'px');grid.style.setProperty('--ch',height+'px');grid.style.gap=gap+'px';
   grid.style.gridTemplateColumns='repeat('+columns+','+width+'px)';grid.style.gridTemplateRows='repeat('+rows+','+height+'px)';
   const level=Math.max(1,Math.min(14,height*.11,width/6.5));
@@ -466,7 +524,10 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
   for(const name of names){
    const text=name.textContent,fontKey='950 100px '+font;
    name.closest('.seat').style.setProperty('--fit-name-height',nameHeight+'px');
-   name.title=text;name.style.fontSize='';name.style.setProperty('--fit-name',nameSize(text,fontKey,nameWidth,nameSpace)+'px');
+   name.title=text;name.style.fontSize='';
+   if(!dense&&name.querySelector('.ch-seat-number'))name.textContent=text;
+   const size=dense?denseNameSize(name,text,fontKey,Math.max(1,(width-4)*.78-3),Math.max(1,(height-4)*.26-2)):nameSize(text,fontKey,nameWidth,nameSpace);
+   name.style.setProperty('--fit-name',size+'px');
   }
   for(const info of grid.querySelectorAll('.sinfo')){info.setAttribute('role','button');info.tabIndex=0;info.setAttribute('aria-label',document.documentElement.classList.contains('i18n-en')?'Student details':'學生詳細資料');info.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();info.click();}};}
   fillArt(grid);fitCharacterGroups(grid);expandApprovedBodies(grid);
