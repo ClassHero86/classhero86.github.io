@@ -21,6 +21,7 @@
     body.cfit #v-class #grid.ch-class-fit .card .av {position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none;max-height:none;margin:0;filter:none}
     body.cfit #v-class #grid.ch-class-fit .card .av > :is(img,.chx,svg) {position:absolute;left:50%;top:50%;transform:translate(var(--art-x,-50%),var(--art-y,-50%));width:var(--art-w,100%)!important;height:var(--art-h,100%)!important;max-width:none;max-height:none;margin:0!important;object-fit:contain;animation:none!important}
     body.cfit #v-class #grid.ch-class-fit .card .av>.chx>.chb {width:100%!important;height:100%!important;max-width:none;max-height:none;animation:none!important}
+    body.cfit #v-class #grid.ch-class-fit .card .eqo {translate:var(--class-gear-x,0px) var(--class-gear-y,0px);scale:var(--class-gear-scale,1)}
     body.cfit #v-class #grid.ch-class-fit .card .nm {position:absolute;inset:auto 2px 1px;display:grid;place-content:center;width:auto;height:calc(var(--class-name-line) - 2px);margin:0;line-height:1.04;font-size:var(--class-name-size)!important;letter-spacing:0;white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
     body.cfit #v-class #grid.ch-class-fit .card :is(.lv,.coin) {position:absolute;display:flex;align-items:center;gap:1px;top:0;margin:0;line-height:1.12;font-size:var(--cfs)!important;max-width:none;letter-spacing:0;color:#382c22;background:#fff9e9;border-radius:2px}
     body.cfit #v-class #grid.ch-class-fit .card .lv {left:2px}
@@ -100,14 +101,37 @@
         if(name)set(card,'--class-name-size',metrics.nameSize(name.textContent,textFont,width,Math.max(1,p.nameLine-4))+'px');
         if(!group)continue;
         const img=group.tagName==='IMG'?group:group.querySelector('.chb');
-        // Equipment uses the full group canvas so hats, pets and weapons stay attached.
-        const b=img&&group===img?metrics.opaqueBounds(img):null;
+        // The character keeps the same scale with or without an equipment wrapper.
+        // Transparent source margins are not part of the student's visible body.
+        const b=img?metrics.opaqueBounds(img):null;
         const iw=img?.naturalWidth||100,ih=img?.naturalHeight||140;
         const x=b?.x||0,y=b?.y||0,r=b?.r||iw,z=b?.b||ih;
         const k=Math.min(width/(r-x),artH/(z-y));
         set(av,'--art-w',iw*k+'px');set(av,'--art-h',ih*k+'px');
         set(av,'--art-x',(-(r+x)*50/iw)+'%');set(av,'--art-y',(-(z+y)*50/ih)+'%');
       }
+      // Keep a narrow card's accessories visible without shrinking its student.
+      // Individual translate/scale retain eqLayer's weapon rotation and anchors.
+      const gear=[...grid.querySelectorAll('.av .eqo')];
+      for(const slot of gear){set(slot,'--class-gear-x','0px');set(slot,'--class-gear-y','0px');set(slot,'--class-gear-scale','1');}
+      const adjustments=[];
+      for(const slot of gear){
+        const piece=slot.firstElementChild,av=slot.closest('.av');if(!piece||!av)continue;
+        const box=av.getBoundingClientRect(),r=metrics.gearBounds?metrics.gearBounds(piece):piece.getBoundingClientRect();
+        const w=r.right-r.left,h=r.bottom-r.top;if(!(w>0&&h>0))continue;
+        const scale=Math.min(1,Math.max(1,box.width-2)/w,Math.max(1,box.height-2)/h);
+        const sr=slot.getBoundingClientRect(),css=getComputedStyle(slot),origin=css.transformOrigin.split(' ').map(parseFloat);
+        const matrix=new DOMMatrixReadOnly(css.transform==='none'?undefined:css.transform);
+        const sw=slot.offsetWidth,sh=slot.offsetHeight;
+        const cx=sr.left+matrix.a*origin[0]+matrix.c*origin[1]-Math.min(0,matrix.a*sw)-Math.min(0,matrix.c*sh);
+        const cy=sr.top+matrix.b*origin[0]+matrix.d*origin[1]-Math.min(0,matrix.b*sw)-Math.min(0,matrix.d*sh);
+        const left=cx+(r.left-cx)*scale,right=cx+(r.right-cx)*scale;
+        const top=cy+(r.top-cy)*scale,bottom=cy+(r.bottom-cy)*scale;
+        const dx=Math.max(box.left+1-left,Math.min(0,box.right-1-right));
+        const dy=Math.max(box.top+1-top,Math.min(0,box.bottom-1-bottom));
+        adjustments.push({slot,scale,dx,dy});
+      }
+      for(const {slot,scale,dx,dy} of adjustments){set(slot,'--class-gear-scale',String(scale));set(slot,'--class-gear-x',dx+'px');set(slot,'--class-gear-y',dy+'px');}
       if(scrollY)window.scrollTo(0,0);
     };
     document.addEventListener('load', e=>{if(e.target.matches?.('#grid .av img')&&cfOn())cfLater();},true);
