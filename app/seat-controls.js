@@ -330,9 +330,9 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
  html.ch-seat-viewport:has(#seatNoticeSummary) #nqCs.seat-summary{max-width:calc((100vw - 174px)/2 - 4px)}
  html.ch-seat-viewport:has(#nqCs.seat-summary) #seatNoticeSummary{left:calc(118px + (100vw - 174px)/2 + 4px)!important;max-width:calc((100vw - 174px)/2 - 4px);text-overflow:ellipsis}
  /* Fit the desk front to its label on tall, narrow seats. */
- html body.fcC #v-seat #sg.ch-projector .seat:not(.empty)::after{height:var(--desk-h)}
- html body.fcC #v-seat #sg.ch-projector .seat .sav{bottom:calc(var(--desk-h) + 1%)!important}
- html body.fcC #v-seat #sg.ch-projector .seat .snm{height:calc(var(--desk-h)*.79 + 12px)!important;bottom:calc(var(--desk-h)*.197 - 6px)!important}
+ html body.fcC #v-seat #sg.ch-projector .seat:not(.empty)::after{height:calc(var(--desk-h) - var(--desk-trim));bottom:0}
+ html body.fcC #v-seat #sg.ch-projector .seat .sav{bottom:calc(var(--desk-h) - var(--desk-trim) + 1px)!important}
+ html body.fcC #v-seat #sg.ch-projector .seat .snm{height:calc(var(--desk-h)*.79 + 12px)!important;bottom:calc(var(--desk-h)*.14 - 6px)!important}
  html body.fcC #v-seat #sg.ch-projector .seat .snm::after{top:6px!important;bottom:6px!important}
  /* A full-size multi-layer aura can be wider than the face at projector scale. */
  html body.fcC #v-seat #sg.ch-projector .sav{filter:none!important}
@@ -496,39 +496,70 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
    const lowestEquipment=equipment.reduce((v,g)=>Math.max(v,g.bottom),a.feet);
    const anchor=Math.max(lowestEquipment,bottom-Math.min(Math.max(0,bottom-a.feet),.16*(bottom-top)));
    const horizontal=Math.min((cx-1)/(a.cx-left),(innerWidth-1-cx)/(right-a.cx));
-   const scaleFor=h=>Math.min(h*.98/(a.feet-a.top),(h-2)/(anchor-top),horizontal);
-   let k=scaleFor(br.height);
+   const scaleFor=h=>Math.min(h/(a.feet-a.top),h/(anchor-top),horizontal);
+   let k=scaleFor(br.height),previous=k;
    if(k>0){
     // Top corners hold level, coins and details. Fit the opaque scanlines
     // between their actual rectangles instead of reserving a full-width row.
-    const sr=seat.getBoundingClientRect(),badges=[...seat.querySelectorAll('.slv>span,.sinfo')].map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height);
-    function clears(scale){
-     const ox=cx-a.cx*scale,oy=br.bottom-anchor*scale;
-     for(const badge of badges){
+    const sr=seat.getBoundingClientRect(),badges=[...seat.querySelectorAll('.slv>span,.sinfo')].map(el=>({r:el.getBoundingClientRect(),stat:!el.classList.contains('sinfo')})).filter(({r})=>r.width&&r.height);
+    function clears(scale,foot=br.bottom,allowFringe=true){
+     const ox=cx-a.cx*scale,oy=foot-anchor*scale;
+     for(const {r:badge,stat} of badges){
       const y0=(badge.top-oy-1)/scale,y1=(badge.bottom-oy+1)/scale,x0=(badge.left-ox-1)/scale,x1=(badge.right-ox+1)/scale;
       for(const piece of equipment)if(piece.top<y1&&piece.bottom>y0&&piece.left<x1&&piece.right>x0)return false;
+      // Only the top fringe and silhouette outside the head can tuck under a stat.
+      const fringe=allowFringe&&stat&&entry?3:0,innerTop=(badge.top+fringe-oy)/scale,innerBottom=(badge.bottom-fringe-oy)/scale;
+      const innerLeft=(badge.left+fringe-ox)/scale,innerRight=(badge.right-fringe-ox)/scale;
+      const faceHalf=(entry?.body.headWidth||0)*img.naturalWidth*.48,faceTop=a.top+(a.feet-a.top)*.13;
+      if(fringe&&x0<a.cx+faceHalf&&x1>a.cx-faceHalf&&y1>faceTop&&y0<a.top+(a.feet-a.top)*.5)return false;
       const end=Math.min(b.bands.length-1,Math.floor(y1/b.step));
-      for(let band=Math.max(0,Math.floor(y0/b.step));band<=end;band++){const row=b.bands[band];if(row&&row.left<x1&&row.right>x0)return false;}
+      for(let band=Math.max(0,Math.floor(y0/b.step));band<=end;band++){const row=b.bands[band];if(!row||row.left>=x1||row.right<=x0)continue;
+       if(!fringe||(band*b.step<innerBottom&&(band+1)*b.step>innerTop&&row.left<innerRight&&row.right>innerLeft))return false;}
      }
      return true;
     }
-    const ceiling=scaleFor(br.bottom-sr.top-2);
-    for(let next=ceiling;next>k;next*=.975){if(clears(next)){k=next;break;}}
+    // Recover the last centered layout's safe starting scale on crowded rows.
+    if(sr.width<104){
+     const trim=parseFloat(grid.style.getPropertyValue('--desk-trim')),delta=trim+seat.clientHeight*.01-1,foot=br.bottom-delta;
+     const oldScale=h=>Math.min(h*.98/(a.feet-a.top),(h-2)/(anchor-top),horizontal);
+     previous=oldScale(br.height-delta);
+     for(let next=oldScale(foot-sr.top-2);next>previous;next*=.975){if(clears(next,foot,false)){previous=next;break;}}
+    }
+    const ceiling=scaleFor(br.bottom-sr.top-1);
+    for(let next=ceiling;next>k;next*=.985){if(clears(next)){k=next;break;}}
    }
-   if(!(k>0))continue;items.push({seat,box,img,group,a,left,right,top,bottom,anchor,cx,k,bottomY:br.bottom,br,head:entry?.body.headWidth*img.naturalWidth||(b.r-b.x)*.72});
+   if(!(k>0))continue;items.push({seat,box,img,group,a,b,equipment,previous,left,right,top,bottom,anchor,cx,k,bottomY:br.bottom,br,head:entry?.body.headWidth*img.naturalWidth||(b.r-b.x)*.72});
   }
   const rect=t=>({left:t.cx+(t.left-t.a.cx)*t.k,right:t.cx+(t.right-t.a.cx)*t.k,top:t.bottomY-(t.anchor-t.top)*t.k,bottom:t.bottomY+(t.bottom-t.anchor)*t.k});
   const core=t=>({left:t.cx-t.head*t.k*.6,right:t.cx+t.head*t.k*.6,top:t.bottomY-(t.anchor-t.a.top)*t.k,bottom:t.bottomY-(t.anchor-t.a.feet)*t.k});
   const overlaps=(a,b)=>a.left<b.right+1&&a.right>b.left-1&&a.top<b.bottom+1&&a.bottom>b.top-1;
-  // Reserve existing non-approved characters as well as approved anatomical cores.
+  // Use painted rows for a neighbour: wide wings and floor glows have empty corners.
+  function painted(t,region){
+   const x=t.cx-t.a.cx*t.k,y=t.bottomY-t.anchor*t.k,cut=(left,right,top,bottom)=>left<region.right+1&&right>region.left-1&&top<region.bottom+1&&bottom>region.top-1;
+   for(const e of t.equipment)if(cut(x+e.left*t.k,x+e.right*t.k,y+e.top*t.k,y+e.bottom*t.k))return true;
+   const start=Math.max(0,Math.floor(((region.top-1-y)/t.k)/t.b.step)),end=Math.min(t.b.bands.length-1,Math.floor(((region.bottom+1-y)/t.k)/t.b.step));
+   for(let i=start;i<=end;i++){const r=t.b.bands[i];if(r&&x+r.left*t.k<region.right+1&&x+r.right*t.k>region.left-1)return true;}
+   return false;
+  }
   const fixed=seats.filter(s=>!items.some(t=>t.seat===s)).map(s=>s.querySelector('.sav')?.getBoundingClientRect()).filter(Boolean);
-  for(let pass=0;pass<8;pass++){
-   let shrank=false;
-   for(const t of items)for(let n=0;n<100;n++){
-    const r=rect(t);if(!items.some(o=>o!==t&&overlaps(r,core(o)))&&!fixed.some(o=>overlaps(r,o)))break;
-    t.k*=.97;shrank=true;
+  const neighbours=items.map(t=>items.filter(o=>o!==t&&overlaps(rect(t),core(o))));
+  const blocked=(t,i)=>{const r=rect(t);return neighbours[i].some(o=>{const c=core(o);return overlaps(r,c)&&painted(t,c);})||fixed.some(c=>overlaps(r,c)&&painted(t,c));};
+  if(items.some((t,i)=>blocked(t,i))){
+   // Preserve the safe allocation of the previous centered layout, then share
+   // only the remaining room. A wide wing must not shrink a neighbour's face.
+   for(const t of items){t.limit=t.k;t.k=Math.min(t.k,t.previous);}
+   for(const [i,t] of items.entries()){
+    while(t.k>t.limit*.18){const r=rect(t);if(!neighbours[i].some(o=>overlaps(r,core(o)))&&!fixed.some(c=>overlaps(r,c)))break;t.k*=.97;}
    }
-   if(!shrank)break;
+   const floors=items.map(t=>t.k),active=new Set(items.map((_,i)=>i).filter(i=>items[i].limit>floors[i]));
+   for(let step=1;active.size&&step<=12;step++){
+    const prior=items.map(t=>t.k);
+    for(const i of active)items[i].k=floors[i]+(items[i].limit-floors[i])*step/12;
+    for(let i=0;i<items.length;i++)if(blocked(items[i],i)){
+     if(active.has(i)){items[i].k=prior[i];active.delete(i);}
+     if(blocked(items[i],i))for(const o of neighbours[i]){const j=items.indexOf(o);if(active.has(j)&&painted(items[i],core(o))){o.k=prior[j];active.delete(j);}}
+    }
+   }
   }
   const boxTops=items.map(t=>t.box.offsetTop);
   const seatHeights=items.map(t=>t.seat.clientHeight);
@@ -565,6 +596,7 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
   grid.classList.toggle('ch-seat-corners',dense);
   const deskHeight=Math.min((height-4)*.33,Math.max(20,(width-4)*.30));
   grid.style.setProperty('--desk-h',deskHeight+'px');
+  grid.style.setProperty('--desk-trim',Math.min(4,deskHeight*.10)+'px');
   grid.style.setProperty('--cw',width+'px');grid.style.setProperty('--ch',height+'px');grid.style.gap=gap+'px';
   grid.style.gridTemplateColumns='repeat('+columns+','+width+'px)';grid.style.gridTemplateRows='repeat('+rows+','+height+'px)';
   const level=Math.max(1,Math.min(14,height*.11,width/6.5));
