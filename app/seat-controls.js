@@ -329,6 +329,19 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
  html.ch-seat-viewport #nqCs.seat-summary>.nb{flex:0 0 auto;min-width:22px;padding:1px 4px}
  html.ch-seat-viewport:has(#seatNoticeSummary) #nqCs.seat-summary{max-width:calc((100vw - 174px)/2 - 4px)}
  html.ch-seat-viewport:has(#nqCs.seat-summary) #seatNoticeSummary{left:calc(118px + (100vw - 174px)/2 + 4px)!important;max-width:calc((100vw - 174px)/2 - 4px);text-overflow:ellipsis}
+ /* On broad seats the student sits beside the desk, leaving a full-height space for their face and body. */
+ html body.fcC #v-seat #sg.ch-side-desks .seat:not(.empty)::after{left:1%;right:auto;width:var(--side-desk);height:53%;bottom:0}
+ html body.fcC #v-seat #sg.ch-side-desks .seat:not(.empty)::before{left:calc(70% - var(--side-chair,45%)/2);width:var(--side-chair,45%)}
+ html body.fcC #v-seat #sg.ch-side-desks .seat:not(.empty) .sav{left:41%!important;right:1%!important;top:2px!important;bottom:5%!important}
+ html body.fcC #v-seat #sg.ch-side-desks .seat:not(.empty) .snm{left:2.5%;right:auto;width:calc(var(--side-desk) - 3%);bottom:calc(8% - 6px)!important;height:calc(32% + 12px)!important;overflow:visible!important}
+ html body.fcC #v-seat #sg.ch-side-desks .seat .snm::after{inset:6px 2.5%!important}
+ html body.fcC #v-seat #sg.ch-side-desks .seat .snm.ch-roll-above .ch-seat-number{position:absolute;left:5%;bottom:calc(100% - 8px);padding:0 2px;border-radius:3px;background:#fff4d8;color:#50391f;font-size:.55em;line-height:1;white-space:normal}
+ html body.fcC #v-seat #sg.ch-side-desks .seat .slv>span:first-child{left:2px;right:auto}
+ html body.fcC #v-seat #sg.ch-side-desks .seat .slv>span:last-child{left:2px;right:auto;top:var(--fit-stat-height)}
+ html body.fcC #v-seat #sg.ch-side-desks .seat .sinfo{right:2px;left:auto;top:1px}
+ /* A full-size multi-layer aura can be wider than the face at projector scale. */
+ html body.fcC #v-seat #sg.ch-projector .sav{filter:none!important}
+ html body.fcC #v-seat #sg.ch-projector .sav :is(.chb,img[style*="drop-shadow"],img[style*="auraPulse"]){filter:drop-shadow(0 1px 1px #41342150)!important;animation:none!important}
  /* Keep the earned aura as a static glow: animating bitmap filters repaints
     every high-level student on every frame, even when only one score changes. */
  html body.fcC #sg .sav img[style*="auraPulse"]{animation:none!important}
@@ -474,7 +487,7 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
  // Bounds include all opaque artwork and equipment; anatomy is never used to crop.
  function expandApprovedBodies(grid){
   const seats=[...grid.querySelectorAll('.seat:not(.empty)')],items=[];
-  const useCorners=grid.classList.contains('ch-seat-art-corners');
+  const useCorners=grid.classList.contains('ch-seat-art-corners'),side=grid.classList.contains('ch-side-desks');
   for(const seat of seats){const box=seat.querySelector('.sav'),img=box?.querySelector('.chx>img.chb')||box?.querySelector(':scope>img');if(!img)continue;
    const b=opaqueBounds(img);if(!b)continue;
    const anatomy=bodyOf(img);
@@ -486,15 +499,18 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
    if(group!==img&&oldScale>0)for(const gear of group.querySelectorAll('.eqo>img,.eqo>svg')){if(gear.tagName==='IMG'&&!gear.complete)continue;const r=gearBounds(gear),piece={left:(r.left-gr.left)/oldScale,right:(r.right-gr.left)/oldScale,top:(r.top-gr.top)/oldScale,bottom:(r.bottom-gr.top)/oldScale};
     equipment.push(piece);left=Math.min(left,piece.left);right=Math.max(right,piece.right);top=Math.min(top,piece.top);bottom=Math.max(bottom,piece.bottom);}
    const cx=br.left+br.width/2;
+   // A low halo may trail behind a front desk, but the actual soles and equipped items stay above it.
+   const lowestEquipment=equipment.reduce((v,g)=>Math.max(v,g.bottom),a.feet);
+   const anchor=side?bottom:Math.max(lowestEquipment,bottom-Math.min(Math.max(0,bottom-a.feet),.16*(bottom-top)));
    const horizontal=Math.min((cx-1)/(a.cx-left),(innerWidth-1-cx)/(right-a.cx),anatomy?Infinity:br.width/(right-left));
-   const scaleFor=h=>Math.min(h*.98/(a.feet-a.top),(h-2)/(bottom-top),horizontal);
+   const scaleFor=h=>Math.min(h*.98/(a.feet-a.top),(h-2)/(anchor-top),horizontal);
    let k=scaleFor(br.height);
    if(useCorners&&k>0){
     // Top corners hold level, coins and details. Fit the opaque scanlines
     // between their actual rectangles instead of reserving a full-width row.
     const sr=seat.getBoundingClientRect(),badges=[...seat.querySelectorAll('.slv>span,.sinfo')].map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height);
     function clears(scale){
-     const ox=cx-a.cx*scale,oy=br.bottom-bottom*scale;
+     const ox=cx-a.cx*scale,oy=br.bottom-anchor*scale;
      for(const badge of badges){
       const y0=(badge.top-oy-1)/scale,y1=(badge.bottom-oy+1)/scale,x0=(badge.left-ox-1)/scale,x1=(badge.right-ox+1)/scale;
       for(const piece of equipment)if(piece.top<y1&&piece.bottom>y0&&piece.left<x1&&piece.right>x0)return false;
@@ -506,10 +522,10 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
     const ceiling=scaleFor(br.bottom-sr.top-2);
     for(let next=ceiling;next>k;next*=.975){if(clears(next)){k=next;break;}}
    }
-   if(!(k>0))continue;items.push({seat,box,img,group,a,left,right,top,bottom,cx,k,bottomY:br.bottom,br,head:entry?.body.headWidth*img.naturalWidth||(b.r-b.x)*.72});
+   if(!(k>0))continue;items.push({seat,box,img,group,a,left,right,top,bottom,anchor,cx,k,bottomY:br.bottom,br,head:entry?.body.headWidth*img.naturalWidth||(b.r-b.x)*.72});
   }
-  const rect=t=>({left:t.cx+(t.left-t.a.cx)*t.k,right:t.cx+(t.right-t.a.cx)*t.k,top:t.bottomY-(t.bottom-t.top)*t.k,bottom:t.bottomY});
-  const core=t=>({left:t.cx-t.head*t.k*.6,right:t.cx+t.head*t.k*.6,top:t.bottomY-(t.bottom-t.a.top)*t.k,bottom:t.bottomY-(t.bottom-t.a.feet)*t.k});
+  const rect=t=>({left:t.cx+(t.left-t.a.cx)*t.k,right:t.cx+(t.right-t.a.cx)*t.k,top:t.bottomY-(t.anchor-t.top)*t.k,bottom:t.bottomY+(t.bottom-t.anchor)*t.k});
+  const core=t=>({left:t.cx-t.head*t.k*.6,right:t.cx+t.head*t.k*.6,top:t.bottomY-(t.anchor-t.a.top)*t.k,bottom:t.bottomY-(t.anchor-t.a.feet)*t.k});
   const overlaps=(a,b)=>a.left<b.right+1&&a.right>b.left-1&&a.top<b.bottom+1&&a.bottom>b.top-1;
   // Reserve existing non-approved characters as well as approved anatomical cores.
   const fixed=seats.filter(s=>!items.some(t=>t.seat===s)).map(s=>s.querySelector('.sav')?.getBoundingClientRect()).filter(Boolean);
@@ -522,10 +538,13 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
    if(!shrank)break;
   }
   const boxTops=items.map(t=>t.box.offsetTop);
+  const seatSizes=side?items.map(t=>({width:t.seat.clientWidth,height:t.seat.clientHeight})):[];
   for(let index=0;index<items.length;index++){const t=items[index],{group,img,box,seat,a,k,br}=t;box.style.setProperty('overflow','visible','important');seat.style.setProperty('overflow','visible','important');
-   const x=t.cx-a.cx*k-br.left,y=t.bottomY-t.bottom*k-br.top;
+   const x=t.cx-a.cx*k-br.left,y=t.bottomY-t.anchor*k-br.top;
    for(const [key,value]of Object.entries({position:'absolute',width:img.naturalWidth*k+'px',height:img.naturalHeight*k+'px',left:x+'px',top:y+'px','max-width':'none',margin:'0'}))group.style.setProperty(key,value,'important');
-   const bodyHeight=(a.feet-a.top)*k,chairH=bodyHeight*1.08;seat.style.setProperty('--ch-chair-height',chairH+'px');seat.style.setProperty('--ch-chair-top',(boxTops[index]+y+a.feet*k-chairH*.66)+'px');
+   const bodyHeight=(a.feet-a.top)*k,footY=boxTops[index]+y+a.feet*k;
+   const chairH=side?Math.min(bodyHeight*1.08,Math.max(1,(seatSizes[index].height-footY-1)/.34)):bodyHeight*1.08;
+   if(side)seat.style.setProperty('--side-chair',Math.max(20,Math.min(seatSizes[index].width*.54,bodyHeight*1.15))+'px');seat.style.setProperty('--ch-chair-height',chairH+'px');seat.style.setProperty('--ch-chair-top',(footY-chairH*.66)+'px');
    group.dataset.chSeatFit='anatomical-whitespace';group.dataset.chBodyHeight=bodyHeight.toFixed(2);group.dataset.chArtBounds=JSON.stringify(rect(t));group.dataset.chBodyBounds=JSON.stringify(core(t));
   }
  }
@@ -552,6 +571,10 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
   const dense=rows>=5&&width>=86;
   grid.classList.toggle('ch-seat-corners',dense);
   grid.classList.toggle('ch-seat-art-corners',width>=86);
+  const side=width>=112&&width/height>=1.10;
+  const deskRatio=width/height<1.55?.65:.53;
+  grid.classList.toggle('ch-side-desks',side);
+  grid.style.setProperty('--side-desk',deskRatio*100+'%');
   grid.style.setProperty('--cw',width+'px');grid.style.setProperty('--ch',height+'px');grid.style.gap=gap+'px';
   grid.style.gridTemplateColumns='repeat('+columns+','+width+'px)';grid.style.gridTemplateRows='repeat('+rows+','+height+'px)';
   const level=Math.max(1,Math.min(14,height*.11,width/6.5));
@@ -568,7 +591,20 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
    name.closest('.seat').style.setProperty('--fit-name-height',nameHeight+'px');
    name.title=text;name.style.fontSize='';
    if(!dense&&name.querySelector('.ch-seat-number'))name.textContent=text;
-   const size=dense?denseNameSize(name,text,fontKey,Math.max(1,(width-4)*.78-3),Math.max(1,(height-4)*.26-2)):nameSize(text,fontKey,nameWidth,nameSpace);
+   let size=dense?denseNameSize(name,text,fontKey,Math.max(1,(width-4)*.78-3),Math.max(1,(height-4)*.26-2)):nameSize(text,fontKey,nameWidth,nameSpace);
+   name.classList.remove('ch-roll-above');
+   if(side){
+    const tw=Math.max(1,(width-4)*(deskRatio-.065)-2),th=Math.max(1,(height-4)*.32-2);
+    const parts=/^(\d{1,3}[.．、-]?)(\s+)(\S.*)$/u.exec(text);
+    const inline=denseNameSize(name,text,fontKey,tw,th);
+    if(parts&&inline<size){
+     let prefix=name.querySelector('.ch-seat-number');
+     if(!prefix){prefix=document.createElement('span');prefix.className='ch-seat-number';prefix.textContent=parts[1]+parts[2];const label=document.createElement('span');label.className='ch-seat-name';label.textContent=parts[3];name.replaceChildren(prefix,label);}
+     textContext.font=fontKey;const metric=textContext.measureText(parts[3]);
+     size=Math.min(54,tw*100/Math.max(1,metric.width),th/1.08);
+     name.classList.add('ch-roll-above');
+    }else size=inline;
+   }
    name.style.setProperty('--fit-name',size+'px');
   }
   for(const info of grid.querySelectorAll('.sinfo')){info.setAttribute('role','button');info.tabIndex=0;info.setAttribute('aria-label',document.documentElement.classList.contains('i18n-en')?'Student details':'學生詳細資料');info.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();info.click();}};}
