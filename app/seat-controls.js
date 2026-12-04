@@ -389,6 +389,47 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
   return artByUrl.get(img.src);
  }
  function bodyOf(img){const a=entryOf(img)?.body;return a?{cx:a.cx*img.naturalWidth,top:a.top*img.naturalHeight,feet:a.feet*img.naturalHeight}:null;}
+ // A hat or weapon is drawn inside a square slot. The slot is not painted artwork.
+ // Return the visible bounds in viewport pixels (including the weapon's rotation/flip).
+ const svgInk=new WeakMap();
+ function gearBounds(node){
+  if(node instanceof SVGSVGElement){
+   const matrix=node.getScreenCTM();if(!matrix)return node.getBoundingClientRect();
+   let boxes=svgInk.get(node);
+   if(!boxes){
+    boxes=[];const inv=matrix.inverse();
+    for(const part of node.querySelectorAll('path,circle,ellipse,rect,polygon,polyline,line,use,image,text')){
+     if(part.closest('defs,clipPath,mask,symbol'))continue;
+     const bounds=part.getBBox(),ctm=part.getScreenCTM();if(!ctm)continue;
+     const st=getComputedStyle(part);if(st.display==='none'||st.visibility==='hidden'||st.opacity==='0')continue;
+     const pad=st.stroke==='none'?0:(parseFloat(st.strokeWidth)||1)/2;
+     if(!bounds.width&&!bounds.height&&!pad)continue;
+     const relative=inv.multiply(ctm),xs=[bounds.x-pad,bounds.x+bounds.width+pad],ys=[bounds.y-pad,bounds.y+bounds.height+pad];
+     for(const x of xs)for(const y of ys)boxes.push(new DOMPoint(x,y).matrixTransform(relative));
+    }
+    svgInk.set(node,boxes);
+   }
+   if(!boxes.length)return node.getBoundingClientRect();
+   let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+   for(const point of boxes){const x=matrix.a*point.x+matrix.c*point.y+matrix.e,y=matrix.b*point.x+matrix.d*point.y+matrix.f;left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);}
+   return {left,right,top,bottom};
+  }
+  const r=node.getBoundingClientRect(),ink=opaqueBounds(node);if(!ink)return r;
+  const css=getComputedStyle(node),w=parseFloat(css.width),h=parseFloat(css.height);
+  if(!(w>0&&h>0))return r;
+  const transform=getComputedStyle(node.parentElement).transform,m=transform==='none'?new DOMMatrixReadOnly():new DOMMatrixReadOnly(transform);
+  const padScale=Math.min(w/node.naturalWidth,h/node.naturalHeight),dw=node.naturalWidth*padScale,dh=node.naturalHeight*padScale;
+  const pos=css.objectPosition.split(/\s+/),fraction=v=>v==='left'||v==='top'?0:v==='right'||v==='bottom'?1:v?.endsWith('%')?parseFloat(v)/100:.5;
+  const px=(w-dw)*fraction(pos[0]),py=(h-dh)*fraction(pos[1]);
+  const left0=Math.min(0,m.a*w)+Math.min(0,m.c*h),top0=Math.min(0,m.b*w)+Math.min(0,m.d*h);
+  const sx=r.width/(Math.abs(m.a*w)+Math.abs(m.c*h)),sy=r.height/(Math.abs(m.b*w)+Math.abs(m.d*h));
+  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+  for(const x of [px+ink.x*padScale,px+ink.r*padScale])for(const y of [py+ink.y*padScale,py+ink.b*padScale]){
+   const xx=r.left+(m.a*x+m.c*y-left0)*sx,yy=r.top+(m.b*x+m.d*y-top0)*sy;
+   left=Math.min(left,xx);right=Math.max(right,xx);top=Math.min(top,yy);bottom=Math.max(bottom,yy);
+  }
+  return {left,right,top,bottom};
+ }
  // Fit the visible illustration, not its transparent canvas; move equipment as one group.
  function fitCharacterGroups(grid){for(const img of grid.querySelectorAll('.sav .chx>img.chb')){
   const b=opaqueBounds(img);
@@ -400,9 +441,9 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
   // Include equipped artwork above/beside the body before accepting the scale.
   // The body remains the contact anchor; a hat must not move it off the chair.
   const gr=group.getBoundingClientRect();let top=b.y,left=b.x,right=b.r;
-  for(const gear of group.querySelectorAll('.eqo>img')){const gb=opaqueBounds(gear);if(!gb)continue;const r=gear.getBoundingClientRect(),cs=getComputedStyle(gear),parent=getComputedStyle(gear.parentElement);let x,y,x2;
-   if(parent.transform!=='none'){x=r.left;y=r.top;x2=r.right;}else{const k=Math.min(r.width/gear.naturalWidth,r.height/gear.naturalHeight),ox=(r.width-gear.naturalWidth*k)/2,oy=cs.objectPosition.includes('100%')||cs.objectPosition.includes('bottom')?r.height-gear.naturalHeight*k:(r.height-gear.naturalHeight*k)/2;x=r.left+ox+gb.x*k;y=r.top+oy+gb.y*k;x2=r.left+ox+gb.r*k;}
-   top=Math.min(top,(y-gr.top)/scale);left=Math.min(left,(x-gr.left)/scale);right=Math.max(right,(x2-gr.left)/scale);
+  for(const gear of group.querySelectorAll('.eqo>img,.eqo>svg')){
+   if(gear.tagName==='IMG'&&!gear.complete)continue;
+   const r=gearBounds(gear);top=Math.min(top,(r.top-gr.top)/scale);left=Math.min(left,(r.left-gr.left)/scale);right=Math.max(right,(r.right-gr.left)/scale);
   }
   const center=centerX,span=2*Math.max(center-left,right-center);scale=Math.min(scale,(w-8)/span,(h-3)/(b.b-top));
   // Bottom alignment places the solid artwork on the chair seat; no bitmap is cropped.
@@ -433,16 +474,16 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
  // Bounds include all opaque artwork and equipment; anatomy is never used to crop.
  function expandApprovedBodies(grid){
   const seats=[...grid.querySelectorAll('.seat:not(.empty)')],items=[];
-  const useCorners=grid.classList.contains('ch-seat-corners');
+  const useCorners=grid.classList.contains('ch-seat-art-corners');
   for(const seat of seats){const box=seat.querySelector('.sav'),img=box?.querySelector('.chx>img.chb')||box?.querySelector(':scope>img');if(!img)continue;
    const b=opaqueBounds(img);if(!b)continue;
    const anatomy=bodyOf(img);
-   if(!anatomy&&(!useCorners||img.classList.contains('chb')))continue;
+   if(!anatomy&&(!grid.classList.contains('ch-seat-corners')||img.classList.contains('chb')))continue;
    const a=anatomy||{cx:(b.x+b.r)/2,top:b.y,feet:b.b};
    const entry=entryOf(img),group=img.classList.contains('chb')?img.parentElement:img,br=box.getBoundingClientRect();
    const gr=group!==img?group.getBoundingClientRect():null,oldScale=gr?gr.width/img.naturalWidth:0;
    let left=b.x,right=b.r,top=b.y,bottom=b.b;const equipment=[];
-   if(group!==img&&oldScale>0)for(const gear of group.querySelectorAll('.eqo>img,.eqo>svg')){if(gear.tagName==='IMG'&&!gear.complete)continue;const r=gear.getBoundingClientRect(),piece={left:(r.left-gr.left)/oldScale,right:(r.right-gr.left)/oldScale,top:(r.top-gr.top)/oldScale,bottom:(r.bottom-gr.top)/oldScale};
+   if(group!==img&&oldScale>0)for(const gear of group.querySelectorAll('.eqo>img,.eqo>svg')){if(gear.tagName==='IMG'&&!gear.complete)continue;const r=gearBounds(gear),piece={left:(r.left-gr.left)/oldScale,right:(r.right-gr.left)/oldScale,top:(r.top-gr.top)/oldScale,bottom:(r.bottom-gr.top)/oldScale};
     equipment.push(piece);left=Math.min(left,piece.left);right=Math.max(right,piece.right);top=Math.min(top,piece.top);bottom=Math.max(bottom,piece.bottom);}
    const cx=br.left+br.width/2;
    const horizontal=Math.min((cx-1)/(a.cx-left),(innerWidth-1-cx)/(right-a.cx),anatomy?Infinity:br.width/(right-left));
@@ -510,6 +551,7 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
   grid.classList.remove('ch-readable');grid.classList.add('ch-projector');
   const dense=rows>=5&&width>=86;
   grid.classList.toggle('ch-seat-corners',dense);
+  grid.classList.toggle('ch-seat-art-corners',width>=86);
   grid.style.setProperty('--cw',width+'px');grid.style.setProperty('--ch',height+'px');grid.style.gap=gap+'px';
   grid.style.gridTemplateColumns='repeat('+columns+','+width+'px)';grid.style.gridTemplateRows='repeat('+rows+','+height+'px)';
   const level=Math.max(1,Math.min(14,height*.11,width/6.5));
