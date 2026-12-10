@@ -55,7 +55,7 @@
   try { Object.defineProperty(window, 'indexedDB', {value: undefined}); } catch (_) {}
   navigator.sendBeacon = () => false;
   window.XMLHttpRequest = class { open() {throw new Error('Guest demo: requests disabled');} };
-  function ownClass() { location.assign('app.html?lang=' + (en ? 'en' : 'zh') + '&firstLesson=1'); }
+  function ownClass() { window.CH_FUNNEL?.track('signup_click'); location.assign('app.html?lang=' + (en ? 'en' : 'zh') + '&firstLesson=1&auth=signup'); }
   window.CH_GUEST = { enabled: true, isolated, ownClass };
   window.CH = { mode: 'guest', profile: null, api: null, lang: en ? 'en' : 'zh',
     canWrite: () => true, entitlement: () => ({ kind: 'guest', paid: false, write: false }),
@@ -127,9 +127,14 @@
       document.head.appendChild(style);
       const account = document.createElement('a'); account.id = 'chGuestAccount';
       account.href = 'app.html?lang=' + (en ? 'en' : 'zh');
-      account.textContent = t('未登入 · 登入／註冊', 'Not signed in · Sign in');
+      account.textContent = t('已有帳戶？登入', 'Have an account? Sign in');
+      const create = document.createElement('a'); create.id = 'chGuestCreate';
+      create.href = 'app.html?lang=' + (en ? 'en' : 'zh') + '&firstLesson=1&auth=signup';
+      create.textContent = t('免費建立並儲存自己的班級', 'Create & save my class free');
+      bar.appendChild(create);
       bar.appendChild(account);
       style.textContent += '#chGuestAccount{margin-left:auto;color:#ffe08a;white-space:nowrap;font-weight:700}#sync{display:none!important}#chGuestBar nav{display:none}#chGuestBar{position:sticky;top:0}#chGuestBar~#app header{position:relative;top:auto} .chGuestLocked{position:relative}.chGuestLocked:after{content:"' + t('登入解鎖', 'Sign in to unlock') + '";font-size:11px;color:#745633;position:absolute;right:5px;top:5px;background:#fff3d5;border-radius:6px;padding:3px}';
+      style.textContent += '#chGuestCreate{display:inline-flex;justify-content:center;align-items:center;min-height:44px;box-sizing:border-box;padding:9px 14px;border-radius:9px;background:#ffe08a;color:#203b32;font-weight:800;text-decoration:none}#chGuestCreate:focus-visible,#chGuestAccount:focus-visible{outline:3px solid #ffab66;outline-offset:3px}@media(max-width:600px){#chGuestBar{position:relative;padding:10px 12px;gap:6px 10px}#chGuestHint{min-width:0;flex-basis:100%;font-size:12px}#chGuestCreate{flex:1 1 100%;text-align:center}#chGuestAccount{font-size:12px;min-height:32px;display:flex;align-items:center}}';
       const available = new Set(['hall','class','seat','wheel','board','roll','quiet','quietworld','quiet-world','tictactoe','tic-tac-toe','timer']);
       const explain = () => {
         modal('<h2>' + t('登入後使用完整功能', 'Sign in for the full experience') + '</h2><p>' + t('免登入體驗可試班級加分、座位表、轉盤、黑板及課堂小工具。其他功能需登入，建立自己的班級後使用。', 'Try scoring, seats, the wheel, board and classroom tools. Sign in to create your own class and use other features.') + '</p><p><a class="nb" href="app.html?lang=' + (en ? 'en' : 'zh') + '">' + t('登入／註冊', 'Sign in / Register') + '</a></p><button class="nb" id="chGuestClose">' + t('繼續體驗','Continue demo') + '</button>', () => {document.getElementById('chGuestClose').onclick=closeM;});
@@ -148,6 +153,7 @@
       });
       window.dispatchEvent(new Event('resize'));
       try { dirty = false; fileDirty = false; } catch (_) {}
+      window.CH_FUNNEL?.track('guest_ready');
     };
     try {
       const response = await fetch('guest-art.json?v=a257cdabcdfd');
