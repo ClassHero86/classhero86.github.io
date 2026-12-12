@@ -238,6 +238,33 @@
 (function(){
  'use strict';
  if(window.__chSeatReadability)return;window.__chSeatReadability=true;
+ function art(height, body) {
+   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 ${height}" preserveAspectRatio="none">${body}</svg>`;
+   return `url("data:image/svg+xml,${encodeURIComponent(svg)}") center/100% 100% no-repeat`;
+ }
+ const chair = art(88, `
+   <g stroke="#744427" stroke-width="2.2" stroke-linejoin="round">
+     <path fill="#b96f3e" d="M6 9H13L22 86H15ZM87 9H94L85 86H78Z"/>
+     <path fill="#daa15b" d="M20 12H27L29 61H22ZM73 12H80L78 61H71ZM38 11H45V61H38ZM55 11H62V61H55Z"/>
+     <path fill="#d28a47" d="M5 8Q50 -4 95 8V21Q50 12 5 21Z"/>
+     <path fill="#efba70" d="M3 5Q8 2 15 5V22H3ZM85 5Q92 2 97 5V22H85Z"/>
+     <path fill="none" stroke="#ffe8aa" d="M5 8Q9 6 13 8M87 8Q91 6 95 8M17 9Q50 2 83 9"/>
+     <path fill="#d49658" d="M10 46Q50 40 90 46V54H10Z"/>
+     <path fill="#d49353" d="M9 66H91V73H9Z"/>
+     <path fill="#a3ad74" d="M12 54H88L91 66H9Z"/>
+     <path fill="none" stroke="#e1e5a6" d="M12 57H88"/>
+   </g>`);
+ const desk = art(38, `
+   <ellipse cx="50" cy="36" rx="46" ry="2" fill="#664527" opacity=".19"/>
+   <g stroke="#704329" stroke-width="1.65" stroke-linejoin="round">
+     <path fill="#bc7847" d="M6 21H13V37H6ZM87 21H94V37H87Z"/>
+     <path fill="#ba7244" d="M4 12H96V30H4Z"/>
+     <path fill="none" stroke="#de9660" d="M6 26H94"/>
+     <path fill="#d89b57" d="M1 11H99V15H1Z"/>
+     <path fill="#f5cb87" d="M10 1H90L99 11H1Z"/>
+     <path fill="none" stroke="#ffeeaf" d="M7 9H93"/>
+     <path fill="none" stroke="#d79957" stroke-width=".9" d="M12 5H27M77 6H90"/>
+   </g>`);
  const style=document.createElement('style');style.textContent=`
  body.fcC #v-seat #sn{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;margin:6px 0}
  body.fcC #v-seat #sn .mini-av{display:flex;align-items:center;gap:5px;min-width:0;max-width:160px;padding:4px 7px;border:2px solid var(--line,#3b2a1a);border-radius:10px;background:var(--paper,#fff6df)}
@@ -306,7 +333,8 @@
 html.ch-seat-viewport body.fcC #v-seat.on .board{height:18px!important;min-height:18px!important;font-size:11px!important;line-height:1!important;margin:2px auto!important;border-width:2px!important;letter-spacing:0!important}
 html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport body.fcC #v-seat.on .board::after{width:22px!important;height:22px!important}
 
- html body.fcC #sg.ch-projector .seat{min-width:0!important;min-height:0!important}
+ /* Measure the final border immediately when switching between narrow and wide layouts. */
+ html body.fcC #sg.ch-projector .seat{min-width:0!important;min-height:0!important;transition-property:transform,box-shadow,background-color,border-color,opacity}
  html body.fcC #sg.ch-projector .seat .sav{top:var(--fit-stat-height)!important;bottom:34%!important}
  html body.fcC #v-seat #sg.ch-projector .seat .snm{bottom:6.5%;left:8%;right:8%;height:26%!important;border-width:0!important;border-radius:3px!important;background:transparent!important;box-shadow:none!important;padding:0!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-all!important;letter-spacing:0!important;font-size:var(--fit-name,var(--read-name))!important;max-height:none;line-height:1.04!important}
  html body.fcC #v-seat #sg.ch-seat-corners .seat .snm{height:calc(26% + 12px)!important;bottom:calc(6.5% - 6px)!important}
@@ -329,11 +357,36 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
  html.ch-seat-viewport #nqCs.seat-summary>.nb{flex:0 0 auto;min-width:22px;padding:1px 4px}
  html.ch-seat-viewport:has(#seatNoticeSummary) #nqCs.seat-summary{max-width:calc((100vw - 174px)/2 - 4px)}
  html.ch-seat-viewport:has(#nqCs.seat-summary) #seatNoticeSummary{left:calc(118px + (100vw - 174px)/2 + 4px)!important;max-width:calc((100vw - 174px)/2 - 4px);text-overflow:ellipsis}
- /* Fit the desk front to its label on tall, narrow seats. */
- html body.fcC #v-seat #sg.ch-projector .seat:not(.empty)::after{height:calc(var(--desk-h) - var(--desk-trim));bottom:0}
  html body.fcC #v-seat #sg.ch-projector .seat .sav{bottom:calc(var(--desk-h) - var(--desk-trim) + 1px)!important}
- html body.fcC #v-seat #sg.ch-projector .seat .snm{height:calc(var(--desk-h)*.79 + 12px)!important;bottom:calc(var(--desk-h)*.14 - 6px)!important}
- html body.fcC #v-seat #sg.ch-projector .seat .snm::after{top:6px!important;bottom:6px!important}
+
+ /* Retain the V2 avatar fit and label height. The rear edge of the tabletop
+    extends behind the shoes. Its lip, apron and legs sit below the feet. */
+ html body.fcC #v-seat #sg.ch-projector .seat:not(.empty)::before {
+   top:auto; left:0; width:100%; bottom:calc(var(--desk-h)*.83);
+   height:min(68%, calc(var(--cw)*.8));
+   background:${chair}!important;
+ }
+ html body.fcC #v-seat #sg.ch-projector .seat:not(.empty)::after {
+   left:1%; right:1%; bottom:-1px!important; height:calc(var(--desk-h)*1.33)!important;
+   z-index:0; background:${desk}!important;
+ }
+ html body.fcC #v-seat #sg.ch-projector .seat:not(.empty) .snm {
+   height:max(calc(var(--desk-h)*.79),calc(1.04em + 2px))!important;
+   bottom:calc(var(--desk-h)*.1)!important;
+   left:0;right:0;width:max-content;min-width:54%;max-width:92%;
+   margin-inline:auto!important;padding-inline:4px!important;
+ }
+ html body.fcC #v-seat #sg.ch-projector .seat:not(.empty) .snm::after {
+   left:0;right:0;
+   top:max(0px, calc(50% - .52em - 1.5px))!important;
+   bottom:max(0px, calc(50% - .52em - 1.5px))!important;
+ }
+ html body.fcC #v-seat #sg.ch-projector .seat .slv > span:first-child {left:-1px;top:-1px}
+ html body.fcC #v-seat #sg.ch-projector .seat .slv > span:last-child {right:-1px;top:-1px}
+ html body.fcC #v-seat #sg.ch-projector .seat .sinfo {right:-1px;top:calc(var(--fit-stat-height) - 1px)}
+ /* Seasonal corner ornaments used to sit inside the retired 6px top padding. */
+ html body.fcC #v-seat #sg.ch-projector .seat:not(.empty) .snm::before {display:none!important}
+ html body.fcC #v-seat #sg.ch-projector .sav {pointer-events:none}
  /* A full-size multi-layer aura can be wider than the face at projector scale. */
  html body.fcC #v-seat #sg.ch-projector .sav{filter:none!important}
  html body.fcC #v-seat #sg.ch-projector .sav :is(.chb,img[style*="drop-shadow"],img[style*="auraPulse"]){filter:drop-shadow(0 1px 1px #41342150)!important;animation:none!important}
@@ -478,101 +531,95 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
   items.forEach(({b,h,anatomy,scale,seat},i)=>{const bodyHeight=anatomy?anatomy.feet-anatomy.top:b.b-b.y,sole=anatomy?anatomy.feet:b.b,chairH=Math.max(1,bodyHeight*scale*1.08);seat.style.setProperty('--ch-chair-height',chairH+'px');seat.style.setProperty('--ch-chair-top',(tops[i]+h-(b.b-sole)*scale-chairH*.66)+'px');});
  }
 
- // Let large effects use empty row space, while reserving every neighbour's body.
- // Bounds include all opaque artwork and equipment; anatomy is never used to crop.
- function expandApprovedBodies(grid){
-  const seats=[...grid.querySelectorAll('.seat:not(.empty)')],items=[];
-  for(const seat of seats){const box=seat.querySelector('.sav'),img=box?.querySelector('.chx>img.chb')||box?.querySelector(':scope>img');if(!img)continue;
-   const b=opaqueBounds(img);if(!b)continue;
-   const anatomy=bodyOf(img);
-   const a=anatomy||{cx:(b.x+b.r)/2,top:b.y,feet:b.b};
-   const entry=entryOf(img),group=img.classList.contains('chb')?img.parentElement:img,br=box.getBoundingClientRect();
-   const gr=group!==img?group.getBoundingClientRect():null,oldScale=gr?gr.width/img.naturalWidth:0;
-   let left=b.x,right=b.r,top=b.y,bottom=b.b;const equipment=[];
-   if(group!==img&&oldScale>0)for(const gear of group.querySelectorAll('.eqo>img,.eqo>svg')){if(gear.tagName==='IMG'&&!gear.complete)continue;const r=gearBounds(gear),piece={left:(r.left-gr.left)/oldScale,right:(r.right-gr.left)/oldScale,top:(r.top-gr.top)/oldScale,bottom:(r.bottom-gr.top)/oldScale};
-    equipment.push(piece);left=Math.min(left,piece.left);right=Math.max(right,piece.right);top=Math.min(top,piece.top);bottom=Math.max(bottom,piece.bottom);}
-   const cx=br.left+br.width/2;
-   // A low halo may trail behind a front desk, but the actual soles and equipped items stay above it.
-   const lowestEquipment=equipment.reduce((v,g)=>Math.max(v,g.bottom),a.feet);
-   const anchor=Math.max(lowestEquipment,bottom-Math.min(Math.max(0,bottom-a.feet),.16*(bottom-top)));
-   const horizontal=Math.min((cx-1)/(a.cx-left),(innerWidth-1-cx)/(right-a.cx));
-   const scaleFor=h=>Math.min(h/(a.feet-a.top),h/(anchor-top),horizontal);
-   let k=scaleFor(br.height),previous=k;
-   if(k>0){
-    // Top corners hold level, coins and details. Fit the opaque scanlines
-    // between their actual rectangles instead of reserving a full-width row.
-    const sr=seat.getBoundingClientRect(),badges=[...seat.querySelectorAll('.slv>span,.sinfo')].map(el=>({r:el.getBoundingClientRect(),stat:!el.classList.contains('sinfo')})).filter(({r})=>r.width&&r.height);
-    function clears(scale,foot=br.bottom,allowFringe=true){
-     const ox=cx-a.cx*scale,oy=foot-anchor*scale;
-     for(const {r:badge,stat} of badges){
-      const y0=(badge.top-oy-1)/scale,y1=(badge.bottom-oy+1)/scale,x0=(badge.left-ox-1)/scale,x1=(badge.right-ox+1)/scale;
-      for(const piece of equipment)if(piece.top<y1&&piece.bottom>y0&&piece.left<x1&&piece.right>x0)return false;
-      // Only the top fringe and silhouette outside the head can tuck under a stat.
-      const fringe=allowFringe&&stat&&entry?3:0,innerTop=(badge.top+fringe-oy)/scale,innerBottom=(badge.bottom-fringe-oy)/scale;
-      const innerLeft=(badge.left+fringe-ox)/scale,innerRight=(badge.right-fringe-ox)/scale;
-      const faceHalf=(entry?.body.headWidth||0)*img.naturalWidth*.48,faceTop=a.top+(a.feet-a.top)*.13;
-      if(fringe&&x0<a.cx+faceHalf&&x1>a.cx-faceHalf&&y1>faceTop&&y0<a.top+(a.feet-a.top)*.5)return false;
-      const end=Math.min(b.bands.length-1,Math.floor(y1/b.step));
-      for(let band=Math.max(0,Math.floor(y0/b.step));band<=end;band++){const row=b.bands[band];if(!row||row.left>=x1||row.right<=x0)continue;
-       if(!fringe||(band*b.step<innerBottom&&(band+1)*b.step>innerTop&&row.left<innerRight&&row.right>innerLeft))return false;}
+ function expandApprovedBodies(grid) {
+   const seats = [...grid.querySelectorAll('.seat:not(.empty)')];
+   const rect = node => node.getBoundingClientRect();
+   const gap = 1.45;
+   const items = [];
+   for (const seat of seats) {
+     const box = seat.querySelector('.sav');
+     const img = box?.querySelector('.chx>img.chb') || box?.querySelector(':scope>img');
+     const b = img && opaqueBounds(img);
+     if (!b) continue;
+     const group = img.classList.contains('chb') ? img.parentElement : img;
+     const gr = rect(group), oldScale = gr.width / img.naturalWidth;
+     const strips = [];
+     b.bands.forEach((row,i) => {
+       if (row) strips.push({...row, top:Math.max(b.y,i*b.step), bottom:Math.min(b.b,(i+1)*b.step)});
+     });
+     let left=b.x, right=b.r, top=b.y, bottom=b.b;
+     if (group!==img && oldScale>0) for (const gear of group.querySelectorAll('.eqo>img,.eqo>svg')) {
+       if (gear.tagName==='IMG' && !gear.complete) { opaqueBounds(gear); continue; }
+       const r=gearBounds(gear);
+       const e={left:(r.left-gr.left)/oldScale,right:(r.right-gr.left)/oldScale,
+                top:(r.top-gr.top)/oldScale,bottom:(r.bottom-gr.top)/oldScale};
+       strips.push(e);
+       left=Math.min(left,e.left); right=Math.max(right,e.right);
+       top=Math.min(top,e.top); bottom=Math.max(bottom,e.bottom);
      }
-     return true;
-    }
-    // Recover the last centered layout's safe starting scale on crowded rows.
-    if(sr.width<104){
-     const trim=parseFloat(grid.style.getPropertyValue('--desk-trim')),delta=trim+seat.clientHeight*.01-1,foot=br.bottom-delta;
-     const oldScale=h=>Math.min(h*.98/(a.feet-a.top),(h-2)/(anchor-top),horizontal);
-     previous=oldScale(br.height-delta);
-     for(let next=oldScale(foot-sr.top-2);next>previous;next*=.975){if(clears(next,foot,false)){previous=next;break;}}
-    }
-    const ceiling=scaleFor(br.bottom-sr.top-1);
-    for(let next=ceiling;next>k;next*=.985){if(clears(next)){k=next;break;}}
+     const sr=rect(seat), br=rect(box);
+     const a=bodyOf(img)||{cx:(b.x+b.r)/2,top:b.y,feet:b.b};
+     const badges=[...seat.querySelectorAll('.slv>span,.sinfo')].map(rect).filter(r=>r.width&&r.height);
+     const foot=Math.min(br.bottom,rect(seat.querySelector('.snm')).top-gap);
+     items.push({seat,box,img,group,a,sr,br,strips,badges,foot,left,right,top,bottom,
+                 center:sr.left+sr.width/2,head:entryOf(img)?.body.headWidth*img.naturalWidth||(b.r-b.x)*.72});
    }
-   if(!(k>0))continue;items.push({seat,box,img,group,a,b,equipment,previous,left,right,top,bottom,anchor,cx,k,bottomY:br.bottom,br,head:entry?.body.headWidth*img.naturalWidth||(b.r-b.x)*.72});
-  }
-  const rect=t=>({left:t.cx+(t.left-t.a.cx)*t.k,right:t.cx+(t.right-t.a.cx)*t.k,top:t.bottomY-(t.anchor-t.top)*t.k,bottom:t.bottomY+(t.bottom-t.anchor)*t.k});
-  const core=t=>({left:t.cx-t.head*t.k*.6,right:t.cx+t.head*t.k*.6,top:t.bottomY-(t.anchor-t.a.top)*t.k,bottom:t.bottomY-(t.anchor-t.a.feet)*t.k});
-  const overlaps=(a,b)=>a.left<b.right+1&&a.right>b.left-1&&a.top<b.bottom+1&&a.bottom>b.top-1;
-  // Use painted rows for a neighbour: wide wings and floor glows have empty corners.
-  function painted(t,region){
-   const x=t.cx-t.a.cx*t.k,y=t.bottomY-t.anchor*t.k,cut=(left,right,top,bottom)=>left<region.right+1&&right>region.left-1&&top<region.bottom+1&&bottom>region.top-1;
-   for(const e of t.equipment)if(cut(x+e.left*t.k,x+e.right*t.k,y+e.top*t.k,y+e.bottom*t.k))return true;
-   const start=Math.max(0,Math.floor(((region.top-1-y)/t.k)/t.b.step)),end=Math.min(t.b.bands.length-1,Math.floor(((region.bottom+1-y)/t.k)/t.b.step));
-   for(let i=start;i<=end;i++){const r=t.b.bands[i];if(r&&x+r.left*t.k<region.right+1&&x+r.right*t.k>region.left-1)return true;}
-   return false;
-  }
-  const fixed=seats.filter(s=>!items.some(t=>t.seat===s)).map(s=>s.querySelector('.sav')?.getBoundingClientRect()).filter(Boolean);
-  const neighbours=items.map(t=>items.filter(o=>o!==t&&overlaps(rect(t),core(o))));
-  const blocked=(t,i)=>{const r=rect(t);return neighbours[i].some(o=>{const c=core(o);return overlaps(r,c)&&painted(t,c);})||fixed.some(c=>overlaps(r,c)&&painted(t,c));};
-  if(items.some((t,i)=>blocked(t,i))){
-   // Preserve the safe allocation of the previous centered layout, then share
-   // only the remaining room. A wide wing must not shrink a neighbour's face.
-   for(const t of items){t.limit=t.k;t.k=Math.min(t.k,t.previous);}
-   for(const [i,t] of items.entries()){
-    while(t.k>t.limit*.18){const r=rect(t);if(!neighbours[i].some(o=>overlaps(r,core(o)))&&!fixed.some(c=>overlaps(r,c)))break;t.k*=.97;}
+   const project = (t,r) => ({left:t.x+r.left*t.k,right:t.x+r.right*t.k,
+                              top:t.y+r.top*t.k,bottom:t.y+r.bottom*t.k});
+   // Each left and right obstacle restricts the range of legal horizontal offsets
+   // only at its own height. Keep the face as close to the seat centre as possible.
+   function fit(t,extra,obstacles) {
+     const {sr,a,center,foot,left,right,top,bottom,strips}=t;
+     const minX=Math.max(gap,sr.left-extra), maxX=Math.min(innerWidth-gap,sr.right+extra);
+     const limit=Math.min((foot-sr.top-gap)/(bottom-top),(maxX-minX)/(right-left));
+     for (let k=limit;k>(t.k||0);k-=.35/(bottom-top)) {
+       const y=foot-bottom*k, desired=center-a.cx*k;
+       let lo=Math.max(minX-left*k,desired-sr.width*.09);
+       let hi=Math.min(maxX-right*k,desired+sr.width*.09);
+       for (const r of obstacles) {
+         if (lo>hi || y+top*k>=r.bottom+gap || foot<=r.top-gap) continue;
+         const from=(r.top-gap-y)/k, to=(r.bottom+gap-y)/k;
+         const onLeft=r.left+r.right<2*center;
+         for (const row of strips) {
+           if (row.bottom<=from || row.top>=to) continue;
+           if (onLeft) lo=Math.max(lo,r.right+gap-row.left*k);
+           else hi=Math.min(hi,r.left-gap-row.right*k);
+           if (lo>hi) break;
+         }
+       }
+       if (lo<=hi) {
+         t.k=k; t.y=y; t.x=Math.max(lo,Math.min(hi,desired));
+         t.paint=strips.map(row=>project(t,row));
+         return;
+       }
+     }
    }
-   const floors=items.map(t=>t.k),active=new Set(items.map((_,i)=>i).filter(i=>items[i].limit>floors[i]));
-   for(let step=1;active.size&&step<=12;step++){
-    const prior=items.map(t=>t.k);
-    for(const i of active)items[i].k=floors[i]+(items[i].limit-floors[i])*step/12;
-    for(let i=0;i<items.length;i++)if(blocked(items[i],i)){
-     if(active.has(i)){items[i].k=prior[i];active.delete(i);}
-     if(blocked(items[i],i))for(const o of neighbours[i]){const j=items.indexOf(o);if(active.has(j)&&painted(items[i],core(o))){o.k=prior[j];active.delete(j);}}
-    }
+   // First give every student a full seat. Only borrow actual empty space between
+   // adjacent silhouettes, never displacing another student or covering a badge.
+   for (const t of items) fit(t,-gap/2,t.badges);
+   for (const t of items) {
+     const obstacles=[...t.badges];
+     const peers=items.filter(o=>o!==t && Math.abs(o.sr.top-t.sr.top)<1 &&
+                                 Math.abs(o.center-t.center)<t.sr.width*1.5);
+     if (peers.length!==2 || peers.some(o=>!o.paint)) continue;
+     for (const o of peers) obstacles.push(...o.badges,...o.paint);
+     fit(t,t.sr.width*.09,obstacles);
    }
-  }
-  const boxTops=items.map(t=>t.box.offsetTop);
-  const seatHeights=items.map(t=>t.seat.clientHeight);
-  for(let index=0;index<items.length;index++){const t=items[index],{group,img,box,seat,a,k,br}=t;box.style.setProperty('overflow','visible','important');seat.style.setProperty('overflow','visible','important');
-   const x=t.cx-a.cx*k-br.left,y=t.bottomY-t.anchor*k-br.top;
-   for(const [key,value]of Object.entries({position:'absolute',width:img.naturalWidth*k+'px',height:img.naturalHeight*k+'px',left:x+'px',top:y+'px','max-width':'none',margin:'0'}))group.style.setProperty(key,value,'important');
-   const bodyHeight=(a.feet-a.top)*k,footY=boxTops[index]+y+a.feet*k;
-   const chairH=Math.min(bodyHeight*1.08,Math.max(1,(seatHeights[index]-footY-1)/.34));
-   seat.style.setProperty('--ch-chair-height',chairH+'px');seat.style.setProperty('--ch-chair-top',(footY-chairH*.66)+'px');
-   group.dataset.chSeatFit='anatomical-whitespace';group.dataset.chBodyHeight=bodyHeight.toFixed(2);group.dataset.chArtBounds=JSON.stringify(rect(t));group.dataset.chBodyBounds=JSON.stringify(core(t));
-  }
+   for (const t of items) {
+     const {a,k,group,img,br,box,seat}=t;
+     if (!k) continue;
+     box.style.setProperty('overflow','visible','important');
+     seat.style.setProperty('overflow','visible','important');
+     const styles={position:'absolute',width:img.naturalWidth*k+'px',height:img.naturalHeight*k+'px',
+                   left:t.x-br.left+'px',top:t.y-br.top+'px','max-width':'none',margin:'0'};
+     for (const [key,value] of Object.entries(styles)) group.style.setProperty(key,value,'important');
+     const core=project(t,{left:a.cx-t.head*.6,right:a.cx+t.head*.6,top:a.top,bottom:a.feet});
+     group.dataset.chSeatFit='anatomical-whitespace';
+     group.dataset.chBodyHeight=((a.feet-a.top)*k).toFixed(2);
+     group.dataset.chArtBounds=JSON.stringify(project(t,t));
+     group.dataset.chBodyBounds=JSON.stringify(core);
+   }
  }
-
  // The viewport budget is owned here; readability must never enlarge a fitted row.
  function fit(){
   queued=false;const active=!!document.querySelector('#v-seat.on');document.documentElement.classList.toggle('ch-seat-viewport',active);const grid=document.getElementById('sg');if(!active||!grid||!grid.offsetWidth||typeof S==='undefined')return;if(scrollY||scrollX)window.scrollTo(0,0);
@@ -595,11 +642,11 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
   const dense=rows>=5;
   grid.classList.toggle('ch-seat-corners',dense);
   const deskHeight=Math.min((height-4)*.33,Math.max(20,(width-4)*.30));
-  grid.style.setProperty('--desk-h',deskHeight+'px');
+  grid.style.setProperty('--desk-h',deskHeight*.85+'px');
   grid.style.setProperty('--desk-trim',Math.min(4,deskHeight*.10)+'px');
   grid.style.setProperty('--cw',width+'px');grid.style.setProperty('--ch',height+'px');grid.style.gap=gap+'px';
   grid.style.gridTemplateColumns='repeat('+columns+','+width+'px)';grid.style.gridTemplateRows='repeat('+rows+','+height+'px)';
-  const level=Math.max(1,Math.min(14,height*.11,width/6.5));
+  const level=Math.max(9,Math.min(14,height*.11,width/6.5)*.85);
   grid.style.setProperty('--read-level',level+'px');grid.style.setProperty('--fit-stat-height',(level*1.2+1)+'px');
   grid.style.setProperty('--read-name',Math.max(1,Math.min(48,height*.28,width*.5))+'px');
   // Keep large names on the original desk; solve wrapping without repeated layouts.

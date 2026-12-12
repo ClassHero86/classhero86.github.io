@@ -122,6 +122,7 @@
   }
   function play(ids, whole, room, initiated) {
     stop();
+    if (window.CH_GUEST?.enabled) window.dispatchEvent(new Event('guest:scored'));
     const q = sequence = {id:++serial,room,start:initiated,animations:[],nodes:[],frame:0,timer:0,layer:null};
     // Single awards acknowledge the successful mutation immediately, within the
     // trusted click stack; layout and the visual overlay must not gate audio.
@@ -209,7 +210,10 @@
       if(gained.length)play(gained,room.students.length>0&&room.students.every(st=>gained.includes(st.id)),room,initiated);
       return result;
     };
-    const oldUndo=undo;undo=function(){stop();return oldUndo.apply(this,arguments)};
+    const oldUndo=undo;undo=function(){
+      if (window.CH_GUEST?.enabled) window.dispatchEvent(new Event('guest:undo'));
+      stop();return oldUndo.apply(this,arguments);
+    };
     document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
     // Open the audio device after the teacher enters a scoring view and the
     // tab has painted. The first student click can then play its note immediately.

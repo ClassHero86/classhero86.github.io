@@ -5,6 +5,81 @@
   if (!enabled) return;
   const en = new URLSearchParams(location.search).get('lang') === 'en';
   const t = (zh, english) => en ? english : zh;
+  function installInvite(bar, create, style) {
+    style.textContent += `
+      #chGuestBar.has-invite{padding:0;background:#103d37;position:sticky;top:0;z-index:55}
+      #chGuestBar.has-invite>:not(#demo-invite){display:none!important}
+      #demo-invite{display:flex;align-items:center;justify-content:center;gap:12px 22px;width:100%;padding:11px 18px;box-sizing:border-box;background:linear-gradient(105deg,#103d37,#176450);color:#fff}
+      #demo-invite strong{display:block;font-size:17px;line-height:1.4;color:white}
+      #demo-invite small{display:block;font-size:13px;line-height:1.5;color:#d5f3e5;margin-top:2px}
+      #demo-invite a,#chGuestBar #demo-invite button{box-sizing:border-box;display:inline-flex;justify-content:center;align-items:center;min-height:42px;border-radius:12px;text-decoration:none;white-space:nowrap;font-weight:800;font-size:15px;cursor:pointer}
+      #demo-invite a{background:#ffdc80;color:#18382f;padding:8px 19px;box-shadow:0 3px #c88e2d}
+      #chGuestBar #demo-invite button{background:transparent;color:white;border:1px solid #ffffff80;padding:7px 14px}
+      #demo-invite a:focus-visible,#chGuestBar #demo-invite button:focus-visible{outline:3px solid white;outline-offset:3px}
+      @media(max-width:760px){#demo-invite{display:grid;grid-template-columns:1.5fr 1fr;padding:10px 14px 13px;gap:8px 10px}#demo-invite div{grid-column:1/-1}#demo-invite strong{font-size:16px}#demo-invite small{font-size:12px}#demo-invite a,#chGuestBar #demo-invite button{font-size:14px;white-space:normal;padding:7px;text-align:center}}
+    `;
+    let used = false, timer = 0, listening = false;
+    const overlay = document.getElementById('qw-overlay');
+    const mic = document.getElementById('qw-mic-state');
+    function dismiss() {
+      clearTimeout(timer);
+      timer = 0;
+      bar.classList.remove('has-invite');
+      bar.querySelector('#demo-invite')?.remove();
+    }
+    function suggest(kind) {
+      if (used || timer) return;
+      timer = setTimeout(function show() {
+        timer = 0;
+        if (overlay && !overlay.hidden) return;
+        // Whole-class awards and successive clicks can outlast the first chime.
+        if (window.CH_AWARD_FEEDBACK?.status().active) {
+          timer = setTimeout(show, 150);
+          return;
+        }
+        used = true;
+        const panel = document.createElement('aside');
+        panel.id = 'demo-invite';
+        panel.setAttribute('aria-label', t('免費試用', 'Free trial'));
+        panel.innerHTML = '<div role="status"><strong></strong><small></small></div><a></a><button type="button"></button>';
+        panel.querySelector('strong').textContent = kind === 'quiet'
+          ? t('下次自習，帶全班一起探索秘境', 'Explore Quiet World with your class')
+          : t('加分成功！下一次，幫自己班嘅學生加分。', 'Points awarded! Try it with your own class.');
+        panel.querySelector('small').textContent = t('免費試用 30 日 · 無須信用卡 · 示範紀錄不會儲存', '30 days free · No card needed · Demo activity is not saved');
+        const link = panel.querySelector('a');
+        link.textContent = t('免費建立我的班級', 'Create my class free');
+        // funnel.js tracks the click. The new tab has its own session, so carry
+        // only a recognized campaign source across, never guest data or IDs.
+        const signup = new URL(create.href);
+        const source = new URLSearchParams(location.search).get('utm_source')?.toLowerCase();
+        if (['threads', 'instagram', 'tiktok', 'x', 'facebook', 'youtube'].includes(source)) signup.searchParams.set('utm_source', source);
+        link.href = signup.href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        const button = panel.querySelector('button');
+        button.textContent = t('繼續試玩', 'Keep exploring');
+        button.onclick = dismiss;
+        bar.append(panel);
+        bar.classList.add('has-invite');
+      }, kind === 'award' ? 1250 : 350);
+    }
+    window.addEventListener('guest:scored', () => suggest('award'));
+    window.addEventListener('guest:undo', dismiss);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && bar.classList.contains('has-invite')) dismiss();
+    });
+    // Quiet World loads before guest startup. Permission and calibration alone don't count.
+    if (overlay && mic) {
+      new MutationObserver(() => {
+        if (!overlay.hidden && /已連接 收音中|偵測到聲音|Connected \| Listening|Sound detected/.test(mic.textContent)) listening = true;
+      }).observe(mic, { childList: true, characterData: true, subtree: true });
+      new MutationObserver(() => {
+        if (!overlay.hidden || !listening) return;
+        listening = false;
+        suggest('quiet');
+      }).observe(overlay, { attributes: true, attributeFilter: ['hidden'] });
+    }
+  }
   // Only the disposable demonstration rearranges seats to suit the screen.
   // A real class, or a teacher's manual demo arrangement, is never overwritten.
   let demoRoomId = null, demoColumns = 0, demoAutoSeats = true;
@@ -135,6 +210,7 @@
       bar.appendChild(account);
       style.textContent += '#chGuestAccount{margin-left:auto;color:#ffe08a;white-space:nowrap;font-weight:700}#sync{display:none!important}#chGuestBar nav{display:none}#chGuestBar{position:sticky;top:0}#chGuestBar~#app header{position:relative;top:auto} .chGuestLocked{position:relative}.chGuestLocked:after{content:"' + t('登入解鎖', 'Sign in to unlock') + '";font-size:11px;color:#745633;position:absolute;right:5px;top:5px;background:#fff3d5;border-radius:6px;padding:3px}';
       style.textContent += '#chGuestCreate{display:inline-flex;justify-content:center;align-items:center;min-height:44px;box-sizing:border-box;padding:9px 14px;border-radius:9px;background:#ffe08a;color:#203b32;font-weight:800;text-decoration:none}#chGuestCreate:focus-visible,#chGuestAccount:focus-visible{outline:3px solid #ffab66;outline-offset:3px}@media(max-width:600px){#chGuestBar{position:relative;padding:10px 12px;gap:6px 10px}#chGuestHint{min-width:0;flex-basis:100%;font-size:12px}#chGuestCreate{flex:1 1 100%;text-align:center}#chGuestAccount{font-size:12px;min-height:32px;display:flex;align-items:center}}';
+      installInvite(bar, create, style);
       const available = new Set(['hall','class','seat','wheel','board','roll','quiet','quietworld','quiet-world','tictactoe','tic-tac-toe','timer']);
       const explain = () => {
         modal('<h2>' + t('登入後使用完整功能', 'Sign in for the full experience') + '</h2><p>' + t('免登入體驗可試班級加分、座位表、轉盤、黑板及課堂小工具。其他功能需登入，建立自己的班級後使用。', 'Try scoring, seats, the wheel, board and classroom tools. Sign in to create your own class and use other features.') + '</p><p><a class="nb" href="app.html?lang=' + (en ? 'en' : 'zh') + '">' + t('登入／註冊', 'Sign in / Register') + '</a></p><button class="nb" id="chGuestClose">' + t('繼續體驗','Continue demo') + '</button>', () => {document.getElementById('chGuestClose').onclick=closeM;});
