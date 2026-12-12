@@ -141,3 +141,9 @@ html[lang="en"] #chLoad,html[lang="en"] #chOv,html[lang="en"] #chMenu{font-famil
 .chSiteFoot.chInHall a{color:inherit;text-decoration:underline}
 .chPastDue{background:#fff7e6;border-color:#f0b54a;color:#7a4a00}
 .chNoWrap,.chPromo b[data-cd]{white-space:nowrap}
+/* Panel layout */
+.chPanel{min-width:0;overflow-wrap:anywhere}
+.chPanel>.chClose+h2{padding-inline:1.5em;line-height:1.35}
+.chPanel .chRow b{min-width:0;word-break:normal;overflow-wrap:anywhere}
+.chPanel .chBtns>*{min-width:0;max-width:100%;white-space:normal;line-height:1.4}
+/* End panel layout */
