@@ -1,5 +1,7 @@
 (() => {
   "use strict";
+  const english = document.documentElement.lang === "en";
+  const t = (zh, en) => english ? en : zh;
   const data = {
     features: [ {
       id: "class",
@@ -61,7 +63,7 @@
     teacher_tools: [ {
       id: "students",
       title: "學生名單與班級起步",
-      caption: "輸入學生資料，或用座號建立班級名單。"
+      caption: "登入後貼上學生名單，或用編號建立班級。"
     }, {
       id: "award",
       title: "多選與全班派分",
@@ -88,7 +90,29 @@
       caption: "把作業追收、通告、學生活動與課堂待辦記下，按日期提醒。"
     } ]
   };
+  const translations = {
+    class: ["Class heroes", "See each student’s hero, level, coins and points."],
+    boss: ["Boss battles", "Face the boss as a class. Check its health and weaknesses, then tap a student to join the battle."],
+    quiet: ["Quiet World", "As the room quiets down, a landscape unfolds and creatures appear."],
+    gacha: ["Pet capsules", "Open a capsule or draw ten at once to discover new pets."],
+    claw: ["Claw machine", "Choose a student, move the claw and time the drop to grab a prize."],
+    pusher: ["Coin pusher", "Drop coins and see which prizes tumble over the edge."],
+    world: ["World map", "Follow your class from the misty forest to the boss’s castle."],
+    badge: ["Badges", "See the badges each hero has earned."],
+    camp: ["Campfire", "Look back at the day’s journey, milestones and events."],
+    hall: ["Class lobby", "Find activities for the start of class, lesson time and end-of-class rewards."],
+    seat: ["Seating chart", "Arrange seats and find students by where they sit."],
+    chess: ["Board game", "Take a trip around the board and see whose turn comes next."],
+    board: ["Blackboard", "Write and use classroom tools on a shared screen."],
+    memo: ["Teacher notes", "Set reminders for assignments, notices and class activities."],
+    students: ["Class lists", "After signing in, paste a class list or create one with student numbers."],
+    award: ["Giving points", "Choose a reward and give it to one student, a group or the whole class. Undo an award if needed."],
+    rewards: ["Rewards and points", "Choose the actions to reward and how many points each is worth."],
+    classes: ["Class management", "Switch between classes and organise them in the class menu."],
+    settings: ["Class settings", "Adjust sound, display and activity options for your class."]
+  };
   for (const item of [ ...data.features, ...data.teacher_tools ]) {
+    if (english) [item.title, item.caption] = translations[item.id];
     item.src = "/showcase/media/" + item.id + "-thumb.jpg";
     item.fullSrc = "/showcase/media/" + item.id + "-full.jpg";
   }
@@ -108,6 +132,11 @@
       intro: "按班級需要，再加入角色成長、合作挑戰與獎勵。"
     }
   };
+  if (english) {
+    groups.daily = { title: "Daily routines", intro: "Give points, plan seating and keep reminders for each lesson." };
+    groups.focus = { title: "Participation", intro: "Settle in for quiet reading or invite students to take a turn." };
+    groups.reward = { title: "Rewards", intro: "Let students grow their heroes, take on a shared challenge and earn rewards." };
+  }
   data.features.forEach(f => f.showcaseGroup = [ "class", "seat", "memo", "hall", "board" ].includes(f.id) ? "daily" : [ "quiet", "chess" ].includes(f.id) ? "focus" : "reward");
   const features = data.features, $ = s => document.querySelector(s), stage = $("#stage");
   let active = features[0], lastFocus = null;
@@ -124,13 +153,15 @@
     b.className = "rail-button" + (!i ? " selected" : "");
     b.setAttribute("aria-pressed", String(!i));
     b.dataset.feature = f.id;
-    b.innerHTML = `<img src="${f.src}" alt="" loading="lazy"><span>${f.title}</span>`;
+    // One small, high-density strip in featureOrder. Keep full screenshots for zoom.
+    const offset = i / (features.length - 1) * 100;
+    b.innerHTML = `<i aria-hidden="true" style="background-position: 0 ${offset}%"></i><span>${f.title}</span>`;
     b.addEventListener("click", () => select(f.id));
     rail.append(b);
     const card = document.createElement("button");
     card.className = "feature-card" + (!i ? " feature-wide" : "");
     card.dataset.category = f.showcaseGroup;
-    card.innerHTML = `<div class="image-shell"><img src="${f.src}" alt="${f.title}真實產品截圖" loading="lazy"></div><h3>${f.title}</h3><p>${f.caption}</p>`;
+    card.innerHTML = `<div class="image-shell"><img data-src="${f.src}" alt="${f.title}${t("實際畫面", " screenshot")}" loading="lazy"></div><h3>${f.title}</h3><p>${f.caption}</p>`;
     card.addEventListener("click", () => openImage(f));
     grid.append(card);
   });
@@ -139,8 +170,8 @@
     a.className = "tool";
     const btn = document.createElement("button");
     btn.className = "tool-image";
-    btn.setAttribute("aria-label", "放大" + t.title + "畫面");
-    btn.innerHTML = `<img src="${t.src}" alt="${t.title}現行介面" loading="lazy"><span>放大查看 ⤢</span>`;
+    btn.setAttribute("aria-label", english ? "Enlarge " + t.title : "放大" + t.title + "畫面");
+    btn.innerHTML = `<img data-src="${t.src}" alt="${t.title}" loading="lazy"><span>${english ? "Enlarge" : "放大查看"} ⤢</span>`;
     btn.addEventListener("click", () => openImage(t));
     a.append(btn);
     const title = document.createElement("h3");
@@ -150,6 +181,19 @@
     a.append(title, text);
     $("#tool-grid").append(a);
   });
+  // Native lazy loading can fetch megabytes of off-screen captures on first paint.
+  const showImage = image => {
+    image.src = image.dataset.src;
+    image.removeAttribute("data-src");
+  };
+  const near = window.IntersectionObserver && new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      near.unobserve(entry.target);
+      showImage(entry.target);
+    }
+  }, { rootMargin: "180px 0px" });
+  document.querySelectorAll("img[data-src]").forEach(image => near ? near.observe(image) : showImage(image));
   document.querySelectorAll("[data-filter]").forEach(b => b.addEventListener("click", () => {
     document.querySelectorAll("[data-filter]").forEach(x => {
       x.classList.toggle("selected", x === b);
@@ -196,7 +240,7 @@
     panX = panY = 0;
     img.onload = fitImage;
     img.src = f.fullSrc;
-    img.alt = f.title + "真實產品畫面";
+    img.alt = f.title + t("實際畫面", " screenshot");
     $("#image-dialog").showModal();
     requestAnimationFrame(fitImage);
   }
@@ -287,18 +331,50 @@
   });
   document.querySelectorAll(".video-open").forEach(b => b.addEventListener("click", () => {
     lastFocus = b;
-    const d = $("#video-dialog"), v = d.querySelector("video");
+    const d = document.getElementById(b.getAttribute("aria-controls") || "video-dialog");
+    const v = d.querySelector("video");
+    if (!v.poster) v.poster = v.dataset.poster;
+    const subtitles = v.querySelector("track[data-src]");
+    if (subtitles) {
+      subtitles.src = subtitles.dataset.src;
+      subtitles.removeAttribute("data-src");
+      subtitles.track.mode = "showing";
+    }
     d.showModal();
-    v.play().catch(() => {});
+    v.play().catch(error => {
+      // Autoplay restrictions leave native controls available. A missing codec
+      // or interrupted network still leaves the instructions and CTA usable.
+      if (!d.open || ["AbortError", "NotAllowedError"].includes(error.name)) return;
+      showVideoError(v);
+    });
   }));
+  function showVideoError(video) {
+    if (video.hidden) return;
+    const message = document.createElement("p");
+    message.setAttribute("role", "status");
+    message.textContent = t("目前無法播放影片，請參閱下方說明。", "This video is unavailable. See the steps below.");
+    video.hidden = true;
+    video.after(message);
+  }
+  document.querySelectorAll("dialog video").forEach(video => {
+    video.addEventListener("error", () => showVideoError(video));
+    video.querySelector("source:last-of-type").addEventListener("error", () => showVideoError(video));
+  });
   let sceneSelect = null;
+  const preview = $("#fallback-image"), mobileSource = $("#fallback source");
+  function updatePreview() {
+    const first = active === features[0];
+    $("#fallback").classList.toggle("screenshot", !first);
+    mobileSource.srcset = first ? "/showcase/media/stage-phone.webp" : active.src;
+    preview.src = first ? "/showcase/media/stage-wide.webp" : active.src;
+  }
   function select(id) {
     active = features.find(f => f.id === id) || features[0];
     $("#feature-position").textContent = features.indexOf(active) + 1 + " / " + features.length;
     $("#active-title").textContent = active.title;
     $("#active-description").textContent = active.caption;
-    $("#fallback-image").src = active.src;
-    $("#fallback-image").alt = active.title + "真實產品畫面";
+    if (!sceneSelect) updatePreview();
+    preview.alt = active.title + t("實際畫面", " screenshot");
     rail.querySelectorAll("button").forEach(b => {
       const yes = b.dataset.feature === active.id;
       b.classList.toggle("selected", yes);
@@ -319,17 +395,46 @@
     }
   });
   $("#feature-position").textContent = "1 / " + features.length;
+  // The resting image is a capture of this same scene. Only download WebGL on
+  // intent. Keyboard navigation, zoom, video and the trial all work independently.
+  const motion = $("#motion-toggle"), host = $("#scene");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let started = false;
   function fallback() {
+    sceneSelect = null;
+    updatePreview();
     stage.classList.remove("webgl-ready");
-    $("#scene-status").textContent = "產品畫面展示";
-    $("#motion-toggle").hidden = true;
+    $("#scene-status").textContent = t("產品畫面展示", "Product preview");
+    motion.hidden = true;
   }
-  if (!window.THREE) {
-    fallback();
-    return;
+  function loadStage() {
+    if (started) return;
+    started = true;
+    motion.disabled = true;
+    motion.textContent = t("載入中…", "Loading…");
+    const bundle = document.createElement("script");
+    bundle.src = "/showcase/vendor/three-r180.min.js";
+    bundle.onload = startStage;
+    bundle.onerror = fallback;
+    document.head.append(bundle);
   }
-  try {
-    const T = window.THREE, host = $("#scene"), renderer = new T.WebGLRenderer({
+  motion.hidden = false;
+  motion.addEventListener("click", loadStage, { once: true });
+  host.addEventListener("pointermove", event => {
+    if (event.pointerType === "mouse" && !reduced.matches && !navigator.connection?.saveData) loadStage();
+  });
+  host.addEventListener("click", loadStage, { once: true });
+
+  function startStage() {
+    try {
+      setupScene();
+    } catch (err) {
+      fallback();
+      console.warn("3D fallback:", err.message);
+    }
+  }
+  function setupScene() {
+    const T = window.THREE, renderer = new T.WebGLRenderer({
       antialias: true,
       alpha: true,
       powerPreference: "low-power",
@@ -440,7 +545,7 @@
         onload(t);
         requestRender();
       }, undefined, () => {
-        if (active.id === id) fallback();
+        if (active.id === id || id === "hero" || id === "guardian") fallback();
       });
     }
     function imageRatio(t) {
@@ -513,7 +618,7 @@
     world.traverse(o => {
       if (o.isMesh) o.castShadow = false;
     });
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)"), target = {
+    const target = {
       x: 0,
       y: 0
     };
@@ -536,10 +641,18 @@
     }
     function draw() {
       frame = null;
-      if (!visible || document.hidden) return;
+      if (!sceneSelect || !visible || document.hidden) return;
       world.rotation.y += (target.y - world.rotation.y) * .1;
       world.rotation.x += (target.x - world.rotation.x) * .1;
+      // Swap only after the product and character art have been drawn.
+      if (product.userData.feature !== active.id || !textures.hero || !textures.guardian) return;
       renderer.render(scene, camera);
+      if (!stage.classList.contains("webgl-ready")) {
+        stage.classList.add("webgl-ready");
+        motion.disabled = false;
+        $("#scene-status").textContent = matchMedia("(pointer: coarse)").matches
+          ? t("滑動切換視角", "Drag to tilt") : t("移動游標切換視角", "Move to tilt");
+      }
       const moving = Math.abs(target.y - world.rotation.y) + Math.abs(target.x - world.rotation.x) > 2e-4;
       if (moving || dirty-- > 0) frame = requestAnimationFrame(draw);
     }
@@ -585,30 +698,24 @@
       } else requestRender();
     });
     new ResizeObserver(resize).observe(host);
-    const motion = $("#motion-toggle");
-    motion.hidden = false;
-    motion.setAttribute("aria-pressed", String(reduced.matches));
-    motion.addEventListener("click", () => {
-      paused = !paused;
-      motion.textContent = paused ? "啟用視角互動" : "暫停視角互動";
+    function updateMotion() {
       motion.setAttribute("aria-pressed", String(paused));
+      motion.textContent = paused ? t("啟用視角互動", "Resume 3D") : t("暫停視角互動", "Pause 3D");
       target.x = target.y = 0;
       requestRender();
+    }
+    motion.addEventListener("click", () => {
+      paused = !paused;
+      updateMotion();
     });
-    motion.textContent = reduced.matches ? "啟用視角互動" : "暫停視角互動";
-    paused = reduced.matches;
+    updateMotion();
     renderer.domElement.addEventListener("webglcontextlost", e => {
       e.preventDefault();
       fallback();
       if (frame !== null) cancelAnimationFrame(frame);
     });
-    stage.classList.add("webgl-ready");
-    $("#scene-status").textContent = "移動游標，看看不同角度";
     resize();
     sceneSelect(active);
     requestRender();
-  } catch (err) {
-    fallback();
-    console.warn("3D fallback:", err.message);
   }
 })();

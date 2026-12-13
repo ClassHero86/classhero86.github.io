@@ -457,7 +457,7 @@ footer .brand>span{color:var(--ink)}
 .hero .assurance{font-size:11px}
 .lesson-steps{gap:18px}
 .lesson-steps h3{font-size:17px}}
-@media(max-width:760px){.lesson-steps{grid-template-columns:1fr;gap:32px}
+@media(max-width:760px){.lesson-steps{grid-template-columns:minmax(0,1fr);gap:32px}
 .lesson-steps p{min-height:0}
 .lesson-steps img{height:210px}
 .lesson-steps h3{font-size:20px}
@@ -485,3 +485,134 @@ footer nav a, header a { white-space: nowrap }
   header { padding: 0 12px; gap: 10px }
   .login { padding: 8px 12px }
 }
+/* Use the original Three.js resting frame until the first interaction. */
+.fallback {
+  display: block;
+  inset: 0;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+}
+.fallback img { height: 100%; display: block }
+.fallback.screenshot { inset: 14% 8% 21%; filter: drop-shadow(0 8px 18px #25453f21) }
+#scene canvas { visibility: hidden }
+.webgl-ready #scene canvas { visibility: visible }
+#scene { cursor: grab }
+#scene:active { cursor: grabbing }
+.stage-note { opacity: 1; font-size: 11px; color: #37645d }
+.stage-note button { color: #205a4e; font-size: 11px; min-height: 32px; padding: 6px 12px }
+.screen-caption .stage-nav button { display: grid; place-content: center; line-height: 1; padding: 0 0 4px }
+.rail-button i {
+  display: block;
+  width: 100%;
+  aspect-ratio: 240 / 148;
+  background: #f4f5eb url("/showcase/media/preview-rail.webp") no-repeat;
+  background-size: 100% auto;
+  border-radius: 5px;
+}
+.rail-button span { font-size: 11px }
+img[data-src] { visibility: hidden }
+.quiet-preview img, .video-poster img { height: auto }
+.hero-video {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 8px 0;
+  margin-top: 6px;
+  text-align: left;
+  line-height: 1.6;
+  font-weight: 700;
+  font-size: 14px;
+  color: #175f54;
+  text-decoration: none;
+}
+.hero-video span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  padding-left: 2px;
+  flex-shrink: 0;
+  background: #f6e8bf;
+  color: #17574d;
+  font-size: 12px;
+}
+.hero-video:hover, .hero-video:focus-visible { text-decoration: underline; text-underline-offset: 4px }
+.hero-video:hover span { background: #edcf7d }
+.hero .assurance { color: #49655f }
+.hero .intro { max-width: 31em; text-wrap: pretty }
+:lang(en) .hero h1 { letter-spacing: -.035em; line-height: 1.16 }
+:lang(en) .hero .intro { font-size: 16px; line-height: 1.65; max-width: 27em }
+:lang(en) .hero .assurance { max-width: none }
+:lang(en) .hero-video { max-width: 26em }
+:lang(en) .rail-button { min-width: 120px }
+:lang(en) .rail-button span { white-space: normal }
+:lang(en) .section-heading h2 { letter-spacing: -.025em }
+#setup-dialog { width: min(960px, 94vw) }
+#setup-dialog h2 { margin-top: 0 }
+#setup-dialog video { aspect-ratio: 16 / 9; max-height: 60dvh }
+#setup-dialog .actions { margin: 16px 0 6px; justify-content: start }
+dialog video[hidden] { display: none }
+@media (min-width: 651px) and (max-width: 900px) {
+  .stage { height: 400px }
+  .stage-wrap { margin: 0 }
+  .hero h1 { font-size: clamp(25px, 3.6vw, 32px) }
+  .hero .actions .button { padding-inline: 10px }
+  .screen-caption { width: 100%; flex-wrap: wrap; gap: 8px }
+  .screen-caption .caption-copy { flex-basis: 100% }
+  .stage-actions { width: 100%; justify-content: space-between }
+  .stage-note { top: -6px }
+  .stage .fallback, #scene { height: 75%; top: 0 }
+  .label-a { top: 32px }
+  .label-b { display: none }
+  .pricing-section { grid-template-columns: 1fr; gap: 30px }
+}
+@media (max-width: 650px) {
+  .hero .intro, :lang(en) .hero .intro { font-size: 14px; line-height: 1.75 }
+  .hero .button { font-size: 13px; padding-inline: 14px }
+  .hero .assurance { font-size: 11px; line-height: 1.6 }
+  .hero-video { font-size: 13px }
+  .hero-tags { margin-top: 6px }
+  .stage { --art-height: clamp(270px, 79vw, 356px); height: auto; padding: var(--art-height) 0 0 }
+  .stage .fallback, #scene { height: var(--art-height); top: 0 }
+  .stage .fallback.screenshot { top: 34px; height: calc(var(--art-height) - 44px) }
+  .stage-note { right: 24px; font-size: 10px }
+  .stage-note button { min-height: 30px; padding: 6px 10px }
+  .stage:before { inset: 9% 9% 33% }
+  .stage-wrap { margin-top: 12px }
+  .screen-caption {
+    position: relative;
+    left: auto;
+    transform: none;
+    margin: 0 auto;
+    top: 0;
+    gap: 10px;
+    width: calc(100% - 36px);
+  }
+  .screen-caption strong { font-size: 14px }
+  .screen-caption button { font-size: 12px }
+  #active-description { max-width: none; font-size: 11px }
+  .label-a { top: 40px; font-size: 9px }
+  .label-b { display: none }
+  #setup-dialog .actions { gap: 10px }
+  #setup-dialog .button { font-size: 12px; padding: 10px 12px; min-height: 44px }
+  .prices { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .prices article { min-width: 0 }
+  .price { font-size: clamp(24px, 7vw, 36px); gap: 2px }
+  .price small, .price span { font-size: 11px }
+  :lang(en) .section-heading h2 { font-size: 28px }
+  :lang(en) footer p { overflow-wrap: anywhere }
+}
+@media (max-width: 380px) {
+  .hero-copy { padding-inline: 17px }
+  .hero .button { padding-inline: 11px }
+  .hero .actions { gap: 8px }
+  .hero-video { font-size: 12px }
+  .hero .assurance { font-size: 10px }
+  .prices article { padding: 14px 9px }
+  .stage-nav { gap: 7px }
+  #setup-dialog .button { padding-inline: 8px }
+}
+

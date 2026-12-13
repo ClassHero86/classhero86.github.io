@@ -7,6 +7,7 @@
   const key = 'ch_funnel_v1', ttl = 30 * 60 * 1000;
   const sources = ['threads', 'instagram', 'tiktok', 'x', 'facebook', 'youtube'];
   const details = { landing_view: ['none'], guest_ready: ['none'], signup_click: ['none'],
+    guest_class_created: ['none'], guest_save_clicked: ['none'], guest_award: ['none'],
     signup_success: ['session_created', 'confirmation_pending'],
     signup_error: ['validation', 'network', 'rate_limit', 'server', 'unknown'] };
   // Capture only here, before the guest sandbox replaces browser storage/fetch.
@@ -14,7 +15,7 @@
   let storage, nativeFetch, state;
   try { storage = window.sessionStorage; } catch (_) {}
   try { nativeFetch = window.fetch.bind(window); } catch (_) {}
-  const disabled = navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true;
+  const disabled = () => navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true;
   function save() { try { storage && storage.setItem(key, JSON.stringify(state)); } catch (_) {} }
   function session() {
     const now = Date.now();
@@ -30,7 +31,7 @@
   }
   function track(event, detail = 'none') {
     try {
-      if (disabled || !nativeFetch || !Object.hasOwn(details, event) || !details[event].includes(detail)) return;
+      if (disabled() || !nativeFetch || typeof event !== 'string' || !Object.hasOwn(details, event) || !details[event].includes(detail)) return;
       const current = session(), eventKey = event + ':' + detail;
       if (current.sent.includes(eventKey) || current.sent.length >= 12) return;
       current.sent.push(eventKey); save();
@@ -50,9 +51,29 @@
       status >= 400 && status < 500 ? 'validation' : 'unknown';
     track('signup_error', detail);
   }
-  window.CH_FUNNEL = Object.freeze({ track, error });
+  // Return a one-time category only. No session ID, URL or native capability
+  // may cross from anonymous diagnostics into the signed-in flow.
+  function takeGuestSignup() {
+    try {
+      if (disabled()) return false;
+      const current = session(), items = current.sent;
+      const guest = items.indexOf('guest_ready:none');
+      const signup = items.findIndex(x => x === 'signup_success:session_created' || x === 'signup_success:confirmation_pending');
+      if (current.claimed || guest < 0 || !items.includes('signup_click:none') || signup <= guest) return false;
+      current.claimed = true; save();
+      return true;
+    } catch (_) { return false; }
+  }
+  window.CH_FUNNEL = Object.freeze({ track, error, takeGuestSignup });
   // Initialize before guest isolation even when the first event happens later.
-  if (!disabled) { try { session(); } catch (_) {} }
+  if (!disabled()) { try { session(); } catch (_) {} }
+  // award-feedback emits this only after a real gain, including group awards.
+  // Ignore event contents. The existing per-session deduplication covers replays.
+  if (/\/guest\.html$/.test(location.pathname)) {
+    window.addEventListener('guest:scored', () => {
+      if (window.CH_GUEST?.enabled) track('guest_award');
+    });
+  }
   document.addEventListener('click', function (event) {
     const target = event.target && event.target.closest && event.target.closest('#chGuestCreate,[data-m="up"],a[href*="auth=signup"]');
     if (target) track('signup_click');

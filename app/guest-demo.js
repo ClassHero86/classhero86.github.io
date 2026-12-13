@@ -3,82 +3,167 @@
   'use strict';
   const enabled = /\/guest\.html$/.test(location.pathname);
   if (!enabled) return;
+  const artURL = document.currentScript?.dataset.art || 'guest-art.json';
   const en = new URLSearchParams(location.search).get('lang') === 'en';
   const t = (zh, english) => en ? english : zh;
-  function installInvite(bar, create, style) {
-    style.textContent += `
-      #chGuestBar.has-invite{padding:0;background:#103d37;position:sticky;top:0;z-index:55}
-      #chGuestBar.has-invite>:not(#demo-invite){display:none!important}
-      #demo-invite{display:flex;align-items:center;justify-content:center;gap:12px 22px;width:100%;padding:11px 18px;box-sizing:border-box;background:linear-gradient(105deg,#103d37,#176450);color:#fff}
-      #demo-invite strong{display:block;font-size:17px;line-height:1.4;color:white}
-      #demo-invite small{display:block;font-size:13px;line-height:1.5;color:#d5f3e5;margin-top:2px}
-      #demo-invite a,#chGuestBar #demo-invite button{box-sizing:border-box;display:inline-flex;justify-content:center;align-items:center;min-height:42px;border-radius:12px;text-decoration:none;white-space:nowrap;font-weight:800;font-size:15px;cursor:pointer}
-      #demo-invite a{background:#ffdc80;color:#18382f;padding:8px 19px;box-shadow:0 3px #c88e2d}
-      #chGuestBar #demo-invite button{background:transparent;color:white;border:1px solid #ffffff80;padding:7px 14px}
-      #demo-invite a:focus-visible,#chGuestBar #demo-invite button:focus-visible{outline:3px solid white;outline-offset:3px}
-      @media(max-width:760px){#demo-invite{display:grid;grid-template-columns:1.5fr 1fr;padding:10px 14px 13px;gap:8px 10px}#demo-invite div{grid-column:1/-1}#demo-invite strong{font-size:16px}#demo-invite small{font-size:12px}#demo-invite a,#chGuestBar #demo-invite button{font-size:14px;white-space:normal;padding:7px;text-align:center}}
+  let demo, mine, initialIds, evolveAt;
+  // Only the explicit consent action can write a draft. The rest of the app
+  // (including its existing autosave paths) still sees the memory-only store.
+  const key = 'ch_guest_class_v1';
+  let device;
+  try { device = window.localStorage; } catch { /* Consent reports blocked storage. */ }
+  const classStorage = {
+    read: () => device.getItem(key),
+    write: text => device.setItem(key, text),
+    clear: () => device.removeItem(key)
+  };
+  function signIn(signup) {
+    const url = new URL('app.html', location.href);
+    url.searchParams.set('lang', en ? 'en' : 'zh');
+    if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).get('dev') === '1') {
+      url.searchParams.set('dev', '1');
+    }
+    if (signup) {
+      url.searchParams.set('auth', 'signup');
+      window.CH_FUNNEL?.track('signup_click');
+    }
+    const source = new URLSearchParams(location.search).get('utm_source')?.toLowerCase();
+    if (['threads','instagram','tiktok','x','facebook','youtube'].includes(source)) url.searchParams.set('utm_source', source);
+    location.assign(url.href);
+  }
+  function isMine(room) {
+    return !!mine && room === mine && room !== demo && room.id !== demoRoomId &&
+      room.students.length === initialIds.length && room.students.every((s, i) => s.id === initialIds[i]);
+  }
+  function ownClass() {
+    if (mine) {
+      if (isMine(mine)) window.CHTransfer.consent(mine);
+      else alert(t('名單已修改。請還原編號名單後再試。', 'The roster changed. Restore the original numbered roster and try again.'));
+    } else document.getElementById('chGuestStart')?.focus();
+  }
+  function installBar() {
+    demo = S;
+    const style = document.createElement('style');
+    style.textContent = `
+      #chGuestBar{position:sticky;top:0;z-index:51;display:flex;align-items:center;justify-content:center;
+        flex-wrap:wrap;gap:6px 16px;padding:9px 16px 11px;background:#103d37;color:#fffbee;font:14px/1.4 system-ui,sans-serif}
+      #chGuestBar [hidden]{display:none!important}
+      #chGuestBar strong{color:#ffe08a;font-size:16px}
+      #chGuestBar .chGuestInfo{margin-right:auto;min-width:0}
+      #chGuestBar #chGuestHint{display:block;color:#dbf4eb;font-size:13px}
+      #chGuestBar .chGuestActions,#chGuestBar label{display:flex;gap:8px;align-items:center}
+      #chGuestBar button,#chGuestBar select{font:700 14px/1.35 system-ui,sans-serif;cursor:pointer;min-height:42px;
+        padding:7px 12px;border-radius:11px;color:#fffbee;background:transparent;border:1px solid #abd4c7}
+      #chGuestBar label{white-space:nowrap}
+      #chGuestBar select{color:#18382f;background:#fffbee;font-size:16px;padding:4px 6px;width:auto;min-width:64px}
+      #chGuestBar button.primary{background:#ffdc80;color:#18382f;box-shadow:0 3px #c88e2d;border-color:transparent}
+      #chGuestBar button.text{border-color:transparent;text-decoration:underline;padding-inline:5px}
+      #chGuestBar :focus-visible{outline:3px solid #ffa96b;outline-offset:2px}
+      #chGuestBar~header,#chGuestBar~#app header{position:relative!important;top:auto!important}
+      #chLgOpen,#chSync,#sync{display:none!important}
+      /* Guests work with numbers. The name editor and roster removal belong
+         to the signed-in class, where the teacher can manage the real roster. */
+      #modal :is(#dRen,#dRenEn,#dDel,#dRmv){display:none!important}
+      .chGuestLocked{position:relative}.chGuestLocked:after{content:"${t('登入解鎖','Sign in to unlock')}";
+        font-size:11px;color:#745633;position:absolute;right:5px;top:5px;background:#fff3d5;border-radius:6px;padding:3px}
+      @media(max-width:860px){
+        #chGuestBar{position:relative;display:grid;grid-template-columns:1fr auto;gap:6px 8px;padding:7px 10px 10px}
+        #chGuestBar strong{font-size:15px}#chGuestBar #chGuestHint{font-size:12px}
+        #chGuestBar .chGuestActions{grid-column:1/-1;gap:6px;flex-wrap:wrap}
+        #chGuestBar .primary{flex:auto}
+        #chGuestBar button{font-size:13px;padding:7px 9px}
+        #chGuestBar label{font-size:13px;gap:5px}
+      }
     `;
-    let used = false, timer = 0, listening = false;
-    const overlay = document.getElementById('qw-overlay');
-    const mic = document.getElementById('qw-mic-state');
-    function dismiss() {
-      clearTimeout(timer);
-      timer = 0;
-      bar.classList.remove('has-invite');
-      bar.querySelector('#demo-invite')?.remove();
+    document.head.append(style);
+    const bar = document.createElement('section');
+    bar.id = 'chGuestBar';
+    bar.setAttribute('data-notr','');
+    bar.innerHTML = `
+      <div class="chGuestInfo"><strong></strong><span id="chGuestHint" role="status"></span></div>
+      <button id="chGuestEvolve"></button>
+      <div class="chGuestActions">
+        <label><span></span><select id="chGuestCount"></select></label>
+        <button id="chGuestStart" class="primary"></button>
+        <button id="chGuestAccount" class="text"></button>
+      </div>`;
+    document.body.prepend(bar);
+    const title = bar.querySelector('strong'), hint = bar.querySelector('#chGuestHint');
+    const label = bar.querySelector('label'), count = bar.querySelector('select');
+    const evolve = bar.querySelector('#chGuestEvolve');
+    const start = bar.querySelector('#chGuestStart'), account = bar.querySelector('#chGuestAccount');
+    label.querySelector('span').textContent = t('學生人數', 'Students');
+    for (let i = 1; i <= 60; i++) count.add(new Option(String(i), String(i), i === 32, i === 32));
+    function paint() {
+      const own = S === mine;
+      title.textContent = own ? t('你的班級已準備好', 'Your class is ready') : t('免登入示範班', 'Demo class · No sign-in');
+      hint.textContent = own ? t('點選編號加分，讓蛋孵化。重新整理前請先儲存。', 'Tap a number to grow an egg. Save before refreshing.')
+        : mine ? t('示範分數不會加入你的班級。', 'Demo points stay in this class.')
+        : t('選擇人數試用自己的班級，無須輸入姓名。', 'Choose a class size to try your own class. No names needed.');
+      label.hidden = !!mine;
+      start.textContent = mine ? t('儲存我的班級', 'Save my class') : t('建立我的班級', 'Start my class');
+      account.textContent = !mine ? t('登入', 'Sign in') : own ? t('試玩示範班', 'Try demo') : t('返回我的班級', 'My class');
+      evolve.hidden = own || demo.students[0].exp >= evolveAt;
+      evolve.textContent = t('加分看進化', 'Award & evolve');
     }
-    function suggest(kind) {
-      if (used || timer) return;
-      timer = setTimeout(function show() {
-        timer = 0;
-        if (overlay && !overlay.hidden) return;
-        // Whole-class awards and successive clicks can outlast the first chime.
-        if (window.CH_AWARD_FEEDBACK?.status().active) {
-          timer = setTimeout(show, 150);
-          return;
-        }
-        used = true;
-        const panel = document.createElement('aside');
-        panel.id = 'demo-invite';
-        panel.setAttribute('aria-label', t('免費試用', 'Free trial'));
-        panel.innerHTML = '<div role="status"><strong></strong><small></small></div><a></a><button type="button"></button>';
-        panel.querySelector('strong').textContent = kind === 'quiet'
-          ? t('下次自習，帶全班一起探索秘境', 'Explore Quiet World with your class')
-          : t('加分成功！下一次，幫自己班嘅學生加分。', 'Points awarded! Try it with your own class.');
-        panel.querySelector('small').textContent = t('免費試用 30 日 · 無須信用卡 · 示範紀錄不會儲存', '30 days free · No card needed · Demo activity is not saved');
-        const link = panel.querySelector('a');
-        link.textContent = t('免費建立我的班級', 'Create my class free');
-        // funnel.js tracks the click. The new tab has its own session, so carry
-        // only a recognized campaign source across, never guest data or IDs.
-        const signup = new URL(create.href);
-        const source = new URLSearchParams(location.search).get('utm_source')?.toLowerCase();
-        if (['threads', 'instagram', 'tiktok', 'x', 'facebook', 'youtube'].includes(source)) signup.searchParams.set('utm_source', source);
-        link.href = signup.href;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        const button = panel.querySelector('button');
-        button.textContent = t('繼續試玩', 'Keep exploring');
-        button.onclick = dismiss;
-        bar.append(panel);
-        bar.classList.add('has-invite');
-      }, kind === 'award' ? 1250 : 350);
+    function switchRoom(room) {
+      if (typeof closeM === 'function') closeM();
+      if (typeof toastClear === 'function') toastClear();
+      setView('hall');
+      // Reuse the native room switch so selections and pending actions reset.
+      const selector = document.getElementById('roomSel');
+      selector.value = String(DB.rooms.indexOf(room));
+      selector.onchange();
+      if (room === mine) setView('class');
+      paint();
+      window.scrollTo(0, 0);
+      window.dispatchEvent(new Event('resize'));
     }
-    window.addEventListener('guest:scored', () => suggest('award'));
-    window.addEventListener('guest:undo', dismiss);
-    document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && bar.classList.contains('has-invite')) dismiss();
+    function readyToSwitch() {
+      if ((typeof cwBusy !== 'undefined' && cwBusy) || (typeof cwSw !== 'undefined' && cwSw) ||
+          (typeof moBusy !== 'undefined' && moBusy) || (typeof gBusy !== 'undefined' && gBusy)) {
+        hint.textContent = t('請先完成這回合。', 'Finish this round first.');
+        return false;
+      }
+      return true;
+    }
+    start.onclick = () => {
+      if (!readyToSwitch()) return;
+      if (mine) return ownClass();
+      const n = Number(count.value);
+      if (!Number.isInteger(n) || n < 1 || n > 60) return;
+      const skeleton = window.CHTransfer.roster({id: window.CHTransfer.id(), students: Array.from({length: n}, (_, i) =>
+        ({hue: i * 137 % 360, g: i % 2 ? 'f' : 'm'}))}, []);
+      mine = Object.assign(blank().rooms[0], skeleton);
+      mine.students = skeleton.students.map(s => Object.assign(NEWSTU(s.name), s));
+      initialIds = mine.students.map(s => s.id);
+      DB.rooms.push(mine);
+      switchRoom(mine);
+      window.CHJourney?.event?.('guest_class_created');
+    };
+    account.onclick = () => {
+      if (!mine) return signIn(false);
+      if (readyToSwitch()) switchRoom(S === mine ? demo : mine);
+    };
+    evolve.onclick = () => {
+      const st = demo.students[0];
+      if (S !== demo || st.exp >= evolveAt || !readyToSwitch()) return;
+      setView('class');
+      const card = Array.from(document.querySelectorAll('#v-class .card')).find(el => el.__st === st);
+      award(st, Math.max(1, evolveAt - st.exp), card);
+      render();
+      paint();
+    };
+    window.addEventListener('guest:scored', () => {
+      paint();
+      if (S === demo && !mine) hint.textContent = t('加分成功！選擇人數，幫自己的班級加分。', 'Points awarded! Choose a class size to try it with your class.');
     });
-    // Quiet World loads before guest startup. Permission and calibration alone don't count.
-    if (overlay && mic) {
-      new MutationObserver(() => {
-        if (!overlay.hidden && /已連接 收音中|偵測到聲音|Connected \| Listening|Sound detected/.test(mic.textContent)) listening = true;
-      }).observe(mic, { childList: true, characterData: true, subtree: true });
-      new MutationObserver(() => {
-        if (!overlay.hidden || !listening) return;
-        listening = false;
-        suggest('quiet');
-      }).observe(overlay, { attributes: true, attributeFilter: ['hidden'] });
-    }
+    window.addEventListener('guest:undo', () => requestAnimationFrame(paint));
+    const quiet = document.getElementById('qw-overlay');
+    if (quiet) new MutationObserver(() => {
+      if (quiet.hidden && !mine) hint.textContent = t('下次自習，帶自己的班級一起探索秘境。', 'Explore Quiet World with your own class next time.');
+    }).observe(quiet, {attributes: true, attributeFilter: ['hidden']});
+    paint();
   }
   // Only the disposable demonstration rearranges seats to suit the screen.
   // A real class, or a teacher's manual demo arrangement, is never overwritten.
@@ -130,8 +215,7 @@
   try { Object.defineProperty(window, 'indexedDB', {value: undefined}); } catch (_) {}
   navigator.sendBeacon = () => false;
   window.XMLHttpRequest = class { open() {throw new Error('Guest demo: requests disabled');} };
-  function ownClass() { window.CH_FUNNEL?.track('signup_click'); location.assign('app.html?lang=' + (en ? 'en' : 'zh') + '&firstLesson=1&auth=signup'); }
-  window.CH_GUEST = { enabled: true, isolated, ownClass };
+  window.CH_GUEST = { enabled: true, isolated, ownClass, classStorage, signIn, isMine };
   window.CH = { mode: 'guest', profile: null, api: null, lang: en ? 'en' : 'zh',
     canWrite: () => true, entitlement: () => ({ kind: 'guest', paid: false, write: false }),
     accountPage: ownClass, upgradeCard: ownClass };
@@ -159,7 +243,12 @@
         const exp = Array.from({ length: LV_T2 - 1 }, (_, i) => need(i + 1)).reduce((a, b) => a + b, 0);
         // The sandbox starts after today's first participation bonus. Real classes
         // retain their normal bonus rules; the first demo click stays predictable.
-        S.students = names.map((name, i) => Object.assign(NEWSTU(name), { g: i % 2 ? 'f' : 'm', br: BR[Math.floor(i / 2) % BR.length].id, exp, coins: 100, day: TD(), seat: [i % S.grid.c, Math.floor(i / S.grid.c)] }));
+        evolveAt = exp;
+        S.students = names.map((name, i) => Object.assign(NEWSTU(name), {
+          g: i % 2 ? 'f' : 'm', br: BR[Math.floor(i / 2) % BR.length].id,
+          exp: i ? exp : exp - 1, coins: 100, tix: 3, gtix: 1, day: TD(),
+          seat: [i % S.grid.c, Math.floor(i / S.grid.c)]
+        }));
         document.getElementById('DBSTATE').textContent = JSON.stringify(DB);
         return originalBoot.apply(this, arguments);
       };
@@ -179,41 +268,17 @@
         };
         for (let n = 0; n < Math.min(4, urls.length); n++) loadNext();
       }, 0));
-      const bar = document.createElement('section'); bar.id = 'chGuestBar'; bar.setAttribute('data-notr', '');
-      bar.innerHTML = '<strong></strong><span id="chGuestHint" role="status"></span><nav aria-label="Demo activities"><button data-demo="seat"></button><button data-demo="boss"></button><button data-demo="quiet"></button><button data-demo="save" class="primary"></button></nav>';
-      bar.querySelector('strong').textContent = t('免登入示範 · 放心試玩', 'Try it freely · No sign-in');
-      const hint = bar.querySelector('#chGuestHint');
-      hint.textContent = t('體驗資料不會儲存，重新整理後會重設', 'Demo data is not saved and resets when you refresh.');
-      const labels = { seat: t('① 試加分', '① Award points'), boss: t('② 挑戰 BOSS', '② Battle a BOSS'), quiet: t('③ 靜音看世界', '③ Quiet World'), save: t('建立並儲存自己的班級 → 登入', 'Create & save my class → Sign in') };
-      bar.querySelectorAll('button').forEach(button => {
-        const action = button.dataset.demo; button.textContent = labels[action];
-        button.onclick = () => {
-          if (action === 'save') return ownClass();
-          if (typeof closeM === 'function') closeM();
-          if (action !== 'quiet') document.getElementById('qw-exit')?.click();
-          if (action === 'seat') { setView('seat'); hint.textContent = t('點學生即可加分；也可以在底部選擇其他獎勵。', 'Click a student to award points, or choose another award below.'); }
-          if (action === 'boss') { setView('boss'); hint.textContent = t('選擇一個 BOSS 開戰，再點學生發動攻擊。', 'Choose a BOSS to begin, then click students to attack.'); }
-          if (action === 'quiet') { document.getElementById('qw-open')?.click(); hint.textContent = t('開啟麥克風後保持安靜，讓秘境朋友現身；聲音不會上傳。', 'Enable the microphone and stay quiet to welcome visitors. Audio stays on this device.'); }
-        };
-      });
-      document.body.prepend(bar);
-      const style = document.createElement('style');
-      style.textContent = '#chGuestBar{position:relative;z-index:51;background:#173e38;color:#fff7dd;padding:10px 16px;display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap;font:14px/1.5 system-ui}#chGuestBar strong{color:#ffe08a}#chGuestHint{flex:1;min-width:220px}#chGuestBar nav{display:flex;gap:6px;flex-wrap:wrap}#chGuestBar button{border:1px solid #ccdbc1;border-radius:9px;background:#fffbee;color:#203b32;padding:8px 11px;font:inherit;cursor:pointer}#chGuestBar .primary{background:#ffe08a;font-weight:700}#chGuestBar button:focus-visible{outline:3px solid #ffab66;outline-offset:2px}#chGuestBar~header{position:relative!important;top:auto!important}#chLgOpen,#chSync{display:none!important}';
-      document.head.appendChild(style);
-      const account = document.createElement('a'); account.id = 'chGuestAccount';
-      account.href = 'app.html?lang=' + (en ? 'en' : 'zh');
-      account.textContent = t('已有帳戶？登入', 'Have an account? Sign in');
-      const create = document.createElement('a'); create.id = 'chGuestCreate';
-      create.href = 'app.html?lang=' + (en ? 'en' : 'zh') + '&firstLesson=1&auth=signup';
-      create.textContent = t('免費建立並儲存自己的班級', 'Create & save my class free');
-      bar.appendChild(create);
-      bar.appendChild(account);
-      style.textContent += '#chGuestAccount{margin-left:auto;color:#ffe08a;white-space:nowrap;font-weight:700}#sync{display:none!important}#chGuestBar nav{display:none}#chGuestBar{position:sticky;top:0}#chGuestBar~#app header{position:relative;top:auto} .chGuestLocked{position:relative}.chGuestLocked:after{content:"' + t('登入解鎖', 'Sign in to unlock') + '";font-size:11px;color:#745633;position:absolute;right:5px;top:5px;background:#fff3d5;border-radius:6px;padding:3px}';
-      style.textContent += '#chGuestCreate{display:inline-flex;justify-content:center;align-items:center;min-height:44px;box-sizing:border-box;padding:9px 14px;border-radius:9px;background:#ffe08a;color:#203b32;font-weight:800;text-decoration:none}#chGuestCreate:focus-visible,#chGuestAccount:focus-visible{outline:3px solid #ffab66;outline-offset:3px}@media(max-width:600px){#chGuestBar{position:relative;padding:10px 12px;gap:6px 10px}#chGuestHint{min-width:0;flex-basis:100%;font-size:12px}#chGuestCreate{flex:1 1 100%;text-align:center}#chGuestAccount{font-size:12px;min-height:32px;display:flex;align-items:center}}';
-      installInvite(bar, create, style);
-      const available = new Set(['hall','class','seat','wheel','board','roll','quiet','quietworld','quiet-world','tictactoe','tic-tac-toe','timer']);
+      installBar();
+      const available = new Set(['hall','class','seat','wheel','board','roll','quiet','quietworld','quiet-world',
+        'tictactoe','tic-tac-toe','timer','pet','gacha','boss','claw','mono']);
       const explain = () => {
-        modal('<h2>' + t('登入後使用完整功能', 'Sign in for the full experience') + '</h2><p>' + t('免登入體驗可試班級加分、座位表、轉盤、黑板及課堂小工具。其他功能需登入，建立自己的班級後使用。', 'Try scoring, seats, the wheel, board and classroom tools. Sign in to create your own class and use other features.') + '</p><p><a class="nb" href="app.html?lang=' + (en ? 'en' : 'zh') + '">' + t('登入／註冊', 'Sign in / Register') + '</a></p><button class="nb" id="chGuestClose">' + t('繼續體驗','Continue demo') + '</button>', () => {document.getElementById('chGuestClose').onclick=closeM;});
+        modal('<h2>' + t('登入後使用完整功能', 'Sign in for all features') +
+          '</h2><p>' + t('你可以先試玩加分、BOSS、扭蛋、夾公仔和棋盤。', 'Try points, boss battles, pet capsules, the claw machine and the board game.') +
+          '</p><button class="nb" id="chGuestLogin">' + (mine ? t('儲存我的班級','Save my class') : t('免費註冊','Sign up free')) +
+          '</button> <button class="nb" id="chGuestClose">' + t('繼續試玩','Keep exploring') + '</button>', () => {
+            document.getElementById('chGuestClose').onclick = closeM;
+            document.getElementById('chGuestLogin').onclick = () => { closeM(); mine ? ownClass() : signIn(true); };
+          });
       };
       document.addEventListener('click', e => {
         const tile = e.target.closest('[data-hk],nav [data-v]');
@@ -231,15 +296,32 @@
       try { dirty = false; fileDirty = false; } catch (_) {}
       window.CH_FUNNEL?.track('guest_ready');
     };
+    let activityArt;
     try {
-      const response = await fetch('guest-art.json?v=a257cdabcdfd');
+      const response = await fetch(artURL);
       if (response.ok) {
         const artwork = await response.json();
-        // Guest art omits legacy hall/BOSS assets. Seed the same versioned
-        // defaults as the signed-in app before its first render.
+        // Pick the guest display sizes before the first render. The shared
+        // manifest still points at the originals for the local teacher demo.
         artwork.art = artwork.art || {};
+        for (const [key, entry] of Object.entries(window.CH_CHARACTER_ART_V1?.characters || {})) {
+          artwork.art[key] = new URL(entry.src, document.baseURI).href;
+        }
         for (const [key, entry] of Object.entries(window.CH_HALL_BOSS_ART_V1?.images || {})) {
           if (/^(hall_|boss_)/.test(key)) artwork.art[key] = new URL(entry.src, document.baseURI).href;
+        }
+        for (const [key, src] of Object.entries(artwork.art)) {
+          if (key.startsWith('hall_')) artwork.art['nav_' + key.slice(5)] ||= src;
+        }
+        artwork.art.nav_world ||= artwork.art.hall_worldmap;
+        // The engine warms every registered activity sprite at boot. Register their
+        // URLs afterwards so the first visit only downloads the visible artwork.
+        activityArt = {};
+        for (const [key, src] of Object.entries(artwork.art)) {
+          if (src.startsWith('guest-images/') && !/^(?:nav_|wx_|npc_|icon_|map_|team_)/.test(key)) {
+            activityArt[key] = src;
+            delete artwork.art[key];
+          }
         }
         document.getElementById('ARTDATA').textContent = JSON.stringify(artwork);
       }
@@ -252,6 +334,7 @@
       return addListener.call(this, name, fn, options);
     };
     try { document.body.appendChild(script); } finally { window.addEventListener = addListener; }
+    if (activityArt) setTimeout(() => { Object.assign(BASEART.art, activityArt); }, 0);
     const seat = document.getElementById('SEATMODULE');
     if (seat) { const s = document.createElement('script'); s.src = seat.dataset.src; document.body.appendChild(s); }
     window.dispatchEvent(new Event('resize'));

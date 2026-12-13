@@ -2,6 +2,8 @@
 (function () {
   'use strict';
   if (window.CH_USAGE) return;
+  const privateMode = () => navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true;
+  if (privateMode() || /\/guest\.html$/.test(location.pathname)) return;
   const started = performance.now(), session = crypto.randomUUID();
   const queue = [], queued = new Set(), sent = new Set();
   let sb = null, userId = null, sending = false, disabled = false, installed = false, ready = false;
@@ -9,20 +11,20 @@
   const ms = n => Math.max(0, Math.min(3600000, Math.round(n)));
   const demo = room => !room || room.demo === true || room.isDemo === true ||
     /^(示範班級|示范班级|示範班|示范班|demo(?: class| classroom)?|sample class)$/i.test(String(room.name || '').trim());
-  const day = () => new Date().toISOString().slice(0, 10);
+  const day = () => new Date().toDateString();
   function key(row) { return row.event_name + ':' + (['award_day', 'class_created'].includes(row.event_name) ? day() : session + ':' + row.phase + ':' + row.error_code); }
   function record(event, duration, currentPhase = 'none', issue = 'none') {
-    if (disabled) return;
+    if (disabled || privateMode()) return;
     const row = { event_name: event, session_id: session, duration_ms: ms(duration), phase: currentPhase, error_code: issue };
     const k = key(row);
     if (queued.has(k) || sent.has(k) || queue.length >= 24) return;
     queued.add(k); queue.push({ k, row }); void flush();
   }
   async function flush() {
-    if (!sb || !userId || sending || disabled) return;
+    if (!sb || !userId || sending || disabled || privateMode()) return;
     sending = true;
     try {
-      while (queue.length && !disabled) {
+      while (queue.length && !disabled && !privateMode()) {
         const item = queue.shift();
         // Insert-only access: never request a representation or read classmates' data.
         const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 5000);
@@ -86,7 +88,10 @@
         const before = total(), result = original.apply(this, args);
         try {
           const room = getState && getState().room;
-          if (Number(args[1]) > 0 && total() > before && !demo(room)) record('award_day', 0);
+          if (!privateMode() && Number(args[1]) > 0 && total() > before && !demo(room)) {
+            window.CHJourney?.award();
+            record('award_day', 0);
+          }
         } catch (_) {}
         return result;
       };
