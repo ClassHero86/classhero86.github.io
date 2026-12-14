@@ -428,6 +428,8 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
  html.ch-seat-viewport.seatCinema body.fcC #v-seat .board{display:none!important}
  html.ch-seat-viewport.seatCinema body.fcC #v-seat.on{padding-top:1px!important}
  html.ch-seat-viewport.seatCinema body.fcC #sg .seat.seatRim{display:none!important}
+ html body.fcC #v-seat #sg.ch-projector .seat .slv{z-index:5!important;pointer-events:none}
+ html body.fcC #v-seat #sg.ch-projector .seat .sinfo{z-index:6!important;pointer-events:auto!important;background:#fffbdf;border-radius:50%}
  html.ch-seat-viewport body.fcC #sg .seat.empty:before{opacity:.76}
  html.ch-seat-viewport body.fcC #sg .seat.empty:after{opacity:.76}
  `;document.head.append(style);
@@ -568,10 +570,50 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
   items.forEach(({b,h,anatomy,scale,seat},i)=>{const bodyHeight=anatomy?anatomy.feet-anatomy.top:b.b-b.y,sole=anatomy?anatomy.feet:b.b,chairH=Math.max(1,bodyHeight*scale*1.08);seat.style.setProperty('--ch-chair-height',chairH+'px');seat.style.setProperty('--ch-chair-top',(tops[i]+h-(b.b-sole)*scale-chairH*.66)+'px');});
  }
 
+// Seat portraits use the body landmarks shared with the character renderer.
+// Give decorations their full space whenever possible. Only the outer effects
+// on a large illustration can recede, never the face, feet or equipped items.
+function seatPortrait(img,b,sr,ceiling,foot){
+  const a=bodyOf(img),stats=entryOf(img)?.body;
+  const base={left:b.x,right:b.r,top:b.y,bottom:b.b};
+  if(!a||!stats||!stats.headWidth)return base;
+  const h=a.feet-a.top,w=stats.headWidth*img.naturalWidth;
+  const tall=b.b-b.y,wide=b.r-b.x;
+  if(h<=0||h>tall||w<=0||w>wide)return base;
+  if(h>=.84*tall && w>=.62*wide)return base;
+  // Reserve extra space above the hair for crowns and tall headdresses.
+  const tallHat=/\/(?:m_?|boy_?)?st[1-5][_.]/.test(img.src);
+  const above=Math.min((tallHat ? .095 : .135)*tall,Math.max(0,a.top-b.y-h*.125));
+  const below=Math.min(.098*tall,Math.max(0,b.b-a.feet-h*.04));
+  const l=Math.min(.15*wide,Math.max(0,a.cx-w*.66-b.x));
+  const r=Math.min(.15*wide,Math.max(0,b.r-a.cx-w*.66));
+  const avail=Math.max(1,foot-ceiling),usable=Math.max(1,sr.width-1);
+  const k=Math.min(avail/(tall-above-below),usable/(wide-l-r));
+  // Do not trim a vertical edge when only width is the limiting factor.
+  const fy=Math.min(1,Math.max(0,tall-avail/k)/Math.max(1,above+below));
+  const fx=Math.min(1,Math.max(0,wide-usable/k)/Math.max(1,l+r));
+  return {left:b.x+l*fx,right:b.r-r*fx,top:b.y+above*fy,bottom:b.b-below*fy};
+}
+function seatEdges(img,b,frame){
+  const fade=(dir,min,max,start,end,extent)=>{
+    const p=start>min+.5?start:0,q=end<max-.5?end:extent;
+    if(!p&&q===extent)return '';
+    const span=(q-p)*(dir==='bottom' ? .086 : .082),at=x=>(100*x/extent).toFixed(3)+'%';
+    return 'linear-gradient(to '+dir+', '+(p?'transparent '+at(p)+', #000 '+at(p+span):'#000 0%')+
+      (q<extent?', #000 '+at(q-span)+', transparent '+at(q):', #000 100%')+')';
+  };
+  const masks=[fade('right',b.x,b.r,frame.left,frame.right,img.naturalWidth),
+               fade('bottom',b.y,b.b,frame.top,frame.bottom,img.naturalHeight)].filter(Boolean);
+  img.style.maskImage=masks.join(', ');
+  img.style.maskComposite=masks.length>1?'intersect':'';
+}
+
  function expandApprovedBodies(grid) {
    const seats = [...grid.querySelectorAll('.seat:not(.empty)')];
    const rect = node => node.getBoundingClientRect();
-   const gap = 1.45;
+   const gap = 1;
+   const gridTop=grid.getBoundingClientRect().top;
+   const gutter=Math.max(0,(parseFloat(getComputedStyle(grid).rowGap)||0)-.5);
    const items = [];
    for (const seat of seats) {
      const box = seat.querySelector('.sav');
@@ -580,11 +622,19 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
      if (!b) continue;
      const group = img.classList.contains('chb') ? img.parentElement : img;
      const gr = rect(group), oldScale = gr.width / img.naturalWidth;
+     const sr=rect(seat), br=rect(box);
+     const label=rect(seat.querySelector('.snm'));
+     const foot=Math.min(label.top,sr.bottom)-.75;
+     const ceiling=Math.max(gridTop,sr.top-gutter)+.5;
+     const frame=seatPortrait(img,b,sr,ceiling,foot);
      const strips = [];
      b.bands.forEach((row,i) => {
-       if (row) strips.push({...row, top:Math.max(b.y,i*b.step), bottom:Math.min(b.b,(i+1)*b.step)});
+       if(!row)return;
+       const l=Math.max(row.left,frame.left),r=Math.min(row.right,frame.right);
+       const y=Math.max(frame.top,i*b.step),z=Math.min(frame.bottom,(i+1)*b.step);
+       if(l<r&&y<z)strips.push({left:l,right:r,top:y,bottom:z});
      });
-     let left=b.x, right=b.r, top=b.y, bottom=b.b;
+     let {left,right,top,bottom}=frame;
      if (group!==img && oldScale>0) for (const gear of group.querySelectorAll('.eqo>img,.eqo>svg')) {
        if (gear.tagName==='IMG' && !gear.complete) { opaqueBounds(gear); continue; }
        const r=gearBounds(gear);
@@ -594,11 +644,10 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
        left=Math.min(left,e.left); right=Math.max(right,e.right);
        top=Math.min(top,e.top); bottom=Math.max(bottom,e.bottom);
      }
-     const sr=rect(seat), br=rect(box);
      const a=bodyOf(img)||{cx:(b.x+b.r)/2,top:b.y,feet:b.b};
+     // Badges sit in front. They may cover hair or effects, never constrain scale.
      const badges=[...seat.querySelectorAll('.slv>span,.sinfo')].map(rect).filter(r=>r.width&&r.height);
-     const foot=Math.min(br.bottom,rect(seat.querySelector('.snm')).top-gap);
-     items.push({seat,box,img,group,a,sr,br,strips,badges,foot,left,right,top,bottom,
+     items.push({seat,box,img,group,a,sr,br,strips,badges,foot,left,right,top,bottom,b,frame,ceiling,
                  center:sr.left+sr.width/2,head:entryOf(img)?.body.headWidth*img.naturalWidth||(b.r-b.x)*.72});
    }
    const project = (t,r) => ({left:t.x+r.left*t.k,right:t.x+r.right*t.k,
@@ -608,7 +657,7 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
    function fit(t,extra,obstacles) {
      const {sr,a,center,foot,left,right,top,bottom,strips}=t;
      const minX=Math.max(gap,sr.left-extra), maxX=Math.min(innerWidth-gap,sr.right+extra);
-     const limit=Math.min((foot-sr.top-gap)/(bottom-top),(maxX-minX)/(right-left));
+     const limit=Math.min((foot-t.ceiling)/(bottom-top),(maxX-minX)/(right-left));
      for (let k=limit;k>(t.k||0);k-=.35/(bottom-top)) {
        const y=foot-bottom*k, desired=center-a.cx*k;
        let lo=Math.max(minX-left*k,desired-sr.width*.09);
@@ -631,11 +680,11 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
        }
      }
    }
-   // First give every student a full seat. Only borrow actual empty space between
-   // adjacent silhouettes, never displacing another student or covering a badge.
-   for (const t of items) fit(t,-gap/2,t.badges);
-   for (const t of items) {
-     const obstacles=[...t.badges];
+   // Borrow whitespace only after reserving a full seat for each student.
+   for(const t of items)fit(t,-gap/2,[]);
+   const byHeight=items.slice().sort((a,b)=>(a.a.feet-a.a.top)*a.k-(b.a.feet-b.a.top)*b.k);
+   for(const t of byHeight){
+     const obstacles=[];
      const peers=items.filter(o=>o!==t && Math.abs(o.sr.top-t.sr.top)<1 &&
                                  Math.abs(o.center-t.center)<t.sr.width*1.5);
      if (peers.some(o=>!o.paint)) continue;
@@ -645,6 +694,7 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
    for (const t of items) {
      const {a,k,group,img,br,box,seat}=t;
      if (!k) continue;
+     seatEdges(img,t.b,t.frame);
      box.style.setProperty('overflow','visible','important');
      seat.style.setProperty('overflow','visible','important');
      const styles={position:'absolute',width:img.naturalWidth*k+'px',height:img.naturalHeight*k+'px',
