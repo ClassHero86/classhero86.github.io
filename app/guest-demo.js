@@ -1,3 +1,4 @@
+/* ClassHero | Projector seating | 2026-12-14 */
 /* getClassHero guest sandbox. Loaded before any application script. */
 (function () {
   'use strict';

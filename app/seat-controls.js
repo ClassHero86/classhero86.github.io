@@ -1,3 +1,4 @@
+/* ClassHero | Projector seating | 2026-12-14 */
 /*! © 2026 getClassHero — 86 Studio. */
 /* 座位表「一頁睇晒」永遠開（任何視窗大細）：
    版面 cw×ch 格由視窗實際剩餘空間直接計，格內公仔／名／Lv／金幣填滿格，唔再用 CSS zoom 將成張卡連字縮細。
