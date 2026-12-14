@@ -243,28 +243,25 @@
    return `url("data:image/svg+xml,${encodeURIComponent(svg)}") center/100% 100% no-repeat`;
  }
  const chair = art(88, `
-   <g stroke="#744427" stroke-width="2.2" stroke-linejoin="round">
-     <path fill="#b96f3e" d="M6 9H13L22 86H15ZM87 9H94L85 86H78Z"/>
-     <path fill="#daa15b" d="M20 12H27L29 61H22ZM73 12H80L78 61H71ZM38 11H45V61H38ZM55 11H62V61H55Z"/>
-     <path fill="#d28a47" d="M5 8Q50 -4 95 8V21Q50 12 5 21Z"/>
-     <path fill="#efba70" d="M3 5Q8 2 15 5V22H3ZM85 5Q92 2 97 5V22H85Z"/>
-     <path fill="none" stroke="#ffe8aa" d="M5 8Q9 6 13 8M87 8Q91 6 95 8M17 9Q50 2 83 9"/>
-     <path fill="#d49658" d="M10 46Q50 40 90 46V54H10Z"/>
-     <path fill="#d49353" d="M9 66H91V73H9Z"/>
-     <path fill="#a3ad74" d="M12 54H88L91 66H9Z"/>
-     <path fill="none" stroke="#e1e5a6" d="M12 57H88"/>
-   </g>`);
+ <g stroke="#703f27" stroke-width="3" stroke-linejoin="round">
+ <path fill="#b66d3d" d="M16 50h8v34h-8zM76 50h8v34h-8z"/>
+ <path fill="#d89152" d="M12 57 9 20C7 0 93 0 91 20L88 57Q50 68 12 57Z"/>
+ <path fill="#f7c47c" d="M12 53 9 17C10-1 90-1 91 17L88 53Q50 65 12 53Z"/>
+ <path fill="#428176" stroke-width="2" d="M19 47 17 21C18 9 82 9 83 21L81 47Q50 56 19 47Z"/>
+ <path fill="#71ac92" stroke="none" d="M20 41 19 22C21 13 79 13 81 22L80 32Q49 24 20 41Z"/>
+ <path stroke="#fee2ac" fill="none" stroke-linecap="round" d="M16 15Q48 1 84 15"/>
+ <path fill="#bf7544" d="M6 69Q50 63 94 69V78Q50 85 6 78Z"/>
+ <path fill="#f9c77e" d="M16 60Q50 56 84 60L94 69Q50 75 6 69Z"/>
+ </g>`);
  const desk = art(38, `
-   <ellipse cx="50" cy="36" rx="46" ry="2" fill="#664527" opacity=".19"/>
-   <g stroke="#704329" stroke-width="1.65" stroke-linejoin="round">
-     <path fill="#bc7847" d="M6 21H13V37H6ZM87 21H94V37H87Z"/>
-     <path fill="#ba7244" d="M4 12H96V30H4Z"/>
-     <path fill="none" stroke="#de9660" d="M6 26H94"/>
-     <path fill="#d89b57" d="M1 11H99V15H1Z"/>
-     <path fill="#f5cb87" d="M10 1H90L99 11H1Z"/>
-     <path fill="none" stroke="#ffeeaf" d="M7 9H93"/>
-     <path fill="none" stroke="#d79957" stroke-width=".9" d="M12 5H27M77 6H90"/>
-   </g>`);
+ <g stroke="#79452b" stroke-linejoin="round" stroke-width="1.55">
+ <path fill="#a76136" d="M9 22h7v15H9zm75 0h7v15h-7z"/>
+ <rect x="6" y="11" width="88" height="22" rx="3" fill="#c97e42"/>
+ <rect x="8" y="15" width="84" height="14" rx="2" fill="#e69e59" stroke="none"/>
+ <path fill="#ce8243" d="M3 10h94v4q0 2-3 2H6q-3 0-3-2Z"/>
+ <path fill="#ffcf89" d="M9 2Q50 0 91 2L97 10Q98 12 94 12H6Q2 12 3 10Z"/>
+ <path d="M9 9H91" stroke="#fff0bf" stroke-linecap="round"/>
+ </g>`);
  const style=document.createElement('style');style.textContent=`
  body.fcC #v-seat #sn{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;margin:6px 0}
  body.fcC #v-seat #sn .mini-av{display:flex;align-items:center;gap:5px;min-width:0;max-width:160px;padding:4px 7px;border:2px solid var(--line,#3b2a1a);border-radius:10px;background:var(--paper,#fff6df)}
@@ -393,6 +390,45 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
  /* Keep the earned aura as a static glow: animating bitmap filters repaints
     every high-level student on every frame, even when only one score changes. */
  html body.fcC #sg .sav img[style*="auraPulse"]{animation:none!important}
+
+ html body.fcC #v-seat #sg.ch-projector .seat.seat::before {
+   left:0!important;right:0!important;top:auto!important;margin-inline:auto!important;
+   width:min(78%,calc(var(--ch)*.62))!important;height:min(61%,calc(var(--cw)*.69))!important;
+   bottom:calc(var(--desk-h)*.72)!important;background:${chair}!important;
+ }
+ html body.fcC #v-seat #sg.ch-projector .seat.seat::after {
+   left:0!important;right:0!important;margin-inline:auto!important;bottom:-1px!important;
+   width:min(98%,calc(var(--ch)*1.05))!important;height:calc(var(--desk-h)*1.33)!important;
+   background:${desk}!important;
+ }
+ html body.fcC #v-seat #sg.ch-projector .seat:not(.empty) .snm {
+   min-width:min(62%,calc(var(--ch)*.68))!important;
+   height:max(calc(var(--desk-h)*.84),calc(1.04em + 2px))!important;
+   bottom:calc(var(--desk-h)*.08)!important;
+ }
+ html body.fcC #v-seat #sg.ch-projector .seat.empty:has(.splus){opacity:.64}
+ #seatCinema{display:none}
+ html.ch-seat-viewport body.fcC #seatCinema{display:block;position:fixed;right:7px;bottom:6px;z-index:48;
+   padding:4px 10px;border:2px solid #513723;border-radius:10px;color:#fff9de;background:#245c50;box-shadow:0 2px #432d1e;
+   font:800 14px/1.35 system-ui;cursor:pointer}
+ html.ch-seat-viewport body.fcC:is(.chTabOpen,.chDockPop,.nwsheet) #seatCinema{display:none}
+ html.ch-seat-viewport body.fcC #seatNoticeSummary{max-width:calc(100vw - 240px)!important}
+ @media(min-width:761px){
+   html.ch-seat-viewport body.fcC #chGuestBar{padding:3px 10px 5px!important}
+   html.ch-seat-viewport body.fcC #chGuestBar :is(button,select){min-height:29px!important;padding:3px 8px!important}
+   html.ch-seat-viewport body.fcC #chGuestBar #chGuestHint{display:none}
+ }
+ @media(max-width:560px){
+   html.ch-seat-viewport body.fcC #seatCinema{font-size:12px;padding:4px 6px}
+   html.ch-seat-viewport body.fcC #seatNoticeSummary{max-width:calc(100vw - 209px)!important}
+ }
+ html.ch-seat-viewport.seatCinema body.fcC :is(#app>header,#chGuestBar,#fcBar,#sg .slv,#sg .sinfo){display:none!important}
+ html.ch-seat-viewport.seatCinema body.fcC #app{padding-top:0!important;margin-top:0!important}
+ html.ch-seat-viewport.seatCinema body.fcC #v-seat .board{display:none!important}
+ html.ch-seat-viewport.seatCinema body.fcC #v-seat.on{padding-top:1px!important}
+ html.ch-seat-viewport.seatCinema body.fcC #sg .seat.seatRim{display:none!important}
+ html.ch-seat-viewport body.fcC #sg .seat.empty:before{opacity:.76}
+ html.ch-seat-viewport body.fcC #sg .seat.empty:after{opacity:.76}
  `;document.head.append(style);
  let queued=false, fittedGrid=null, fittedKey="", fittedNodes=[];
  // Score updates and celebration overlays must not remeasure every name.
@@ -601,9 +637,9 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
      const obstacles=[...t.badges];
      const peers=items.filter(o=>o!==t && Math.abs(o.sr.top-t.sr.top)<1 &&
                                  Math.abs(o.center-t.center)<t.sr.width*1.5);
-     if (peers.length!==2 || peers.some(o=>!o.paint)) continue;
+     if (peers.some(o=>!o.paint)) continue;
      for (const o of peers) obstacles.push(...o.badges,...o.paint);
-     fit(t,t.sr.width*.09,obstacles);
+     fit(t,Math.min(t.sr.width*.14,Math.max(0,t.sr.width*.5-gap)),obstacles);
    }
    for (const t of items) {
      const {a,k,group,img,br,box,seat}=t;
@@ -624,7 +660,23 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
  function fit(){
   queued=false;const active=!!document.querySelector('#v-seat.on');document.documentElement.classList.toggle('ch-seat-viewport',active);const grid=document.getElementById('sg');if(!active||!grid||!grid.offsetWidth||typeof S==='undefined')return;if(scrollY||scrollX)window.scrollTo(0,0);
   const wrap=grid.parentElement,cs=getComputedStyle(wrap),vp=window.visualViewport;
-  const columns=Math.max(1,S.grid?.c||1),rows=Math.max(1,S.grid?.r||1);
+
+  const fullCols=Math.max(1,S.grid?.c||1),fullRows=Math.max(1,S.grid?.r||1);
+  let columns=fullCols, rows=fullRows;
+  // Project the occupied rectangle, preserving gaps and every saved coordinate.
+  const cells=Array.from(grid.children);
+  const taken=cells.flatMap((el,i)=>el.classList.contains('empty')?[]:[i]);
+  if(document.documentElement.classList.contains('seatCinema')&&taken.length&&cells.length===rows*columns){
+    const xs=taken.map(i=>i%fullCols),ys=taken.map(i=>Math.floor(i/fullCols));
+    const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    columns=x1-x0+1;rows=y1-y0+1;
+    cells.forEach((el,i)=>{
+      const x=i%fullCols,y=Math.floor(i/fullCols);
+      el.classList.toggle('seatRim',x<x0||x>x1||y<y0||y>y1);
+    });
+  }else for(const el of cells)el.classList.remove('seatRim');
+  grid.style.gridTemplateColumns='repeat('+columns+',minmax(0,1fr))';
+
   let bottom=Math.min(innerHeight,vp?vp.offsetTop+vp.height:innerHeight)-6-(document.body.classList.contains('chTabOn')?42:0);
   const dock=document.getElementById('dock');if(dock&&!document.body.classList.contains('chDockPop')&&!document.body.classList.contains('nwsheet')&&getComputedStyle(dock).display!=='none'){const r=dock.getBoundingClientRect();if(r.height&&r.top>0)bottom=Math.min(bottom,r.top-6);}
   let below=(parseFloat(cs.paddingBottom)||0)+(parseFloat(cs.marginBottom)||0);
@@ -641,7 +693,7 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
   grid.classList.remove('ch-readable');grid.classList.add('ch-projector');
   const dense=rows>=5;
   grid.classList.toggle('ch-seat-corners',dense);
-  const deskHeight=Math.min((height-4)*.33,Math.max(20,(width-4)*.30));
+  const deskHeight=Math.min((height-4)*.29,Math.max(21,Math.min(34,(width-4)*.29)));
   grid.style.setProperty('--desk-h',deskHeight*.85+'px');
   grid.style.setProperty('--desk-trim',Math.min(4,deskHeight*.10)+'px');
   grid.style.setProperty('--cw',width+'px');grid.style.setProperty('--ch',height+'px');grid.style.gap=gap+'px';
@@ -671,6 +723,23 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
  const originalInstall=window.CH_SEAT_CONTROLS?.install;
  if(originalInstall)window.CH_SEAT_CONTROLS.install=function(){const result=originalInstall.apply(this,arguments);wrap();return result;};
  let wrapped=false;function wrap(){if(wrapped||typeof seatZoom!=='function')return;wrapped=true;const original=seatZoom;seatZoom=function(){if(document.querySelector('#v-seat.on')){schedule();return;}return original.apply(this,arguments);};schedule();}
+
+ function seatProjection(){
+   if(document.getElementById('seatCinema'))return;
+   const root=document.documentElement,b=document.createElement('button');
+   b.id='seatCinema';b.type='button';document.body.append(b);
+   function update(active){
+     root.classList.toggle('seatCinema',active);
+     b.setAttribute('aria-pressed',String(active));
+     const en=root.classList.contains('i18n-en')||root.lang==='en'||new URLSearchParams(location.search).get('lang')==='en';
+     b.textContent=active?(en?'Exit zoom':'退出放大'):(en?'Zoom':'投影放大');
+     fittedGrid=null;schedule();
+   }
+   b.onclick=()=>update(!root.classList.contains('seatCinema'));
+   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('seatCinema'))update(false)});
+   update(false);
+ }
+ if(document.body)seatProjection();else document.addEventListener('DOMContentLoaded',seatProjection,{once:true});
  function observeSeats(){new MutationObserver(records=>{wrap();if(records.some(r=>r.target.nodeType===1&&((!r.target.closest('#sg .slv,#sg .sbar')&&r.target.closest('#v-seat,#dock,header,#fcBar'))||[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches('#v-seat,#dock,#fcBar')||n.querySelector('#sg')))))){schedule();}}).observe(document.body,{childList:true,subtree:true});wrap();schedule();}
  if(document.body)observeSeats();else document.addEventListener('DOMContentLoaded',observeSeats,{once:true});
  addEventListener('resize',schedule);if(window.visualViewport){visualViewport.addEventListener('resize',schedule);visualViewport.addEventListener('scroll',schedule);}document.fonts?.ready.then(()=>{nameFits.clear();textMetrics.clear();fittedGrid=null;schedule();});wrap();schedule();

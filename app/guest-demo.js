@@ -173,7 +173,7 @@
   function preferredDemoColumns(current = 0) {
     const width = Math.max(1, innerWidth - 28);
     const height = Math.max(1, innerHeight - 222);
-    const size = columns => Math.min(width / columns - 4, height / Math.ceil(30 / columns) * .52);
+    const size = columns => Math.min(width / columns - 4, height / Math.ceil(30 / columns) * .77);
     const best = [6, 8, 10].reduce((a, b) => size(b) > size(a) ? b : a);
     return current && size(current) >= size(best) * .96 ? current : best;
   }
