@@ -55,6 +55,13 @@
       t('打開本週回顧，為下一堂課做好準備。','Check this week’s class activity before your next lesson.'),t('查看回顧','See review'),review];
     if (day >= 3) return [t('今天換個方式提問','Try a different way to call on students'),
       t('用轉盤抽一位學生，答對後直接加分。','Spin the wheel, then award points for a correct answer.'),t('打開轉盤','Open wheel'),wheel];
+    // Reuse the dismissible hall tip. No in-lesson overlays or extra tracking.
+    if (day <= 2 && stats?.awards > 0 && stats.days === 1 &&
+        !window.CH?.fpShared && !document.body.classList.contains('chLockRO')) {
+      return [t('下一堂，試試全班加分','Next lesson, try a class reward'),
+        t('先約好「大家翻到第 24 頁就一起加分」。點「全班加分」後，接著讀第一行。','Agree on a page to turn to. Once everyone is ready, award the class and start reading the first line.'),
+        t('繼續上課','Resume'),resume];
+    }
     if (day === 2) return [t('接著上次的課堂','Pick up where you left off'),
       t('沿用已儲存的座位與分數，開始今天的課堂。','Start with your saved seats and points.'),t('繼續上課','Resume'),resume];
     return [t('讓準備好的學生先得到鼓勵','Recognise students who are ready'),

@@ -77,6 +77,7 @@
 <link rel="stylesheet" href="/showcase/showcase.css?v=20261212">
 <script src="/showcase/showcase.js?v=20261212" defer></script>
 <link rel="stylesheet" href="/class-plans.css?v=20261214">
+<link rel="stylesheet" href="/growth-links.css?v=08ddb29060a2">
 </head>
 <body>
 
@@ -92,7 +93,10 @@
 <p class="intro">選擇人數，不用輸入姓名，就能點座位加分。<br>免費註冊就能自訂獎勵，跨裝置接著上課。</p>
 <div class="actions"><a class="button primary" href="/app/guest.html?lang=zh">免登入選人數試玩</a><a class="button secondary" href="/app/?lang=zh&amp;auth=signup">免費建立班級</a></div>
 <p class="assurance">註冊享 30 天 Pro 體驗，無須信用卡。 <a href="#pricing">比較方案</a></p>
-<button class="hero-video video-open" aria-haspopup="dialog" aria-controls="setup-dialog"><span aria-hidden="true">▶</span> 15 秒看老師貼上名單、建班和加分</button>
+<div class="hero-shortcuts">
+<a class="hero-video score-preview" href="/start.html"><span aria-hidden="true">+</span>一鍵體驗全班加分</a>
+<button class="hero-video video-open" aria-haspopup="dialog" aria-controls="setup-dialog"><span aria-hidden="true">▶</span> 15 秒看建班</button>
+</div>
 
 </div>
 <div class="stage-wrap"><span class="orbit-label label-a">每個孩子，都有自己的英雄</span><span class="orbit-label label-b">一個班，一起冒險</span>
@@ -228,17 +232,18 @@
  <ul><li>貼上名單或使用編號，雲端同步班級</li><li>自訂加分、分組、抽人、黑板和計時</li><li>功課與備忘、個別學生紀錄和家長短摘要、基本匯出</li><li>角色升級、養寵物、建小木屋和合作挑戰</li></ul>
  <a class="button primary" href="/app/?lang=zh&amp;auth=signup">免費建立班級</a>
 </article><article class="path path-pro">
- <div class="path-top"><img loading="lazy" src="/app/character-art-v1/guest_kn2.webp" alt="" width="112" height="112"><p>帶多班或整理班務</p><h3>Pro 教師版</h3></div>
+ <div class="path-top"><img loading="lazy" src="/app/character-art-v1/guest_kn2.webp" alt="" width="112" height="112"><p>同時帶多個班</p><h3>Pro 教師版</h3></div>
  <div class="path-cost"><span>HK$</span> 248<small>／年</small></div>
  <p class="path-note">或每月 HK$30。年繳省 HK$112。</p>
- <ul><li>免費版全部功能，另可管理多個班級</li><li>整班家長摘要，一次複製、列印或匯出 CSV</li><li>查看詳細摘要和學期趨勢</li><li>小屋可升至 2–5 級，挑戰最高難度的魔王</li></ul>
+ <ul><li>保留免費版功能，分班管理名單和分數</li><li>一次整理全班家長摘要，可複製、列印或匯出 CSV</li><li>查看詳細摘要和學期趨勢</li><li>小屋可升至 2–5 級，挑戰最高難度的魔王</li></ul>
  <a class="button secondary" href="/app/?lang=zh&amp;auth=signup">免費體驗 Pro 30 天</a>
 </article><article class="path path-school">
  <div class="path-top"><img loading="lazy" src="/app/character-art-v1/guest_ic2.webp" alt="" width="112" height="112"><p>同校協作</p><h3>學校版</h3></div>
  <div class="path-cost"><span>HK$</span> 3,880<small>／年</small></div>
  <p class="path-note">含 40 位教師，每增一位每年 HK$88。</p>
- <ul><li>包含 Pro 教師版功能</li><li>班主任與科任老師共用班級</li><li>同一時間由一位老師編輯，方便交接</li><li>老師自行決定分享哪些班級</li></ul>
- <a class="button secondary" href="#school-sharing">了解校內共用</a>
+ <ul><li>含 Pro 功能，班主任與科任老師共用班級</li><li>每次由一位老師編輯，交接時保留分數</li><li>驗證學校電郵後，到「帳戶」→「學校方案」啟動 30 天免卡試用</li><li>每個帳戶及學校網域各限試用一次</li></ul>
+ <div class="school-resources"><a href="#school-sharing">共用班級說明</a><a href="/school-guide-zh.pdf" type="application/pdf">學校簡介 PDF</a></div>
+ <a class="button secondary school-signup" href="/app/?lang=zh&amp;auth=signup">用學校電郵註冊</a>
 </article></div>
 <p class="path-post">所有價格以港幣計算。想先看學生畫面？ <a href="/app/guest.html?lang=zh">免登入試玩</a></p>
 </section>
@@ -253,7 +258,7 @@
 <details><summary>試玩時建立的班級可以保留嗎？</summary><p>可以。重新整理或離開前，先選「免費儲存班級」並同意暫存。在 24 小時內用同一瀏覽器註冊或登入，再確認匯入。只有你建立的編號班級可以匯入，示範班不會匯入。</p></details>
 <details><summary>學生需要手機或帳戶嗎？</summary><p>不需要。老師用電腦打開網頁即可帶班。可用編號或別名代替學生真名。</p></details>
 <details><summary>老師可以控制遊戲及聲音嗎？</summary><p>可以。老師決定何時使用各種玩法，也可以關閉音效、開啟安靜模式，或隱藏排行榜。</p></details>
-<details id="school-sharing"><summary>同校老師怎樣共用班級？</summary><p>學校版由老師選擇要分享的班級。分享後，同校老師可以查看，一次由一位老師編輯。個人班級不會自動分享。</p></details>
+<details id="school-sharing"><summary>同校老師怎樣共用班級？</summary><p>學校版由老師選擇要分享的班級。分享後，同校老師可以查看，一次由一位老師編輯。個人班級不會自動分享。</p><p>分享會建立校內副本，與個人原班分開儲存，兩者不會同步。學校試用期滿未訂閱，校內班級轉為唯讀，仍可查看及匯出資料。</p></details>
 <details><summary>終身會員的個人權益會改變嗎？</summary><p>不會。現有終身會員在班級英雄營運期間繼續享有原有個人方案權益。</p></details>
 </div>
 </section>

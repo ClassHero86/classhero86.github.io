@@ -1,0 +1,16 @@
+.hero-shortcuts,.school-resources{display:flex;align-items:center;flex-wrap:wrap;gap:0 18px}
+.hero-shortcuts .score-preview{text-decoration:none}
+.hero-shortcuts .score-preview span{font-size:18px;line-height:1;background:#c4eedc;color:#0e584d}
+.hero-shortcuts .score-preview:hover span{background:#a6e2cd}
+.path-school .school-resources{gap:0 14px;margin:-6px 0 12px}
+.school-resources a{display:inline-flex;min-height:40px;align-items:center;font-size:14px;font-weight:700;color:#105d55;text-decoration:underline;text-underline-offset:4px}
+.path-school .school-signup{white-space:normal;text-align:center;line-height:1.4}
+@media(max-width:650px){
+ .hero .hero-shortcuts{column-gap:15px}
+ .hero .hero-shortcuts .hero-video{gap:6px;font-size:13px}
+ .path-school .school-resources{margin:-5px 0 10px}
+}
+@media(max-width:370px){
+ .hero .hero-shortcuts{column-gap:10px}
+ .hero .hero-shortcuts .hero-video{font-size:12px}
+}

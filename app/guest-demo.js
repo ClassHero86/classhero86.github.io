@@ -97,8 +97,13 @@
     for (let i = 1; i <= 60; i++) count.add(new Option(String(i), String(i), i === 32, i === 32));
     function paint() {
       const own = S === mine;
-      title.textContent = own ? t('你的班級已準備好', 'Your class is ready') : t('免登入示範班', 'Demo class · No sign-in');
-      hint.textContent = own ? t('點座位加分，離開前記得儲存。', 'Tap a seat to award points. Save before leaving.')
+      // Keep the existing toolbar and recalculate on scoring, undo and room changes.
+      const scored = own && mine.students.some(st => st.exp > 0);
+      title.textContent = scored ? t('加分成功！想下次接著用？', 'Points awarded! Keep this class?')
+        : own ? t('試試第一次加分', 'Try your first award') : t('免登入示範班', 'Demo class · No sign-in');
+      hint.textContent = scored
+        ? t('先點「免費儲存班級」同意暫存，24 小時內用同一瀏覽器登入或註冊，確認匯入。', 'Tap Save for free and agree to save a draft. Sign in or sign up in this browser within 24 hours and confirm import.')
+        : own ? t('點一個編號加分。離開前記得儲存班級。', 'Tap a student number to award points. Save before leaving.')
         : mine ? t('示範分數不會加入你的班級。', 'Demo points stay in this class.')
         : t('選人數就能試，註冊後一班永久免費。', 'Pick a size. Keep one class free after signup.');
       label.hidden = !!mine;
