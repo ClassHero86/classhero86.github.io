@@ -99,10 +99,11 @@
   }
   function report(room, days, log = logFor(room)) {
     const p = period(days), active = new Set(), present = new Set(), involved = [], helpers = [], missing = [];
-    let awards = 0, points = 0, attendance = 0, marked = 0, cooperation = 0, nativePoints = 0;
+    let awards = 0, awardDays = 0, points = 0, attendance = 0, marked = 0, cooperation = 0, nativePoints = 0;
     const inRange = d => d >= p.from && d <= p.today;
     for (const [d,x] of Object.entries(log.days)) if (x && inRange(d)) {
       if (x.awards || x.joins || x.help) active.add(d);
+      if (count(x.awards)) awardDays++;
       awards += count(x.awards); points += count(x.points);
       if (days) cooperation += count(x.help);
     }
@@ -123,7 +124,7 @@
       }
     }
     const stats = { start:p.start, end:p.end, students:room.students.length,
-      days:active.size || null, awards:awards || null, points:(days ? points : nativePoints || points) || null,
+      days:active.size || null, awardDays, awards:awards || null, points:(days ? points : nativePoints || points) || null,
       attendance:marked ? attendance : null, marked:marked || null,
       cooperation:cooperation || null, participants:involved.length || null };
     return { stats, p, active, helpers, involved, missing:missing.filter(st => present.has(st) || !marked) };
@@ -407,6 +408,20 @@
       toggle.setAttribute('aria-expanded','false');
       details.append(toggle,names);
     }
+    if (writable(room) && !window.CH.fpShared && !$('chLockIc') && window.fpFeedback?.openFromReview) {
+      const family = node('div','tw-family');
+      const free = window.CH.entitlement?.()?.kind === 'free';
+      family.append(node('div','',free
+        ? t('免費整理一位學生的家長摘要，也可預覽 Pro 全班範例。','Prepare one student’s update for free or preview the Pro class report.')
+        : t('一次整理全班的家長摘要，逐份檢查後再分享。','Prepare updates for the whole class and review each one before sharing.')));
+      family.append(button('tw-parents',t('開啟家長摘要','Open family updates'),() => {
+        if (current() === room && writable(room) && details.isConnected && !window.CH.fpShared && !$('chLockIc')) {
+          hideNames();
+          window.fpFeedback?.openFromReview?.(room);
+        }
+      }), node('small','',t('會顯示學生姓名，請先關閉投影。','Student names will appear. Stop projecting first.')));
+      details.append(family);
+    }
     const note = t('「—」表示未有記錄。到課包括遲到，只計已點名人次。加分人次及冒險按此裝置記錄，每週一重新開始。',
       'A dash means no record. Attendance includes late arrivals and counts marked entries only. Awards and quest progress use this device and restart on Monday.');
     details.append(node('small','tw-note',note));
@@ -500,7 +515,11 @@
     mount();
     return true;
   }
-  window.CHTeacherWeek = Object.freeze({ install,summary });
+  function lessonKey() {
+    const room = current();
+    return writable(room) && !window.CH.fpShared && !$('chLockIc') ? key(room) : null;
+  }
+  window.CHTeacherWeek = Object.freeze({ install,summary,lessonKey });
   if (!install() && !window.CH_GUEST?.enabled) {
     const retry = setInterval(() => { if (install()) clearInterval(retry); },300);
     setTimeout(() => clearInterval(retry),45000);

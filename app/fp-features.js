@@ -61,11 +61,31 @@
     return st.name+T('：',': ')+parts.join(T('。','. '))+T('。','.');
   }
 
+  // Use the real formatter, but never read classmates' records for a Free preview.
+  function examples(){
+    const sample=(name,week,help)=>text({name},{},'parent',{wkD:()=>week,wkH:()=>help});
+    return [sample(T('小晴','Avery'),3,1),sample(T('小宇','Sam'),4,0)];
+  }
+
+  function openFromReview(room){
+    const review=document.querySelector('#v-hall.on #chWeekReview:not([hidden])');
+    if(!review?.getClientRects().length || document.hidden || document.querySelector('#modal:not(.hide)') ||
+       !window.CH?.profile?.user_id || window.CH_GUEST?.enabled || window.CH.fpShared ||
+       document.getElementById('chLockIc') || document.body.classList.contains('chLockRO') ||
+       window.CH_EXPIRED?.() || !window.CH.canWrite?.() || !window.CHTeacherWeek?.summary?.()?.students ||
+       typeof S==='undefined' || room!==S || typeof summaryModal!=='function')return false;
+    // Same entry point as Print / Export → Parent summaries, including all plan checks.
+    summaryModal();
+    return !!document.getElementById('fpFeedback');
+  }
+
   function open(room,api){
     const {summaryOf,modal,closeM,toast,esc,fpFree,fpAccess,fpLabel,csvOf,dlFile,printReport}=api;
     const people=room.students.slice(), free=fpFree(), drafts={parent:new Map(),full:new Map()};
     const read=st=>drafts[mode].get(st)??summaryOf(st,mode);
     const title=T('家長摘要','Parent summaries');
+    const count=people.length;
+    const batchLabel=T(`全班 ${count} 份摘要`,count===1?'1 student summary':`${count} student summaries`);
     let mode='parent', student=people[0];
     const pro=fn=>()=>{if(fpAccess('reports'))fn()};
     async function copy(value,one,report=toast){
@@ -74,7 +94,16 @@
     }
     const card='display:block;width:100%;box-sizing:border-box;padding:14px;border:0;border-radius:12px;font:500 16px/1.6 system-ui;white-space:pre-wrap;background:#f3f8ee;color:#173c39;overflow-wrap:anywhere;user-select:text';
     modal(`<section id="fpFeedback" data-notr translate="no">
-      <style>#fpFeedback button{white-space:normal;max-width:100%}#fpFeedback .row{gap:10px;margin:12px 0}#fpFeedback .dim{margin:10px 0;line-height:1.5}#fpFeedback summary{cursor:pointer;padding:8px}#fpPrivate::backdrop{background:#13283a}</style>
+      <style>
+        #fpFeedback button{white-space:normal;max-width:100%;height:auto;overflow-wrap:anywhere}
+        #fpFeedback .row{gap:10px;margin:12px 0;flex-wrap:wrap}
+        #fpFeedback .dim{margin:10px 0;line-height:1.5}
+        #fpFeedback details{padding:0 12px;background:#fff7db;color:#493421;border:1px solid #d9b96c;border-radius:12px;overflow-wrap:anywhere}
+        #fpFeedback summary{cursor:pointer;padding:12px 0;font-weight:800;line-height:1.45}
+        #fpFeedback summary small{display:block;font-size:14px;font-weight:500;margin-top:4px}
+        #fpFeedback details p{margin:0 0 10px;line-height:1.5}
+        #fpPrivate::backdrop{background:#13283a}
+      </style>
       <h2>${title}</h2>
       <label for="fpPerson">${T('學生','Student')}</label>
       <select id="fpPerson" style="box-sizing:border-box;width:100%;font:inherit;padding:8px;margin-top:4px">
@@ -92,8 +121,19 @@
         <button class="chip" id="fpCopyOne">${T('複製這一份','Copy this summary')}</button>
         ${free?'':`<button class="nb" id="fpPreview">${T('單人隱私預覽','Private preview')}</button>`}
       </div>
-      ${free?`<div class="row"><button class="nb" id="smCopy">${T('全班複製、列印與匯出','Copy, print or export the class')}</button></div>`:
-        `<details id="fpBatch"><summary>${T('全班摘要','Class summaries')} · ${people.length}</summary>
+      ${free?`<details id="fpExamples">
+          <summary>${T('看看 Pro 如何整理全班摘要','See how Pro prepares class summaries')}
+            <small>${batchLabel} · ${T('一次匯出、列印或複製','Export, print or copy in one step')}</small>
+          </summary>
+          <p><strong>${T('虛構示例，並非本班資料','Fictional examples, unrelated to your class')}</strong></p>
+          ${examples().map(s=>`<p style="${card}">${esc(s)}</p>`).join('')}
+          <p>${T('每人一份，可逐份修改後再匯出。免費版仍可逐份複製。','Edit each summary before exporting the set. You can still copy one at a time for free.')}</p>
+          <div class="row"><button class="nb" id="smCopy">${T('查看 Pro 方案','View Pro plans')}</button></div>
+        </details>`:
+        `<details id="fpBatch"><summary>${batchLabel}
+            <small>${T('一次複製、匯出 CSV 或列印 · 展開會顯示學生姓名','Copy, export CSV or print together · Opens a list with student names')}</small>
+          </summary>
+          <p>${T('全班資料請留作教師使用，與家長分享時只提供該生的摘要。','Keep the class list private. Share only the relevant student’s summary with each family.')}</p>
           <div class="row">
             <button id="smCopy" class="nb">${T('複製全班','Copy class')}</button>
             <button id="smCsv" class="nb">${T('匯出 CSV','Export CSV')}</button>
@@ -124,7 +164,7 @@
       $('fpCopyOne').onclick=()=>{if(free||fpAccess('reports'))copy(read(student),true)};
       update();
       if(free){
-        fpLabel($('smD'));fpLabel($('smCopy'));
+        fpLabel($('smD'));
         $('smCopy').onclick=pro(()=>open(room,api));
         return;
       }
@@ -154,5 +194,5 @@
       });
     });
   }
-  window.fpFeedback={text,open};
+  window.fpFeedback={text,open,openFromReview};
 })();

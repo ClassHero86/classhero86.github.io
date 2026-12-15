@@ -17,7 +17,7 @@
     return false;
   }
   const seat = () => trigger('#v-hall [data-hk="seat"]') || trigger('nav [data-v="seat"]');
-  const resume = () => trigger('#chTeacherWeek .tw-last') || trigger('#chTeacherWeek .tw-start') || seat();
+  const resume = () => trigger('#chTeacherWeek .tw-start') || seat();
   const wheel = () => trigger('#v-hall [data-hk="wheel"]') || trigger('nav [data-v="wheel"]');
   function review() {
     const existing = document.querySelector('#chTeacherWeek .tw-review:not([hidden])');
@@ -55,32 +55,64 @@
       t('打開本週回顧，為下一堂課做好準備。','Check this week’s class activity before your next lesson.'),t('查看回顧','See review'),review];
     if (day >= 3) return [t('今天換個方式提問','Try a different way to call on students'),
       t('用轉盤抽一位學生，答對後直接加分。','Spin the wheel, then award points for a correct answer.'),t('打開轉盤','Open wheel'),wheel];
-    // Reuse the dismissible hall tip. No in-lesson overlays or extra tracking.
-    if (day <= 2 && stats?.awards > 0 && stats.days === 1 &&
-        !window.CH?.fpShared && !document.body.classList.contains('chLockRO')) {
-      return [t('下一堂，試試全班加分','Next lesson, try a class reward'),
-        t('先約好「大家翻到第 24 頁就一起加分」。點「全班加分」後，接著讀第一行。','Agree on a page to turn to. Once everyone is ready, award the class and start reading the first line.'),
-        t('繼續上課','Resume'),resume];
-    }
     if (day === 2) return [t('接著上次的課堂','Pick up where you left off'),
       t('沿用已儲存的座位與分數，開始今天的課堂。','Start with your saved seats and points.'),t('繼續上課','Resume'),resume];
     return [t('讓準備好的學生先得到鼓勵','Recognise students who are ready'),
       t('從座位表選擇加分項目，再點選學生。','Choose a reward on the seating chart, then select a student.'),t('試一次加分','Award points'),seat];
+  }
+  // Store only the chosen prompt ID on this device, keyed like the weekly log.
+  function routine(text, scope, today) {
+    const choices = [
+      ['books',t('上課準備','Getting ready'),t('「課本翻到今天這一頁，手指放在第一行。」全班準備好就按「全班加分」，接著一起讀。','“Open your book and point to the first line.” Award the class when everyone is ready, then read together.')],
+      ['listen',t('討論後收心','After discussion'),t('「說完這一句，就看向老師。」等大家都看過來，按「全班加分」，再請一組分享。','“Finish your sentence and look this way.” Award the class when everyone is listening, then invite one group to share.')],
+      ['tidy',t('下課前整理','Packing up'),t('「把桌面收好，椅子推回去。」全班完成後按「全班加分」，一起看看今天的成果。','“Clear your desk and tuck in your chair.” Award the class when everyone is done and review the day together.')]
+    ];
+    const select = el('select','tg-routine','');
+    select.setAttribute('aria-label',t('選擇課堂情境','Choose a classroom routine'));
+    for (const [id,name] of choices) {
+      const option = el('option','',name);
+      option.value = id;
+      select.append(option);
+    }
+    const key = scope + ':routine';
+    let saved;
+    try { saved = localStorage.getItem(key); } catch { /* optional */ }
+    if (choices.some(([id]) => id === saved)) select.value = saved;
+    const line = el('div','tg-desc',choices[select.selectedIndex][2]);
+    line.setAttribute('aria-live','polite');
+    select.onchange = () => {
+      line.textContent = choices[select.selectedIndex][2];
+      if (scope === window.CHTeacherWeek.lessonKey()) {
+        try { localStorage.setItem(key,select.value); } catch { /* usable without storage */ }
+      }
+    };
+    const top = el('div','tg-plan','');
+    top.append(el('strong','tg-title',today ? t('下一堂，試試這一句','Try this next lesson') : t('今天上課，試試這一句','Try this in class today')),select);
+    text.append(top,line);
   }
   function render() {
     const box = card();
     if (!box) return;
     const state = window.CH?.entitlement?.();
     const left = state?.daysLeft;
-    const show = state?.kind === 'trial' && Number.isFinite(left) && left > 0 && window.CH.canWrite() && !$('chLockIc');
-    if (!show) { box.replaceChildren(); return; }
-    const day = Math.max(1,31-left);
-    const hidden = 'ch:trial:hide:' + day + ':' + new Date().toDateString();
+    const trial = state?.kind === 'trial' && Number.isFinite(left) && left > 0;
+    if ((!trial && state?.kind !== 'free') || window.CH_GUEST?.enabled || !window.CH.canWrite() ||
+        $('chLockIc') || window.CH.fpShared || document.body.classList.contains('chLockRO')) {
+      box.replaceChildren(); return;
+    }
+    const day = trial ? Math.max(1,31-left) : 0;
+    const scope = window.CHTeacherWeek?.lessonKey?.();
+    const hidden = 'ch:trial:hide:' + (scope || 'empty') + ':' + new Date().toDateString();
     try { if (sessionStorage.getItem(hidden)) { box.replaceChildren(); return; } } catch { /* private window */ }
     const stats = window.CHTeacherWeek?.summary?.(30);
-    const [heading,desc,label,action] = step(day, !!stats?.students,stats,left);
+    const plan = scope && stats?.awardDays === 1 && day < 23;
+    if (!trial && !plan) { box.replaceChildren(); return; }
+    const [heading,desc,label,action] = plan
+      ? ['','',t('開啟本班座位表','Open seating chart'),seat]
+      : step(day, !!stats?.students,stats,left);
     const text = el('div','tg-text','');
-    text.append(el('strong','tg-title',heading),el('div','tg-desc',desc));
+    if (plan) routine(text,scope,!!window.CHTeacherWeek.summary(1)?.awards);
+    else text.append(el('strong','tg-title',heading),el('div','tg-desc',desc));
     const btn = el('button','tg-next',label);
     const dismiss = el('button','tg-dismiss','×');
     btn.type = dismiss.type = 'button';
@@ -90,6 +122,7 @@
       try { sessionStorage.setItem(hidden,'1'); } catch { /* session storage unavailable */ }
     };
     btn.onclick = () => {
+      if (scope && scope !== window.CHTeacherWeek.lessonKey()) return;
       if (action()) window.CHJourney?.event?.(action === upgrade ? 'trial_upgrade_clicked' : 'trial_guide_clicked');
       else window.CH_LESSON_GUIDE?.open?.();
     };

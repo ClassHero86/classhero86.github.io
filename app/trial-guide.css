@@ -25,4 +25,10 @@ body.narrow #app>header #chClassTools button {font-size:12px!important;white-spa
   #chTrialJourney .tg-next {grid-column:1 / -1}
   #chTrialJourney .tg-dismiss {grid-column:2;grid-row:1;align-self:start}
 }
-@media print {#chTrialJourney:not(:empty){display:none}}
+#chTrialJourney .tg-plan{display:flex;align-items:center;gap:5px 12px;flex-wrap:wrap;margin-bottom:5px}
+#chTrialJourney .tg-routine{max-width:100%;min-height:36px;width:auto;padding:4px 8px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;color:#18493d;background:#fffef7;border:1px solid #977640;border-radius:9px}
+#chTrialJourney .tg-routine:focus-visible{outline:3px solid #bd591b;outline-offset:3px}
+#chTeacherWeek .tw-family{margin:12px 0;padding:10px 0;border-block:1px dashed var(--tw-rule);line-height:1.5;overflow-wrap:anywhere}
+#chTeacherWeek .tw-parents{margin:6px 10px 2px 0;border:2px solid var(--tw-deep);color:var(--tw-deep);padding:8px 12px;background:#fff9}
+#chTeacherWeek .tw-family small{display:inline-block}
+@media print {#chTrialJourney:not(:empty),#chTeacherWeek .tw-family{display:none}}
