@@ -98,11 +98,11 @@
     function paint() {
       const own = S === mine;
       title.textContent = own ? t('你的班級已準備好', 'Your class is ready') : t('免登入示範班', 'Demo class · No sign-in');
-      hint.textContent = own ? t('點選編號加分，讓蛋孵化。重新整理前請先儲存。', 'Tap a number to grow an egg. Save before refreshing.')
+      hint.textContent = own ? t('點座位加分，離開前記得儲存。', 'Tap a seat to award points. Save before leaving.')
         : mine ? t('示範分數不會加入你的班級。', 'Demo points stay in this class.')
-        : t('選擇人數試用自己的班級，無須輸入姓名。', 'Choose a class size to try your own class. No names needed.');
+        : t('選人數就能試，註冊後一班永久免費。', 'Pick a size. Keep one class free after signup.');
       label.hidden = !!mine;
-      start.textContent = mine ? t('儲存我的班級', 'Save my class') : t('建立我的班級', 'Start my class');
+      start.textContent = mine ? t('免費儲存班級', 'Save for free') : t('建立我的班級', 'Start my class');
       account.textContent = !mine ? t('登入', 'Sign in') : own ? t('試玩示範班', 'Try demo') : t('返回我的班級', 'My class');
       evolve.hidden = own || demo.students[0].exp >= evolveAt;
       evolve.textContent = t('加分看進化', 'Award & evolve');
@@ -275,7 +275,7 @@
       const explain = () => {
         modal('<h2>' + t('登入後使用完整功能', 'Sign in for all features') +
           '</h2><p>' + t('你可以先試玩加分、BOSS、扭蛋、夾公仔和棋盤。', 'Try points, boss battles, pet capsules, the claw machine and the board game.') +
-          '</p><button class="nb" id="chGuestLogin">' + (mine ? t('儲存我的班級','Save my class') : t('免費註冊','Sign up free')) +
+          '</p><button class="nb" id="chGuestLogin">' + (mine ? t('免費儲存班級','Save for free') : t('免費註冊','Sign up free')) +
           '</button> <button class="nb" id="chGuestClose">' + t('繼續試玩','Keep exploring') + '</button>', () => {
             document.getElementById('chGuestClose').onclick = closeM;
             document.getElementById('chGuestLogin').onclick = () => { closeM(); mine ? ownClass() : signIn(true); };

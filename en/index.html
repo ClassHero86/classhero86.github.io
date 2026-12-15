@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google-site-verification" content="KZR00obtBV-WNjhyoCqNRp5_nwhWB9tFUzpBE7poOUo" />
-<title>ClassHero — Give every student a reason to join in</title>
+<title>ClassHero — One class, free forever</title>
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
-<meta name="description" content="Choose your class size and try giving points without signing in. Sign up for a 30-day free trial. Students need no accounts.">
+<meta name="description" content="Choose your class size and try points without signing in. Keep one class free forever, sync across devices and explore Pro for 30 days. No card required.">
 <link rel="canonical" href="https://getclasshero.com/en/">
 <link rel="alternate" hreflang="zh-Hant" href="https://getclasshero.com/">
 <link rel="alternate" hreflang="en" href="https://getclasshero.com/en/">
 <link rel="alternate" hreflang="x-default" href="https://getclasshero.com/">
-<meta property="og:title" content="ClassHero — Give every student a reason to join in">
-<meta property="og:description" content="Choose your class size and try giving points without signing in. Sign up for a 30-day free trial. Students need no accounts.">
+<meta property="og:title" content="ClassHero — One class, free forever">
+<meta property="og:description" content="Choose your class size and try points without signing in. Keep one class free forever, sync across devices and explore Pro for 30 days. No card required.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://getclasshero.com/en/">
 <meta property="og:image" content="https://getclasshero.com/img/og_en.jpg">
@@ -31,7 +31,7 @@
   "@type": "SoftwareApplication",
   "name": "ClassHero",
   "alternateName": "ClassHero",
-  "description": "A classroom gamification platform for teachers: seating-chart points, a points system, boss battles, gacha and a world map that get the whole class taking part.",
+  "description": "Choose your class size and try points without signing in. Keep one class free forever, sync across devices and explore Pro for 30 days. No card required.",
   "url": "https://getclasshero.com/en/",
   "applicationCategory": "EducationalApplication",
   "operatingSystem": "Web",
@@ -39,31 +39,31 @@
   "offers": [
     {
       "@type": "Offer",
-      "name": "Individual Monthly",
-      "price": "30",
+      "name": "Free forever for one class",
+      "price": "0",
       "priceCurrency": "HKD",
-      "url": "https://getclasshero.com/en/"
+      "url": "https://getclasshero.com/en/#pricing"
     },
     {
       "@type": "Offer",
-      "name": "Individual Yearly",
+      "name": "Pro Monthly",
+      "price": "30",
+      "priceCurrency": "HKD",
+      "url": "https://getclasshero.com/en/#pricing"
+    },
+    {
+      "@type": "Offer",
+      "name": "Pro Yearly",
       "price": "248",
       "priceCurrency": "HKD",
-      "url": "https://getclasshero.com/en/"
+      "url": "https://getclasshero.com/en/#pricing"
     },
     {
       "@type": "Offer",
       "name": "School Plan (yearly, 40 teachers)",
       "price": "3880",
       "priceCurrency": "HKD",
-      "url": "https://getclasshero.com/app/?plan=school&lang=en"
-    },
-    {
-      "@type": "Offer",
-      "name": "Lifetime Membership (Founder Price)",
-      "price": "988",
-      "priceCurrency": "HKD",
-      "url": "https://getclasshero.com/app/?plan=lifetime&lang=en"
+      "url": "https://getclasshero.com/en/#pricing"
     }
   ],
   "author": {
@@ -76,6 +76,7 @@
 <script src="/app/funnel.js?v=8ebe5360e78c" defer></script>
 <link rel="stylesheet" href="/showcase/showcase.css?v=20261212">
 <script src="/showcase/showcase.js?v=20261212" defer></script>
+<link rel="stylesheet" href="/class-plans.css?v=20261214">
 </head>
 <body>
 
@@ -87,26 +88,22 @@
 <main>
 <section class="hero" aria-labelledby="hero-title">
 <div class="hero-copy">
-<p class="eyebrow">Start with one point</p>
-<h1 id="hero-title"><span>Give every student</span><span>a reason to join in.</span>
-</h1>
-<p class="intro">Choose your class size. No names needed.<br>Tap a student number to give points and watch their hero grow.</p>
-<div class="actions"><a class="button primary" href="/app/guest.html?lang=en">Try without signing in</a><a class="button secondary" href="/app/?lang=en&amp;auth=signup">Sign up free</a>
-</div>
-<p class="assurance">30-day free trial · No card needed · No student accounts</p>
+<h1 id="hero-title"><span>One class, free forever.</span><span>Every seat has a hero.</span></h1>
+<p class="intro">Choose a class size and tap a seat to give points. No names needed. Sign up to save your own rules and pick up on another device.</p>
+<div class="actions"><a class="button primary" href="/app/guest.html?lang=en">Try without signing in</a><a class="button secondary" href="/app/?lang=en&amp;auth=signup">Start free</a></div>
+<p class="assurance">Includes 30 days of Pro. No card needed. <a href="#pricing">Compare plans</a></p>
 <button class="hero-video video-open" aria-haspopup="dialog" aria-controls="setup-dialog"><span aria-hidden="true">▶</span> Watch class setup and scoring in 15 seconds</button>
-<div class="hero-tags"><span>Daily routines</span><span>Participation</span><span>Rewards</span>
-</div>
+
 </div>
 <div class="stage-wrap"><span class="orbit-label label-a">A hero for every student</span><span class="orbit-label label-b">One class, one adventure</span>
-<div class="stage" id="stage" role="group" aria-label="Interactive product preview">
+<div class="stage" id="stage" role="group" aria-label="Interactive ClassHero demo">
 <picture class="fallback" id="fallback">
 <source media="(max-width: 650px)" srcset="/showcase/media/stage-phone.webp">
 <img fetchpriority="high" src="/showcase/media/stage-wide.webp" alt="ClassHero class list and student heroes" id="fallback-image">
 </picture>
 <div id="scene" aria-hidden="true">
 </div>
-<div class="stage-note"><span class="live-dot"></span><span id="scene-status">Class preview</span>
+<div class="stage-note"><span class="live-dot"></span><span id="scene-status">Class in action</span>
 <button id="motion-toggle" hidden>Enable 3D</button>
 </div>
 <div class="screen-caption">
@@ -124,7 +121,7 @@
 </div>
 </div>
 </div>
-<div class="feature-rail" id="feature-rail" aria-label="Choose a feature to preview">
+<div class="feature-rail" id="feature-rail" aria-label="Choose a feature to explore">
 </div>
 <p class="scene-disclosure">Choose a feature or enlarge the screenshot for a closer look.</p>
 </section>
@@ -178,7 +175,7 @@
 </div>
 <div class="more-features">
 <h3>Give your class a shared adventure</h3>
-<p>Face a boss together, explore the world map, collect pets or try the claw machine and coin pusher.</p><a href="/app/?lang=en&amp;auth=signup">Sign up to explore all features</a>
+<p>Face a boss together, explore the world map, collect pets or try the claw machine and coin pusher.</p><a href="/app/?lang=en&amp;auth=signup">Try Pro free for 30 days</a>
 </div>
 <p class="fineprint">Screenshots taken on 11 December 2026 using the live version of ClassHero with fictional students. Some features are shown in an isolated demo. Select a screenshot to zoom and pan.</p>
 </section>
@@ -219,35 +216,31 @@
 <div class="tool-grid" id="tool-grid">
 </div>
 </section>
-<section class="pricing-section section" id="pricing">
-<div>
-<p class="eyebrow">Try it before you decide</p>
-<h2>Start with one class.</h2>
-<p>Sign up for 30 days free. No credit card needed.<br>All prices are in Hong Kong dollars (HKD).</p><a class="text-link" href="/app/guest.html?lang=en">Choose a class size and try it without signing in ↗</a>
+<section class="section plans" id="pricing" aria-labelledby="plans-title">
+<div class="plans-head">
+<h2 id="plans-title">Start with one class for free.</h2>
+<p>New accounts get full Pro access for 30 days. Then keep one class free forever.<br>Students keep the gear, pets and progress they earned.</p>
 </div>
-<div class="prices">
-<article>
-<h3>Individual monthly</h3>
-<p class="price"><small>HK$</small>30<span>/month</span>
-</p>
-<p>Renews monthly. Cancel anytime.</p><a class="button secondary" href="/app/?lang=en&amp;auth=signup">Create my class</a><a class="subscribe" href="/app/?plan=teacher&amp;lang=en">Subscribe monthly</a>
-</article>
-<article class="annual">
-<h3>Individual yearly</h3>
-<p class="price"><small>HK$</small>248<span>/year</span>
-</p>
-<p>Save over 30% compared with paying monthly.</p><a class="button primary" href="/app/?lang=en&amp;auth=signup">Create my class</a><a class="subscribe" href="/app/?plan=teacher_yearly&amp;lang=en">Subscribe yearly</a>
-</article>
-<details><summary>School plan and lifetime membership</summary>
-<p>The school plan costs HK$3,880 a year for up to 40 teachers and HK$88 a year per additional teacher. Lifetime membership is a one-time payment of HK$988 at the founder price for the first 100 members. It covers individual features for as long as ClassHero operates. See each plan for terms.</p>
-<div class="plan-links"><a href="/app/?plan=school&amp;lang=en">View school plan</a><a href="/app/?plan=lifetime&amp;lang=en">Buy lifetime membership</a>
-</div>
-</details>
-<details><summary>Trial discounts and school trials</summary>
-<p>If you upgrade an individual monthly or yearly plan during the last 7 days of your free trial or within 7 days after it ends, you get 50% off. Applies to the first 3 months of the monthly plan or the first year of the yearly plan; the trial discount does not apply to the school plan. The Lifetime founder price of HK$988 has no further discount. The early-bird offer runs only in August–September each year (20% off the first year of the individual yearly plan and the school plan). Discounts cannot be combined.</p>
-<p>Schools can try it free for 30 days too: sign in with a school email and start the school trial in the app. Up to 40 teachers, no credit card needed.</p>
-</details>
-</div>
+<div class="paths"><article class="path path-free">
+ <div class="path-top"><img loading="lazy" src="/app/character-art-v1/guest_fl2.webp" alt="" width="112" height="112"><p>For one class</p><h3>Free</h3></div>
+ <div class="path-cost"><span>HK$</span> 0<small>forever</small></div>
+ <p class="path-note">Up to 60 students. No student logins.</p>
+ <ul><li>Paste names or use numbers and sync across devices</li><li>Set point rules, form groups, pick names and use the board and timer</li><li>Track homework, keep notes, see individual records and short parent summaries, export class data</li><li>Level up, collect pets, build a home and face a boss together</li></ul>
+ <a class="button primary" href="/app/?lang=en&amp;auth=signup">Start free</a>
+</article><article class="path path-pro">
+ <div class="path-top"><img loading="lazy" src="/app/character-art-v1/guest_kn2.webp" alt="" width="112" height="112"><p>For busy teachers</p><h3>Pro</h3></div>
+ <div class="path-cost"><span>HK$</span> 248<small>/ year</small></div>
+ <p class="path-note">Or HK$30 a month. Save HK$112 a year with annual billing.</p>
+ <ul><li>Everything in Free, plus multiple classes</li><li>Copy, print or export class-wide parent summaries as CSV</li><li>See detailed summaries and term trends</li><li>Upgrade homes to levels 2–5 and face the toughest bosses</li></ul>
+ <a class="button secondary" href="/app/?lang=en&amp;auth=signup">Try Pro free for 30 days</a>
+</article><article class="path path-school">
+ <div class="path-top"><img loading="lazy" src="/app/character-art-v1/guest_ic2.webp" alt="" width="112" height="112"><p>For school teams</p><h3>School</h3></div>
+ <div class="path-cost"><span>HK$</span> 3,880<small>/ year</small></div>
+ <p class="path-note">40 teachers included. HK$88 a year per extra teacher.</p>
+ <ul><li>All Pro teaching tools</li><li>Share a class with colleagues at your school</li><li>One teacher edits at a time for a clear handover</li><li>Choose which classes to share</li></ul>
+ <a class="button secondary" href="#school-sharing">How class sharing works</a>
+</article></div>
+<p class="path-post">All prices in Hong Kong dollars. <a href="/app/guest.html?lang=en">Try without signing in</a></p>
 </section>
 <section class="faq-section section">
 <div>
@@ -255,24 +248,13 @@
 <h2>Common questions</h2>
 </div>
 <div class="faq">
-<details><summary>Do students need their own accounts?</summary>
-<p>No. Teachers manage the class. Use student numbers or nicknames to avoid entering unnecessary personal information.</p>
-</details>
-<details><summary>How does the demo differ from the free trial?</summary>
-<p>You can try the sample class or choose your own class size and use student numbers without signing in. Once you sign up, you can paste a class list and use ClassHero free for 30 days. No credit card needed.</p>
-</details>
-<details><summary>Can I keep the class I create in the demo?</summary>
-<p>Yes. Before you leave or refresh, select “Save my class” and agree to save a draft. Sign up or sign in using the same browser within 24 hours, then confirm that you want to add the class. Only your numbered class can be imported. The sample class stays in the demo.</p>
-</details>
-<details><summary>Can teachers control games and sounds?</summary>
-<p>Yes. You choose when to use each activity. You can turn sound effects on or off, use quiet mode and control leaderboard visibility.</p>
-</details>
-<details><summary>Can I share a class with other teachers at my school?</summary>
-<p>The school plan supports shared classes. Teachers at the school can view a shared class and one teacher at a time can edit it. Personal classes stay private unless you choose to share them.</p>
-</details>
-<details><summary>What happens when the trial ends?</summary>
-<p>Without a subscription, you can no longer give points or edit classes once the trial expires. For details on access and how we handle your data, see the terms or contact 86 Studio.</p>
-</details>
+<details><summary>How do the demo, Free and the Pro trial differ?</summary><p>In the demo, choose a class size and use student numbers. Sign up to save one class for free, paste a roster and sync across devices. New accounts also get 30 days of Pro, with no card required.</p></details>
+<details><summary>Can I keep giving points after the trial?</summary><p>Yes. If you have multiple personal classes, choose one to keep editing, scoring and saving for free. You can still view and export the others. Students keep earned gear, pets and progress. You pay only if you subscribe.</p></details>
+<details><summary>Can I keep the class I set up in the demo?</summary><p>Yes. Before you leave or refresh, select “Save for free” and agree to save a draft. Sign up or sign in using the same browser within 24 hours, then confirm the import. Only the numbered class you created can be imported.</p></details>
+<details><summary>Do students need phones or accounts?</summary><p>No. Open the website on your classroom computer. You can use numbers or nicknames instead of real names.</p></details>
+<details><summary>Can teachers control games and sounds?</summary><p>Yes. You choose when to use each activity. Turn off sounds, enable quiet mode or hide the leaderboard.</p></details>
+<details id="school-sharing"><summary>How does school sharing work?</summary><p>On the School plan, you choose which classes to share. Teachers at your school can view the shared class and one teacher at a time can edit it. Personal classes stay private unless shared.</p></details>
+<details><summary>Do I keep my lifetime membership?</summary><p>Yes. Existing lifetime members keep all their individual plan benefits for as long as ClassHero operates.</p></details>
 </div>
 </section>
 <section class="closing">
@@ -324,5 +306,6 @@
 </video>
 <p>In this sample class, the teacher gives three points for raising a hand and then undoes the award. The recording shows the Chinese interface.</p>
 </dialog>
+<script src="/class-plans.js?v=20261214" defer></script>
 </body>
 </html>

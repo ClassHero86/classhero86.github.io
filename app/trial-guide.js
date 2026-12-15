@@ -41,9 +41,9 @@
     if (day >= 23) {
       const urgent = day >= 28;
       return [
-        urgent ? t('試用還有 '+left+' 天', left === 1 ? '1 day left in your trial' : left+' days left in your trial')
+        urgent ? t('Pro 體驗還有 '+left+' 天', left === 1 ? '1 day left in your trial' : left+' days left in your trial')
           : t('看看這個月的課堂進展','Your month in class'),
-        recap || t('試用期結束後仍可查看記錄。訂閱後可繼續加分及編輯班級。','You can still view your records after the trial. Subscribe to keep awarding points and editing classes.'),
+        recap || t('Pro 到期後可選一班繼續免費使用，其餘個人班可查看及匯出。','Keep one class free after Pro. View or export your other classes.'),
         t('查看方案','View plans'), upgrade
       ];
     }

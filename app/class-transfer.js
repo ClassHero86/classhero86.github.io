@@ -124,10 +124,10 @@
     if (!guest || document.getElementById('chTransfer') || !room || !window.CH_GUEST.isMine(room)) return;
     track('guest_save_clicked');
     const prev = read(), count = room.students.length;
-    const ui = sheet(t('你的班級已準備好', 'Your class is ready'),
-      t(`共 ${count} 人。選擇註冊或登入即同意在這個瀏覽器暫存編號、角色、分數、金幣及遊戲券，24 小時內有效。登入後再確認匯入。\n\n不會保留姓名、示範班、寵物、裝備或遊戲紀錄。共用裝置的其他使用者可能看到或匯入暫存班級。`,
-        `${count} students. By choosing sign-up or sign-in you agree to keep student numbers, heroes, scores, coins and tickets in this browser for up to 24 hours. Confirm the import after signing in.\n\nNames, the demo class, pets, equipment and game history are excluded. Other users of a shared device could see or import this draft.`) +
-        (prev ? t('\n繼續會取代先前的暫存班級。', '\nContinuing replaces the previous draft.') : ''));
+    const ui = sheet(t(`儲存班級（${count} 人）`, `Save your class · ${count} ${count === 1 ? 'student' : 'students'}`),
+      t('只暫存編號、角色、分數、金幣和遊戲券。\n\n請在 24 小時內用這部裝置的同一瀏覽器登入，確認匯入。共用裝置上的其他人也可能查看或匯入。',
+        'Only numbers, heroes, points, coins and tickets are saved as a draft.\n\nSign in and confirm import in this browser on this device within 24 hours. Anyone sharing it could view or import the draft.') +
+      (prev && !prev.owner ? t('\n\n繼續會取代舊暫存。', '\n\nContinuing replaces the previous draft.') : ''));
     const go = signup => {
       const existing = read();
       if (!window.CH_GUEST.isMine(room) || !same(prev, existing) || existing?.owner) {
@@ -142,9 +142,14 @@
       }
       window.CH_GUEST.signIn(signup);
     };
-    ui.action('signup', t('同意暫存並免費註冊', 'Save draft and sign up free'), () => go(true), 'primary');
-    ui.action('login', t('同意暫存並登入', 'Save draft and sign in'), () => go(false));
-    ui.action('cancel', t('繼續試玩', 'Keep exploring'), ui.close, 'subtle');
+    if (prev?.owner) {
+      ui.note.textContent = t('舊暫存尚待確認，請先用原帳戶登入或清除舊暫存。', 'An earlier import is pending. Sign in with the original account or clear that draft first.');
+      ui.action('login', t('登入處理舊暫存（本班不會儲存）', 'Sign in for the old draft (discard this class)'), () => window.CH_GUEST.signIn(false), 'primary');
+    } else {
+      ui.action('signup', t('同意暫存，免費註冊', 'Save draft & sign up free'), () => go(true), 'primary');
+      ui.action('login', t('同意暫存並登入', 'Save draft & sign in'), () => go(false));
+    }
+    ui.action('cancel', t('繼續試玩', 'Keep exploring'), ui.close, 'subtle').autofocus = !!prev;
     if (prev) ui.action('clear', t('清除舊暫存', 'Clear previous draft'), () => {
       try { clear(prev); ui.close(); consent(room); }
       catch { ui.note.textContent = t('未能清除暫存。', 'Could not clear the draft.'); }
@@ -164,9 +169,9 @@
     if (guest || !draft || !user?.id || !user.email || user.is_anonymous) return rec;
     if (draft.owner && draft.owner !== await fingerprint(draft, user)) return rec;
     const n = draft.students.length;
-    const ui = sheet(t('匯入你的班級？', 'Import your class?'),
-      t(`這個瀏覽器有一個 ${n} 人的暫存班級。\n\n目前帳戶\n${user.email}\n\n請確認這是你的班級和帳戶。匯入會新增一班，原有班級會保留。若暫存不屬於你，請選擇「稍後再說」。`,
-        `This browser has a draft with ${n} students.\n\nSigned in as\n${user.email}\n\nConfirm that both the class and account are yours. Existing classes will be kept. Choose “Later” if this draft belongs to someone else.`));
+    const ui = sheet(t(`匯入 ${n} 人班級？`, `Import ${n} ${n === 1 ? 'student' : 'students'}?`),
+      t(`登入帳戶\n${user.email}\n\n請確認帳戶和班級都屬於你。匯入會新增一班，保留原有班級。`,
+        `Signed in as\n${user.email}\n\nConfirm the account and class are yours. This adds a new class and keeps existing classes.`));
     let busy = false;
     function alreadySaved(record) {
       return record && !record.pending && record.data?.rooms?.some(r => r.id === draft.id);

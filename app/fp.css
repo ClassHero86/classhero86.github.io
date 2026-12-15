@@ -1,0 +1,44 @@
+#fpShow,#fpLayer,#fpLayer button,#fpLayer a,#fpFill button,#fpIntro{font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;letter-spacing:normal;box-sizing:border-box;line-height:1.45}
+#fpShow{position:fixed;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));padding:8px 14px;color:#ffedac;background:#123d39;border:1px solid #f3cd72;box-shadow:0 3px 15px #062b2840;border-radius:28px;font-size:13px;font-weight:800;z-index:2147483000;cursor:pointer;min-height:32px}
+#fpShow:hover,#fpShow:focus-visible{background:#206154}
+#fpLayer{padding:0;border:0;background:#fffcf2;color:#0b423b;width:min(510px,94vw);max-height:90vh;max-height:90dvh;overflow:auto;box-shadow:0 18px 85px #002d3554;border-radius:24px;margin:auto;font-size:16px;white-space:normal;text-align:left}
+#fpLayer::backdrop{background:#0c2829ab;backdrop-filter:blur(4px)}
+#fpLayer .fpInside{padding:0 24px 20px;position:relative}
+#fpLayer button,#fpLayer a,#fpFill button{cursor:pointer;appearance:none;display:block;font:inherit;font-size:15px;font-weight:800;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:center;border:1px solid #c4d5cd;background:white;color:#103e3a;padding:11px 10px;box-shadow:none;border-radius:14px;text-decoration:none;margin:0;min-height:44px}
+#fpLayer .fpX{position:absolute;top:13px;right:13px;width:36px;height:36px;padding:0;min-height:0;background:#ffffff20;border:none;font-size:26px;line-height:1;color:white;border-radius:50%}
+#fpLayer .fpTop{display:flex;gap:13px;padding:39px 19px 25px;align-items:center;background:radial-gradient(circle at 16% 55%,#337766,transparent 38%),#0c433d;color:#fbf6e6;margin:0 -24px 22px}
+#fpLayer img{width:24%;height:auto;object-fit:contain;filter:drop-shadow(0 6px 4px #071d204a)}
+#fpLayer h2{color:white!important;font-size:clamp(21px,5.8vw,28px);line-height:1.23;margin:6px 0 10px;text-align:left;text-shadow:none;overflow-wrap:anywhere}
+#fpLayer p,#fpIntro p{font-size:14px;margin:0;line-height:1.55;font-weight:500}
+#fpLayer small{font-size:13px;color:#ffdf87;font-weight:800}
+#fpLayer .fpPrices,#fpLayer .fpOptions,#fpLayer .fpLinks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+#fpLayer .fpPrices button:first-child,#fpLayer .fpSummary{background:#ffdb68;border:1px solid #e1b030}
+#fpLayer .fpPrices b{display:block;font-size:25px}
+#fpLayer .fpPrices small{color:#416052;display:block;font-size:12px}
+#fpLayer .fpSummary,#fpLayer .fpLater{width:100%;margin:12px 0}
+#fpLayer .fpLinks{border-top:1px solid #d4e4df;padding-top:13px}
+#fpLayer .fpLinks a{font-size:14px;padding:8px;border:0;display:grid;place-items:center;background:#edf4ee}
+#fpLayer .fpHint{text-align:center;color:#47625d;font-size:13px}
+#fpLayer button:hover,#fpLayer a:hover,#fpFill button:hover{background:#fff0b8;color:#15382e}
+#fpLayer :focus-visible,#fpFill button:focus-visible{outline:3px solid #c55533;outline-offset:1px}
+#chOv .chPanel.fpAuth{max-width:min(470px,96vw);width:100%;padding:22px 25px;color:#123e39;border:1px solid #dce8df;border-radius:23px;box-shadow:0 12px 52px #021e2840;background:#fffcf4;font-family:"Microsoft JhengHei",system-ui,sans-serif}
+#chOv .fpAuth .chLogo{display:none}
+#chOv .fpAuth h2{color:#113d37;margin:5px 0 12px;font-size:24px;letter-spacing:.02em}
+#chOv .fpAuth .chTab.on,#chOv .fpAuth #chGo{background:#0e5549;color:white;box-shadow:none;border-color:#0e5549}
+#chOv .fpAuth #chGo{font-size:18px;min-height:47px;border-radius:13px}
+#chOv .fpAuth input:not([type=checkbox]){border:1px solid #9dbaaf;padding:10px 13px;border-radius:10px;font-size:16px;background:#fff;color:#143b36}
+#chOv .fpAuth .chKeep{font-size:14px;display:flex;align-items:center;flex-wrap:wrap}
+#chOv .fpAuth .chLbl{font-size:14px;margin:9px 0 4px}
+#chOv .fpAuth .chDim{color:#45615b;font-size:13px;line-height:1.45}
+#chOv #fpIntro{display:flex;gap:11px;align-items:center;background:linear-gradient(105deg,#0c443c,#176353);color:white;text-align:left;padding:15px 13px;border-radius:14px;margin-top:12px}
+#chOv #fpIntro b{font-size:19px;color:#ffdf80;letter-spacing:.01em}
+#chOv #fpIntro p{margin:3px 0 0;font-size:14px;color:white}
+#fpIntro img{display:block;width:78px;max-width:19vw;filter:drop-shadow(0 4px 3px #05282750)}
+#chOv #fpFill{display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:left;font-size:12px;font-weight:600;color:#5b625b;margin:10px 0}
+#chOv #fpFill button{background:#fff0bc;flex:none;min-height:33px;padding:6px 9px;font-size:13px;border:0}
+#chOv .chDev{display:none}
+@media(max-width:560px){#fpShow{font-size:11px;padding:5px 9px;bottom:calc(5px + env(safe-area-inset-bottom));right:6px}#fpLayer .fpInside{padding:0 18px 15px}#fpLayer .fpTop{margin:0 -18px 17px}#chOv .chPanel.fpAuth{padding:15px}#fpLayer .fpPrices b{font-size:21px}}
+#fpShow[hidden],body:has(#chOv .fpAuth) #fpShow{display:none}
+#app>header #fpShow{position:static;flex:none;white-space:nowrap;margin:0 1px;box-shadow:none;z-index:auto;min-height:28px;padding:4px 8px;font-size:12px}
+@media(max-width:560px){#app>header #fpShow{font-size:11px;padding:3px 6px}}
+#fpLayer .fpHide{display:block;margin:6px auto;background:none;border:none;box-shadow:none;padding:5px;color:#42605c;text-decoration:underline;font-size:13px;cursor:pointer}
