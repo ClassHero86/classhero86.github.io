@@ -37,6 +37,71 @@
     }
     return clocks.get(id);
   }
+  // Schedule the classroom chime on the audio clock while the Start gesture
+  // is still active. A blocked UI thread must not hold up the first note.
+  let bell = null;
+  function cancelBell() {
+    if (!bell) return;
+    for (const oscillator of bell.notes) {
+      oscillator.disconnect();
+      oscillator.stop();
+    }
+    bell = null;
+  }
+  function scheduleBell(id, end, gesture) {
+    if (!end || !DB.sound) { cancelBell(); return; }
+    const calm = !!DB.calm;
+    if (bell && bell.id === id && bell.end === end && bell.calm === calm) {
+      const drift = (bell.at - bell.ctx.currentTime) * 1000 - (end - Date.now());
+      if (bell.ctx.currentTime >= bell.at || Math.abs(drift) < 100) return;
+    }
+    cancelBell();
+    try {
+      if (!AC || AC.state === 'closed') AC = new (window.AudioContext || window.webkitAudioContext)();
+      const ctx = AC;
+      if (gesture && ctx.state === 'suspended') {
+        ctx.resume().catch(() => { /* Keep the visual countdown available. */ });
+      }
+      const at = ctx.currentTime + Math.max(0, end - Date.now()) / 1000;
+      bell = {id, end, ctx, at, calm, notes:[]};
+      // The same pitches, envelopes and calm-mode volume as the host's sUp.
+      const tones = calm ? [880] : [523,659,784,1046];
+      tones.forEach((freq,i) => {
+        const note = ctx.createOscillator(), gain = ctx.createGain();
+        const from = at + i * 0.09, to = from + (calm ? 0.06 : 0.14);
+        note.type = 'square';
+        note.frequency.setValueAtTime(freq,from);
+        note.frequency.exponentialRampToValueAtTime(freq * 1.6,to);
+        gain.gain.setValueAtTime(calm ? 0.05 : 0.07,from);
+        gain.gain.exponentialRampToValueAtTime(0.001,to);
+        note.connect(gain);
+        gain.connect(ctx.destination);
+        note.start(from);
+        bell.notes.push(note);
+        note.stop(to);
+      });
+    } catch {
+      // The normal host sound is still available on browsers without scheduling.
+      cancelBell();
+    }
+  }
+  function finishBell(id, end) {
+    if (!DB.sound) { cancelBell(); return; }
+    // If the audio thread has already played the bell during a UI stall,
+    // or is within one output buffer of it, don't play a second chime.
+    if (bell && bell.id === id && bell.end === end &&
+        (bell.ctx.currentTime >= bell.at ||
+         (bell.ctx.state === 'running' && bell.at - bell.ctx.currentTime < 0.1))) {
+      bell = null;
+      return;
+    }
+    cancelBell();
+    sUp();
+  }
+  function localTime(ms) {
+    const d = new Date(ms);
+    return [d.getHours(),d.getMinutes(),d.getSeconds()].map(pad).join(':');
+  }
   function paint(c) {
     const num = $('tkNum'), go = $('tkGo');
     if (!num || !go) return;
@@ -47,30 +112,46 @@
     num.classList.toggle('zero', !seconds);
     const label = c.end ? text('⏸ 暫停','⏸ Pause') : text('▶️ 開始','▶️ Start');
     if (go.textContent !== label) go.textContent = label;
+    let finish = $('tkFinish');
+    if (!finish) {
+      finish = document.createElement('div');
+      finish.id = 'tkFinish';
+      num.after(finish);
+    }
+    let line = '';
+    if (c.end || c.finished) {
+      line = text('預計結束 ','Ends at ') + localTime(c.end || c.finished);
+      if (c.late) line += text(' · 畫面延遲 ',' · Display delayed ') + display(c.late);
+      if (c.end && !DB.sound) line += text(' · 靜音',' · Muted');
+    }
+    if (finish.textContent !== line) finish.textContent = line;
   }
   // Align each wake-up to the next actual second boundary. Inactive rooms
   // only need a wake-up at expiry. Recompute after browser suspension.
-  function tick() {
+  function tick(gesture = false) {
     clearTimeout(alarm);
     const id = key(), now = Date.now();
-    let next = Infinity, ring = false;
+    let next = Infinity, ring = 0;
     for (const [room, c] of clocks) {
       if (!c.end) continue;
       c.left = Math.max(0, c.end - now);
       if (!c.left) {
+        c.finished = c.end;
+        c.late = Math.floor((now - c.end) / 1000);
+        if (room === id) ring = c.end;
         c.end = 0;
-        if (room === id) ring = true;
       } else {
         const delay = room === id && board.classList.contains('on') && !document.hidden
           ? c.left % 1000 || 1000 : c.left;
         next = Math.min(next, now + delay);
       }
     }
+    if (ring) finishBell(id,ring);
+    else scheduleBell(id,clocks.get(id)?.end,gesture === true);
     if (clocks.has(id)) paint(clocks.get(id));
     if (next < Infinity) alarm = setTimeout(tick, Math.max(1, next - Date.now()));
     if (ring) {
       toast(text('⏰ 時間到！',"⏰ Time's up!"));
-      sUp();
       confetti(150);
     }
   }
@@ -82,14 +163,15 @@
       c.left = c.end - now;
       c.end = 0;
     } else {
+      c.finished = c.late = 0;
       c.end = now + (c.left || c.seconds * 1000);
     }
-    tick();
+    tick(true);
   }
   function reset(id, seconds) {
     if (key() !== id) return;
     const c = clock(id);
-    c.end = 0;
+    c.end = c.finished = c.late = 0;
     if (seconds != null) c.seconds = seconds;
     c.left = c.seconds * 1000;
     tick();
@@ -171,6 +253,9 @@
   const style = document.createElement('style');
   style.textContent = `
     #v-board .tknum.low {animation:none}
+    #tkFinish:empty {display:none}
+    #tkFinish {font-size:clamp(15px,1.8vw,21px);line-height:1.4;font-weight:800;text-align:center;
+      margin:4px auto 9px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
     #tkForm {max-width:100%;width:340px;margin:auto;text-align:center}
     #tkForm .tk-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
     #tkForm label {font-weight:800}
@@ -183,6 +268,10 @@
   `;
   document.head.append(style);
   new MutationObserver(bind).observe(board,{childList:true, attributes:true, attributeFilter:['class']});
+  // Settings and room changes can occur without rebuilding the hidden board.
+  document.addEventListener('change',e => { if (e.target.id === 'roomSel') tick(true); });
+  document.addEventListener('click',e => { if (e.target.closest?.('#sSnd,#sCalm')) tick(true); });
+  window.addEventListener('pagehide',cancelBell);
   document.addEventListener('visibilitychange',tick);
   window.addEventListener('pageshow',tick);
   window.addEventListener('focus',tick);
