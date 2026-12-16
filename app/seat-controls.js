@@ -423,11 +423,11 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
    html.ch-seat-viewport body.fcC #seatCinema{font-size:12px;padding:4px 6px}
    html.ch-seat-viewport body.fcC #seatNoticeSummary{max-width:calc(100vw - 209px)!important}
  }
- html.ch-seat-viewport.seatCinema body.fcC :is(#app>header,#chGuestBar,#fcBar,#sg .slv,#sg .sinfo){display:none!important}
+ html.ch-seat-viewport.seatCinema body.fcC :is(#app>header,#chGuestBar,#fcBar){display:none!important}
  html.ch-seat-viewport.seatCinema body.fcC #app{padding-top:0!important;margin-top:0!important}
  html.ch-seat-viewport.seatCinema body.fcC #v-seat .board{display:none!important}
  html.ch-seat-viewport.seatCinema body.fcC #v-seat.on{padding-top:1px!important}
- html.ch-seat-viewport.seatCinema body.fcC #sg .seat.seatRim{display:none!important}
+ html.ch-seat-viewport body.fcC #sg .seat.seatRim{display:none!important}
  html body.fcC #v-seat #sg.ch-projector .seat .slv{z-index:5!important;pointer-events:none}
  html body.fcC #v-seat #sg.ch-projector .seat .sinfo{z-index:6!important;pointer-events:auto!important;background:#fffbdf;border-radius:50%}
  html.ch-seat-viewport body.fcC #sg .seat.empty:before{opacity:.76}
@@ -530,75 +530,141 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
   }
   return {left,right,top,bottom};
  }
- // Fit the visible illustration, not its transparent canvas; move equipment as one group.
- function fitCharacterGroups(grid){for(const img of grid.querySelectorAll('.sav .chx>img.chb')){
-  const b=opaqueBounds(img);
-  if(!b)continue;const group=img.parentElement,box=group.parentElement,w=box.clientWidth,h=box.clientHeight;if(!w||!h)continue;
-  const anatomy=bodyOf(img),centerX=anatomy?anatomy.cx:(b.x+b.r)/2;
-  let scale=Math.min((w-8)/(2*Math.max(centerX-b.x,b.r-centerX)),(h-3)/(b.b-b.y));
-  const place=()=>{for(const [key,value] of Object.entries({position:'absolute',width:img.naturalWidth*scale+'px',height:img.naturalHeight*scale+'px',left:(w/2-centerX*scale)+'px',top:(h-b.b*scale)+'px',margin:'0'}))group.style.setProperty(key,value,'important');};
-  place();
-  // Include equipped artwork above/beside the body before accepting the scale.
-  // The body remains the contact anchor; a hat must not move it off the chair.
-  const gr=group.getBoundingClientRect();let top=b.y,left=b.x,right=b.r;
-  for(const gear of group.querySelectorAll('.eqo>img,.eqo>svg')){
-   if(gear.tagName==='IMG'&&!gear.complete)continue;
-   const r=gearBounds(gear);top=Math.min(top,(r.top-gr.top)/scale);left=Math.min(left,(r.left-gr.left)/scale);right=Math.max(right,(r.right-gr.left)/scale);
-  }
-  const center=centerX,span=2*Math.max(center-left,right-center);scale=Math.min(scale,(w-8)/span,(h-3)/(b.b-top));
-  // Bottom alignment places the solid artwork on the chair seat; no bitmap is cropped.
-  place();
-  group.dataset.chSeatFit=anatomy?'anatomical-sole':'visible-bottom';
-  const seat=box.closest('.seat'),bodyHeight=anatomy?anatomy.feet-anatomy.top:b.b-b.y,sole=anatomy?anatomy.feet:b.b,chairH=Math.max(1,bodyHeight*scale*1.08);seat.style.setProperty('--ch-chair-height',chairH+'px');seat.style.setProperty('--ch-chair-top',(box.offsetTop+h-(b.b-sole)*scale-chairH*.66)+'px');
- }}
- function fillArt(grid){
-  const items=[];
-  // Read each box once before resizing any artwork, then position all chairs.
-  for(const img of grid.querySelectorAll('.seat .sav>img')){
-   // Built-in illustrations are positioned by the anatomical pass below.
-   // Fitting them here first forces a second layout of the entire class.
-   if(entryOf(img))continue;
-   const b=opaqueBounds(img);if(!b)continue;const box=img.parentElement,w=box.clientWidth,h=box.clientHeight;if(!w||!h)continue;
-   const anatomy=bodyOf(img),centerX=anatomy?anatomy.cx:(b.x+b.r)/2;
-   const scale=Math.min(w/(2*Math.max(centerX-b.x,b.r-centerX)),h/(b.b-b.y));
-   items.push({img,b,box,w,h,anatomy,centerX,scale,seat:box.closest('.seat')});
-  }
-  for(const {img,b,box,w,h,centerX,scale} of items){box.style.overflow='hidden';img.__chTrim=true;
-   for(const [key,value] of Object.entries({position:'absolute',width:img.naturalWidth*scale+'px',height:img.naturalHeight*scale+'px','max-width':'none',margin:'0',left:(w/2-centerX*scale)+'px',top:(h-b.b*scale)+'px'}))img.style.setProperty(key,value,'important');
-  }
-  const tops=items.map(item=>item.box.offsetTop);
-  items.forEach(({b,h,anatomy,scale,seat},i)=>{const bodyHeight=anatomy?anatomy.feet-anatomy.top:b.b-b.y,sole=anatomy?anatomy.feet:b.b,chairH=Math.max(1,bodyHeight*scale*1.08);seat.style.setProperty('--ch-chair-height',chairH+'px');seat.style.setProperty('--ch-chair-top',(tops[i]+h-(b.b-sole)*scale-chairH*.66)+'px');});
+ // Project the same body at the same size, with or without equipment.
+ // No changes here affect inventory, the character editor or non-seat artwork.
+ function projectBodies(grid) {
+   const rect = el => el.getBoundingClientRect();
+   const gridTop = rect(grid).top;
+   const gutter = Math.max(0,(parseFloat(getComputedStyle(grid).rowGap)||0)-.5);
+   const items = [];
+   for (const seat of grid.querySelectorAll('.seat:not(.empty)')) {
+     const box = seat.querySelector('.sav');
+     const img = box?.querySelector('.chx>img.chb') || box?.querySelector(':scope>img');
+     const ink = img && opaqueBounds(img);
+     if (!ink) continue;
+     const group = img.classList.contains('chb') ? img.parentElement : img;
+     const sr = rect(seat), br = rect(box), label = rect(seat.querySelector('.snm'));
+     const top = Math.max(gridTop,sr.top-gutter)+.5;
+     const bottom = Math.min(label.top,sr.bottom)-1;
+     const left = sr.left+.65, right = sr.right-.65;
+     const width=right-left, height=bottom-top;
+     if (width<1 || height<1) continue;
+     const a = bodyOf(img);
+     const naturalH = ink.b-ink.y, naturalW = ink.r-ink.x;
+     const cx = a ? a.cx : (ink.x+ink.r)/2;
+     const body = a ? a.feet-a.top : naturalH;
+     const head = a ? entryOf(img).body.headWidth*img.naturalWidth : naturalW;
+     const whole = Math.min(width/naturalW,height/naturalH);
+     // Keep a little crown room. Only the decorative fringe may run behind
+     // the soft edges. Never reduce or stretch the portrait to accommodate a pet.
+     const k = a ? Math.max(whole,Math.min(height/(body*1.125),
+                    width/Math.max(body*.83,head*1.22))) : whole;
+     const mid = (left+right)/2;
+     const x = naturalW*k <= width+.01
+       ? Math.max(left-ink.x*k,Math.min(right-ink.r*k,mid-cx*k)) : mid-cx*k;
+     const y = bottom - (a ? Math.min(ink.b,a.feet+body*.018) : ink.b)*k;
+     const frame={left:Math.max(ink.x,(left-x)/k),right:Math.min(ink.r,(right-x)/k),
+                  top:Math.max(ink.y,(top-y)/k),bottom:Math.min(ink.b,(bottom-y)/k)};
+     const gear = [...group.querySelectorAll('.eqo.eqp>img,.eqo.eqp>svg')];
+     const extras = [...group.querySelectorAll('.eqo:not(.eqp)')];
+     const size=Math.floor(Math.min(label.height, label.left-left-1,right-label.right-1,26));
+     seat.querySelectorAll(':scope>.ch-trinket').forEach(el=>el.remove());
+     extras.forEach((layer,i)=>{
+       layer.style.display='none';
+       if(size<12 || i>1)return;
+       const icon=layer.firstElementChild?.cloneNode(true);
+       if(!icon)return;
+       const badge=document.createElement('span');
+       badge.className='ch-trinket';
+       badge.setAttribute('aria-hidden','true');
+       badge.style.cssText='pointer-events:none;position:absolute;z-index:5;display:grid;place-items:center;box-sizing:border-box;border:1px solid #884e25;border-radius:30%;background:linear-gradient(#fff9da,#edbc71);box-shadow:0 1px 1px #6338;width:'+size+'px;height:'+size+'px;top:'+(label.top-sr.top+(label.height-size)/2)+'px;'+(i?'right':'left')+':1px';
+       badge.style.top=(label.top-sr.top-seat.clientTop+(label.height-size)/2)+'px';
+       badge.style[i?'right':'left']=(1-seat.clientLeft)+'px';
+       icon.style.cssText='width:92%;height:92%;object-fit:contain;position:absolute';
+       badge.append(icon);seat.append(badge);
+     });
+     items.push({seat,box,br,group,img,ink,gear,x,y,k,frame,top,bottom,left,right,mid,
+                 body:body*k,head:head*k,cx:x+cx*k,hair:y+(a?a.top:ink.y)*k});
+   }
+   for (const t of items) {
+     const {seat,box,br,group,img,ink,gear,x,y,k,frame,top,bottom,left,right}=t;
+     const w=img.naturalWidth*k, h=img.naturalHeight*k;
+     box.style.setProperty('overflow','visible','important');
+     seat.style.setProperty('overflow','visible','important');
+     const styles={position:'absolute',width:w+'px',height:h+'px',left:x-br.left+'px',
+       top:y-br.top+'px','max-width':'none',margin:'0',
+       'clip-path':'inset('+(top-y)+'px '+(x+w-right)+'px '+(y+h-bottom)+'px '+(left-x)+'px)'};
+     for (const [prop,value] of Object.entries(styles)) group.style.setProperty(prop,value,'important');
+     seatEdges(img,ink,frame);
+     group.dataset.chSeatFit='body-first';
+     group.dataset.chBodyHeight=t.body.toFixed(2);
+     group.dataset.chBodyBounds=JSON.stringify({left:t.cx-t.head*.5,right:t.cx+t.head*.5,top:t.hair,bottom:t.hair+t.body});
+     group.dataset.chArtBounds=JSON.stringify({left:x+frame.left*k,right:x+frame.right*k,top:y+frame.top*k,bottom:y+frame.bottom*k});
+     for (const asset of gear) {
+       const layer=asset.parentElement;
+       layer.style.removeProperty('scale');
+       layer.style.removeProperty('translate');
+       if (asset.tagName==='IMG' && !asset.complete) opaqueBounds(asset);
+     }
+   }
+   // Measure all unscaled overlays in one layout pass. Individual scale and
+   // translate keep native rotation, handedness and grip origins intact.
+   const changes=[];
+   for (const t of items) for (const asset of t.gear) {
+     const layer=asset.parentElement, r=gearBounds(asset);
+     const width=r.right-r.left, height=r.bottom-r.top;
+     if (!(width>0 && height>0)) continue;
+     const origin = getComputedStyle(layer).transformOrigin.split(' ').map(parseFloat);
+     const ox=t.x+layer.offsetLeft+origin[0], oy=t.y+layer.offsetTop+origin[1];
+     const {left,right,top,bottom,body,mid}=t;
+     const availW=right-left, availH=bottom-top;
+     let scale=Math.min(1,(availW-1)/width,(availH-1)/height);
+     const pet=layer.classList.contains('eqp');
+     const hat=layer.classList.contains('eqh');
+     const cape=layer.classList.contains('eqc');
+     if (pet) scale=Math.min(scale,availW*.32/width,body*.36/height);
+     if (hat) scale=Math.min(scale,body*.26/height,availW*.49/width);
+     if (cape) scale=Math.min(scale,body*.88/height);
+     if (!pet && !cape && !hat) {
+       // Shorten wide hand-held items before moving their grip.
+       for(const [distance,room] of [[ox-r.left,ox-left],[r.right-ox,right-ox],
+                                      [oy-r.top,oy-top],[r.bottom-oy,bottom-oy]]) {
+         if (distance>0) scale=Math.min(scale,Math.max(.54,room/distance));
+       }
+       // A broad item anchored by the hand may extend across the eyes.
+       if (r.top<t.hair+body*.44 && r.bottom>t.hair+body*.15) {
+         const reach=ox<mid?r.right-ox:ox-r.left;
+         if (reach>0) scale=Math.min(scale,Math.max(.56,(Math.abs(ox-mid)-t.head*.27)/reach));
+       }
+     }
+     scale=Math.max(.01,scale);
+     const w=width*scale,h=height*scale;
+     const x=ox+(r.left-ox)*scale,y=oy+(r.top-oy)*scale;
+     const clamp=(v,l,r)=>Math.max(l,Math.min(r,v));
+     let dx=clamp(x,left+.3,right-w-.3),dy=clamp(y,top+.3,bottom-h-.3);
+     if(pet) {
+       const side=r.left+r.right<2*mid ? -1 : 1;
+       dx=clamp(mid+side*(body*.38)-w/2,left+.5,right-w-.5);
+       dy=bottom-h-.6;
+     }
+     if(hat) dy=clamp(dy,top+.3,t.hair+body*.135-h);
+     if(!pet&&!hat&&!cape && dy<t.hair+body*.44 && dy+h>t.hair+body*.15){
+       const edge=mid+(ox<mid?-1:1)*t.head*.275;
+       dx=clamp(ox<mid?Math.min(dx,edge-w):Math.max(dx,edge),left+.3,right-w-.3);
+     }
+     changes.push({layer,scale,tx:dx-x,ty:dy-y});
+   }
+   for (const {layer,scale,tx,ty} of changes) {
+     layer.style.scale=String(scale);
+     layer.style.translate=tx+'px '+ty+'px';
+   }
  }
 
-// Seat portraits use the body landmarks shared with the character renderer.
-// Give decorations their full space whenever possible. Only the outer effects
-// on a large illustration can recede, never the face, feet or equipped items.
-function seatPortrait(img,b,sr,ceiling,foot){
-  const a=bodyOf(img),stats=entryOf(img)?.body;
-  const base={left:b.x,right:b.r,top:b.y,bottom:b.b};
-  if(!a||!stats||!stats.headWidth)return base;
-  const h=a.feet-a.top,w=stats.headWidth*img.naturalWidth;
-  const tall=b.b-b.y,wide=b.r-b.x;
-  if(h<=0||h>tall||w<=0||w>wide)return base;
-  if(h>=.84*tall && w>=.62*wide)return base;
-  // Reserve extra space above the hair for crowns and tall headdresses.
-  const tallHat=/\/(?:m_?|boy_?)?st[1-5][_.]/.test(img.src);
-  const above=Math.min((tallHat ? .095 : .135)*tall,Math.max(0,a.top-b.y-h*.125));
-  const below=Math.min(.098*tall,Math.max(0,b.b-a.feet-h*.04));
-  const l=Math.min(.15*wide,Math.max(0,a.cx-w*.66-b.x));
-  const r=Math.min(.15*wide,Math.max(0,b.r-a.cx-w*.66));
-  const avail=Math.max(1,foot-ceiling),usable=Math.max(1,sr.width-1);
-  const k=Math.min(avail/(tall-above-below),usable/(wide-l-r));
-  // Do not trim a vertical edge when only width is the limiting factor.
-  const fy=Math.min(1,Math.max(0,tall-avail/k)/Math.max(1,above+below));
-  const fx=Math.min(1,Math.max(0,wide-usable/k)/Math.max(1,l+r));
-  return {left:b.x+l*fx,right:b.r-r*fx,top:b.y+above*fy,bottom:b.b-below*fy};
-}
 function seatEdges(img,b,frame){
   const fade=(dir,min,max,start,end,extent)=>{
     const p=start>min+.5?start:0,q=end<max-.5?end:extent;
     if(!p&&q===extent)return '';
-    const span=(q-p)*(dir==='bottom' ? .086 : .082),at=x=>(100*x/extent).toFixed(3)+'%';
+    const span=(q-p)*(dir==='bottom' ? .065 : .078),at=x=>(100*x/extent).toFixed(3)+'%';
     return 'linear-gradient(to '+dir+', '+(p?'transparent '+at(p)+', #000 '+at(p+span):'#000 0%')+
       (q<extent?', #000 '+at(q-span)+', transparent '+at(q):', #000 100%')+')';
   };
@@ -608,108 +674,169 @@ function seatEdges(img,b,frame){
   img.style.maskComposite=masks.length>1?'intersect':'';
 }
 
- function expandApprovedBodies(grid) {
-   const seats = [...grid.querySelectorAll('.seat:not(.empty)')];
-   const rect = node => node.getBoundingClientRect();
-   const gap = 1;
-   const gridTop=grid.getBoundingClientRect().top;
-   const gutter=Math.max(0,(parseFloat(getComputedStyle(grid).rowGap)||0)-.5);
-   const items = [];
-   for (const seat of seats) {
-     const box = seat.querySelector('.sav');
-     const img = box?.querySelector('.chx>img.chb') || box?.querySelector(':scope>img');
-     const b = img && opaqueBounds(img);
-     if (!b) continue;
-     const group = img.classList.contains('chb') ? img.parentElement : img;
-     const gr = rect(group), oldScale = gr.width / img.naturalWidth;
-     const sr=rect(seat), br=rect(box);
-     const label=rect(seat.querySelector('.snm'));
-     const foot=Math.min(label.top,sr.bottom)-.75;
-     const ceiling=Math.max(gridTop,sr.top-gutter)+.5;
-     const frame=seatPortrait(img,b,sr,ceiling,foot);
-     const strips = [];
-     b.bands.forEach((row,i) => {
-       if(!row)return;
-       const l=Math.max(row.left,frame.left),r=Math.min(row.right,frame.right);
-       const y=Math.max(frame.top,i*b.step),z=Math.min(frame.bottom,(i+1)*b.step);
-       if(l<r&&y<z)strips.push({left:l,right:r,top:y,bottom:z});
-     });
-     let {left,right,top,bottom}=frame;
-     if (group!==img && oldScale>0) for (const gear of group.querySelectorAll('.eqo>img,.eqo>svg')) {
-       if (gear.tagName==='IMG' && !gear.complete) { opaqueBounds(gear); continue; }
-       const r=gearBounds(gear);
-       const e={left:(r.left-gr.left)/oldScale,right:(r.right-gr.left)/oldScale,
-                top:(r.top-gr.top)/oldScale,bottom:(r.bottom-gr.top)/oldScale};
-       strips.push(e);
-       left=Math.min(left,e.left); right=Math.max(right,e.right);
-       top=Math.min(top,e.top); bottom=Math.max(bottom,e.bottom);
-     }
-     const a=bodyOf(img)||{cx:(b.x+b.r)/2,top:b.y,feet:b.b};
-     // Badges sit in front. They may cover hair or effects, never constrain scale.
-     const badges=[...seat.querySelectorAll('.slv>span,.sinfo')].map(rect).filter(r=>r.width&&r.height);
-     items.push({seat,box,img,group,a,sr,br,strips,badges,foot,left,right,top,bottom,b,frame,ceiling,
-                 center:sr.left+sr.width/2,head:entryOf(img)?.body.headWidth*img.naturalWidth||(b.r-b.x)*.72});
+ // The seat opens details in its top-right corner. Keep that target inside
+ // the seat, with an invisible margin, even when the status badges shrink.
+ const seatActionStyle=document.createElement('style');
+ seatActionStyle.textContent=`
+ html.ch-seat-viewport.seatCinema body.fcC #v-seat :is(.seatbar,.seathint),
+ html.ch-seat-viewport.seatCinema #seasonal-decor .season-festoon.top,
+ html.ch-seat-viewport.seatCinema #seasonal-decor .season-lights:not(.bottom){display:none!important}
+ html body.fcC #v-seat #sg.ch-projector.ch-narrow-seat .seat .slv>span:first-child{
+   max-width:100%!important; white-space:nowrap; left:0; font-variant-numeric:tabular-nums
+ }
+ html body.fcC #v-seat #sg.ch-projector.ch-narrow-seat .seat .slv>span:last-child{display:none!important}
+ html body.fcC #v-seat #sg.ch-projector .seat .sinfo {
+   /* In portrait grids use spare space above the student's face. */
+   --portrait:min(24px,calc(var(--cw)*.73),calc(var(--ch)*.24));
+   --target:min(42px,max(var(--portrait),calc(var(--cw)*.45)),calc(var(--ch)*.45));
+   --disc:min(30px,max(15px,calc(var(--target)*.76)),var(--target),calc(var(--cw)*.5));
+   display:grid!important;place-items:start end;box-sizing:border-box;
+   top:min(var(--fit-stat-height),calc(var(--ch)*.2))!important;right:0!important;left:auto!important;
+   width:var(--target)!important;height:var(--target)!important;z-index:8!important;
+   background:transparent!important;border:0!important;border-radius:4px!important;
+   font-size:0!important;line-height:0!important;opacity:1!important;transform:none!important;
+   cursor:pointer;touch-action:manipulation;user-select:none
+ }
+ html body.fcC #v-seat #sg.ch-projector .seat .sinfo::before {
+   content:'i';display:grid;place-items:center;box-sizing:border-box;
+   width:var(--disc);height:var(--disc);border-radius:50%;
+   border:1px solid #fff9dd;background:#254667;color:#fff;box-shadow:0 1px 2px #1c182777;
+   font:900 calc(var(--disc)*.74)/1 Georgia,serif
+ }
+ html body.fcC #v-seat #sg .seat .sinfo:is(:active,:hover,:focus-visible)::before {
+   background:#025c53;outline:2px solid #ffe27a
+ }
+ #chSeatUndo{display:none}
+ html.ch-seat-viewport body.fcC {--seat-award-w:104px;--seat-undo-w:82px;--seat-tools-w:106px;
+   --notice-x:calc(var(--seat-award-w) + var(--seat-undo-w) + 18px);
+   --notice-w:calc(100vw - var(--notice-x) - var(--seat-tools-w))}
+ html.ch-seat-viewport body.fcC #nwUndo{display:none!important}
+ html.ch-seat-viewport body.fcC #chAwardTab{width:var(--seat-award-w);padding-inline:1px}
+ html.ch-seat-viewport body.fcC.chTabOn.chSeatDockCollapsed #chSeatUndo{
+   display:flex;align-items:center;justify-content:center;position:fixed;z-index:44;bottom:6px;
+   left:calc(12px + var(--seat-award-w));width:var(--seat-undo-w);height:34px;
+   box-sizing:border-box;padding:0;white-space:nowrap;touch-action:manipulation;
+   color:#432d1e;background:#fff9e8;border:2px solid #513723;border-radius:11px;
+   box-shadow:0 2px #432d1e;cursor:pointer;font:800 14px/1.1 system-ui
+ }
+ #chSeatUndo:active{transform:translateY(2px)}
+ #chSeatUndo:focus-visible{outline:3px solid #147acb;outline-offset:1px}
+ html.ch-seat-viewport body.fcC :is(#seatNoticeSummary,#nqCs.seat-summary){
+   left:var(--notice-x)!important;max-width:var(--notice-w)!important;text-overflow:ellipsis;overflow:hidden;
+   box-sizing:border-box;min-width:0!important;padding-inline:3px!important
+ }
+ html.ch-seat-viewport body.fcC:has(#seatNoticeSummary):has(#nqCs.seat-summary) :is(#seatNoticeSummary,#nqCs.seat-summary){
+   max-width:calc((var(--notice-w) - 4px)/2)!important
+ }
+ html.ch-seat-viewport body.fcC:has(#nqCs.seat-summary) #seatNoticeSummary{
+   left:calc(var(--notice-x) + (var(--notice-w) + 4px)/2)!important
+ }
+ @media(max-width:480px){
+   html.ch-seat-viewport body.fcC{--seat-award-w:82px;--seat-undo-w:62px;--seat-tools-w:72px}
+   html.ch-seat-viewport body.fcC #chAwardTab,html.ch-seat-viewport body.fcC.chTabOn #chSeatUndo{font-size:12px}
+ }`;
+ document.head.append(seatActionStyle);
+ const actionEnglish=()=>document.documentElement.classList.contains('i18n-en')||window.CH?.lang==='en';
+ const seatUndo=document.createElement('button');
+ seatUndo.id='chSeatUndo';seatUndo.type='button';
+ function allowSeatUndo(){
+   const last=typeof undoStack!=='undefined'&&undoStack.at(-1);
+   if(document.body.classList.contains('chLockRO')||window.CH?.canWrite?.()===false)return false;
+   if(last&&typeof S!=='undefined'&&last.rid===S.id)return true;
+   toast(actionEnglish()?'Nothing to undo for this class.':'本班目前沒有可撤銷的操作。');
+   return false;
+ }
+ seatUndo.onclick=()=>{
+   if(!document.querySelector('#v-seat.on')||!allowSeatUndo())return;
+   const native=document.getElementById('undoBtn');
+   if(native)native.click();
+   else if(undo())render();
+ };
+ // The browser may dispatch click to the parent seat if a finger drifts
+ // off the info button between down and up. Never turn that press into points.
+ let detailPress=null;
+ function nearInfo(e,cell){
+   if(!cell?.__st)return null;
+   const info=cell.querySelector('.sinfo');
+   if(!info)return null;
+   const r=info.getBoundingClientRect(),s=cell.getBoundingClientRect();
+   if(!r.width||!r.height)return null;
+   const safeLeft=r.bottom+5<s.top+s.height*.48?s.left:s.left+s.width*.54;
+   return e.clientX>=Math.max(safeLeft,r.left-5)&&e.clientX<=s.right&&
+     e.clientY>=r.top-5&&e.clientY<=Math.min(r.bottom+5,s.top+s.height*.7)?info:null;
+ }
+ document.addEventListener('pointerdown',e=>{
+   detailPress=null;
+   if(e.button!==0)return;
+   const cell=e.target.closest?.('#v-seat.on #sg .seat');
+   const info=nearInfo(e,cell);
+   if(!info)return;
+   detailPress={info,x:e.clientX,y:e.clientY};
+   e.stopPropagation();
+ },true);
+ document.addEventListener('pointercancel',()=>{detailPress=null},true);
+ document.addEventListener('click',e=>{
+   const press=detailPress;detailPress=null;
+   if(e.target.closest?.('#undoBtn')&&document.querySelector('#v-seat.on')&&!allowSeatUndo()){
+     e.preventDefault();e.stopImmediatePropagation();return;
    }
-   const project = (t,r) => ({left:t.x+r.left*t.k,right:t.x+r.right*t.k,
-                              top:t.y+r.top*t.k,bottom:t.y+r.bottom*t.k});
-   // Each left and right obstacle restricts the range of legal horizontal offsets
-   // only at its own height. Keep the face as close to the seat centre as possible.
-   function fit(t,extra,obstacles) {
-     const {sr,a,center,foot,left,right,top,bottom,strips}=t;
-     const minX=Math.max(gap,sr.left-extra), maxX=Math.min(innerWidth-gap,sr.right+extra);
-     const limit=Math.min((foot-t.ceiling)/(bottom-top),(maxX-minX)/(right-left));
-     for (let k=limit;k>(t.k||0);k-=.35/(bottom-top)) {
-       const y=foot-bottom*k, desired=center-a.cx*k;
-       let lo=Math.max(minX-left*k,desired-sr.width*.09);
-       let hi=Math.min(maxX-right*k,desired+sr.width*.09);
-       for (const r of obstacles) {
-         if (lo>hi || y+top*k>=r.bottom+gap || foot<=r.top-gap) continue;
-         const from=(r.top-gap-y)/k, to=(r.bottom+gap-y)/k;
-         const onLeft=r.left+r.right<2*center;
-         for (const row of strips) {
-           if (row.bottom<=from || row.top>=to) continue;
-           if (onLeft) lo=Math.max(lo,r.right+gap-row.left*k);
-           else hi=Math.min(hi,r.left-gap-row.right*k);
-           if (lo>hi) break;
-         }
-       }
-       if (lo<=hi) {
-         t.k=k; t.y=y; t.x=Math.max(lo,Math.min(hi,desired));
-         t.paint=strips.map(row=>project(t,row));
-         return;
-       }
-     }
-   }
-   // Borrow whitespace only after reserving a full seat for each student.
-   for(const t of items)fit(t,-gap/2,[]);
-   const byHeight=items.slice().sort((a,b)=>(a.a.feet-a.a.top)*a.k-(b.a.feet-b.a.top)*b.k);
-   for(const t of byHeight){
-     const obstacles=[];
-     const peers=items.filter(o=>o!==t && Math.abs(o.sr.top-t.sr.top)<1 &&
-                                 Math.abs(o.center-t.center)<t.sr.width*1.5);
-     if (peers.some(o=>!o.paint)) continue;
-     for (const o of peers) obstacles.push(...o.badges,...o.paint);
-     fit(t,Math.min(t.sr.width*.14,Math.max(0,t.sr.width*.5-gap)),obstacles);
-   }
-   for (const t of items) {
-     const {a,k,group,img,br,box,seat}=t;
-     if (!k) continue;
-     seatEdges(img,t.b,t.frame);
-     box.style.setProperty('overflow','visible','important');
-     seat.style.setProperty('overflow','visible','important');
-     const styles={position:'absolute',width:img.naturalWidth*k+'px',height:img.naturalHeight*k+'px',
-                   left:t.x-br.left+'px',top:t.y-br.top+'px','max-width':'none',margin:'0'};
-     for (const [key,value] of Object.entries(styles)) group.style.setProperty(key,value,'important');
-     const core=project(t,{left:a.cx-t.head*.6,right:a.cx+t.head*.6,top:a.top,bottom:a.feet});
-     group.dataset.chSeatFit='anatomical-whitespace';
-     group.dataset.chBodyHeight=((a.feet-a.top)*k).toFixed(2);
-     group.dataset.chArtBounds=JSON.stringify(project(t,t));
-     group.dataset.chBodyBounds=JSON.stringify(core);
+   if(e.detail===0)return;
+   const cell=e.target.closest?.('#v-seat.on #sg .seat');
+   if(!cell)return;
+   const info=press?.info||nearInfo(e,cell);
+   if(!info||e.target===info)return;
+   e.preventDefault();e.stopImmediatePropagation();
+   if(cell.contains(info)&&(!press||Math.hypot(e.clientX-press.x,e.clientY-press.y)<14))info.click();
+ },true);
+ function detailKey(e){
+   if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();if(!e.repeat)e.currentTarget.click();}
+ }
+ function syncSeatActions(grid){
+   if(!seatUndo.isConnected)document.body.append(seatUndo);
+   const english=actionEnglish(),label=english?'↶ Undo':'↶ 撤銷';
+   if(seatUndo.textContent!==label)seatUndo.textContent=label;
+   seatUndo.title=english?'Undo the last action in this class':'撤銷本班上一次操作';
+   for(const info of grid.querySelectorAll('.sinfo')){
+     const student=info.closest('.seat')?.__st;
+     info.setAttribute('role','button');info.tabIndex=0;
+     info.setAttribute('aria-label',(english?'Student details':'學生詳細資料')+(student?.name?' · '+student.name:''));
+     info.onkeydown=detailKey;
    }
  }
+
  // The viewport budget is owned here; readability must never enlarge a fitted row.
+ let seatActive=false, compact=true;
+ function syncProjection(active,forced=false){
+   if(!active) compact=true;
+   const maximized=active && compact && !forced;
+   const root=document.documentElement;
+   root.classList.toggle('seatCinema',maximized);
+   const b=document.getElementById('seatCinema');
+   if(!b)return;
+   const en=actionEnglish(),title=maximized?(en?'Show toolbar':'顯示工具列'):(en?'Hide toolbar':'收起工具列');
+   const label=maximized?(en?'Tools':'工具列'):(en?'Hide':'收起');
+   if(b.textContent!==label)b.textContent=label;
+   b.title=title;b.setAttribute('aria-label',title);
+   b.setAttribute('aria-expanded',String(active&&!maximized));
+   b.setAttribute('aria-pressed',String(active&&!maximized));
+ }
  function fit(){
-  queued=false;const active=!!document.querySelector('#v-seat.on');document.documentElement.classList.toggle('ch-seat-viewport',active);const grid=document.getElementById('sg');if(!active||!grid||!grid.offsetWidth||typeof S==='undefined')return;if(scrollY||scrollX)window.scrollTo(0,0);
+  queued=false;const active=!!document.querySelector('#v-seat.on');document.documentElement.classList.toggle('ch-seat-viewport',active);const grid=document.getElementById('sg');
+  if(!active){
+    if(seatActive)syncProjection(false);
+    seatActive=false;
+    return;
+  }
+  if(!grid||!grid.offsetWidth||typeof S==='undefined')return;
+  seatActive=true;
+  const editing=(typeof seatEdit!=='undefined'&&seatEdit)||document.querySelector('#seEdit.on');
+  const forced=!!editing||!grid.querySelector('.seat:not(.empty)');
+  const toggle=document.getElementById('seatCinema');
+  if(toggle)toggle.style.setProperty('display',forced?'none':'','important');
+  if(forced)compact=true;
+  syncProjection(true,forced);
+  syncSeatActions(grid);
+  if(scrollY||scrollX)window.scrollTo(0,0);
   const wrap=grid.parentElement,cs=getComputedStyle(wrap),vp=window.visualViewport;
 
   const fullCols=Math.max(1,S.grid?.c||1),fullRows=Math.max(1,S.grid?.r||1);
@@ -717,7 +844,7 @@ function seatEdges(img,b,frame){
   // Project the occupied rectangle, preserving gaps and every saved coordinate.
   const cells=Array.from(grid.children);
   const taken=cells.flatMap((el,i)=>el.classList.contains('empty')?[]:[i]);
-  if(document.documentElement.classList.contains('seatCinema')&&taken.length&&cells.length===rows*columns){
+  if(!editing&&taken.length&&cells.length===rows*columns){
     const xs=taken.map(i=>i%fullCols),ys=taken.map(i=>Math.floor(i/fullCols));
     const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
     columns=x1-x0+1;rows=y1-y0+1;
@@ -742,6 +869,7 @@ function seatEdges(img,b,frame){
   if(grid.style.getPropertyValue('--cw')===width+'px'&&grid.style.getPropertyValue('--ch')===height+'px'&&grid.style.gap===gap+'px'&&fittedGrid===grid&&fittedKey===fitKey&&fitNodes.length===fittedNodes.length&&fitNodes.every((n,i)=>n===fittedNodes[i]))return;
   fittedGrid=grid;fittedKey=fitKey;fittedNodes=fitNodes;
   grid.classList.remove('ch-readable');grid.classList.add('ch-projector');
+  grid.classList.toggle('ch-narrow-seat',width<66);
   const dense=rows>=5;
   grid.classList.toggle('ch-seat-corners',dense);
   const deskHeight=Math.min((height-4)*.29,Math.max(21,Math.min(34,(width-4)*.29)));
@@ -766,8 +894,7 @@ function seatEdges(img,b,frame){
    const size=dense?denseNameSize(name,text,fontKey,Math.max(1,(width-4)*.78-3),Math.max(1,deskHeight*.79-2)):nameSize(text,fontKey,nameWidth,nameSpace);
    name.style.setProperty('--fit-name',size+'px');
   }
-  for(const info of grid.querySelectorAll('.sinfo')){info.setAttribute('role','button');info.tabIndex=0;info.setAttribute('aria-label',document.documentElement.classList.contains('i18n-en')?'Student details':'學生詳細資料');info.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();info.click();}};}
-  fillArt(grid);fitCharacterGroups(grid);expandApprovedBodies(grid);
+  projectBodies(grid);
  }
  function schedule(){if(!queued){queued=true;requestAnimationFrame(fit);}}
  if(window.CH_SEAT_CONTROLS)window.CH_SEAT_CONTROLS.artMetrics={opaqueBounds,nameSize,gearBounds};
@@ -779,17 +906,17 @@ function seatEdges(img,b,frame){
    if(document.getElementById('seatCinema'))return;
    const root=document.documentElement,b=document.createElement('button');
    b.id='seatCinema';b.type='button';document.body.append(b);
-   function update(active){
-     root.classList.toggle('seatCinema',active);
-     b.setAttribute('aria-pressed',String(active));
-     const en=root.classList.contains('i18n-en')||root.lang==='en'||new URLSearchParams(location.search).get('lang')==='en';
-     b.textContent=active?(en?'Exit zoom':'退出放大'):(en?'Zoom':'投影放大');
+   function change(on){
+     compact=on;
      fittedGrid=null;schedule();
    }
-   b.onclick=()=>update(!root.classList.contains('seatCinema'));
-   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('seatCinema'))update(false)});
-   update(false);
+   b.onclick=()=>change(!root.classList.contains('seatCinema'));
+   document.addEventListener('keydown',e=>{
+     if(e.key==='Escape' && root.classList.contains('seatCinema') &&
+        !document.querySelector('#modal:not(.hide),dialog[open]'))change(false);
+   });
  }
+
  if(document.body)seatProjection();else document.addEventListener('DOMContentLoaded',seatProjection,{once:true});
  function observeSeats(){new MutationObserver(records=>{wrap();if(records.some(r=>r.target.nodeType===1&&((!r.target.closest('#sg .slv,#sg .sbar')&&r.target.closest('#v-seat,#dock,header,#fcBar'))||[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches('#v-seat,#dock,#fcBar')||n.querySelector('#sg')))))){schedule();}}).observe(document.body,{childList:true,subtree:true});wrap();schedule();}
  if(document.body)observeSeats();else document.addEventListener('DOMContentLoaded',observeSeats,{once:true});
