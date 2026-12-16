@@ -10,7 +10,7 @@ function load(key){
  const [id,cell,anchor,foot,v]=spec;
  if(!cache.has(id)){
    const img=new Image();
-   img.src=new URL('s'+id+'.webp?v='+v,root).href;
+   img.src=new URL('s'+id+'.webp?v='+v+'&r=6d490f9',root).href;
    cache.set(id,img.decode().then(()=>img).catch(()=>{cache.delete(id);return null}));
  }
  return cache.get(id).then(img=>img&&({img,cell,anchor,foot}));
