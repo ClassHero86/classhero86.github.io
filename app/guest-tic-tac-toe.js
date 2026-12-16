@@ -234,6 +234,7 @@
       try {
         root.modal(html, () => {
           const ok = document.getElementById('ttt-reward-ok');
+          document.dispatchEvent(new CustomEvent('ttt-victory',{detail:{list,team,mark}}));
           if (ok) { ok.onclick = () => { if (typeof root.closeM === 'function') root.closeM(); }; ok.focus(); }
         });
       } catch (_) {}
