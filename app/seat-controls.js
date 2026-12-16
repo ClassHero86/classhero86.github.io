@@ -922,3 +922,5 @@ function seatEdges(img,b,frame){
  if(document.body)observeSeats();else document.addEventListener('DOMContentLoaded',observeSeats,{once:true});
  addEventListener('resize',schedule);if(window.visualViewport){visualViewport.addEventListener('resize',schedule);visualViewport.addEventListener('scroll',schedule);}document.fonts?.ready.then(()=>{nameFits.clear();textMetrics.clear();fittedGrid=null;schedule();});wrap();schedule();
 })();
+
+/* Art release 215b3d2 */
