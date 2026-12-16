@@ -678,6 +678,7 @@ function seatEdges(img,b,frame){
  // the seat, with an invisible margin, even when the status badges shrink.
  const seatActionStyle=document.createElement('style');
  seatActionStyle.textContent=`
+ html.ch-seat-viewport .seat-avatar-preview,
  html.ch-seat-viewport.seatCinema body.fcC #v-seat :is(.seatbar,.seathint),
  html.ch-seat-viewport.seatCinema #seasonal-decor .season-festoon.top,
  html.ch-seat-viewport.seatCinema #seasonal-decor .season-lights:not(.bottom){display:none!important}
