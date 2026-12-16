@@ -255,6 +255,20 @@
           exp: i ? exp : exp - 1, coins: 100, tix: 3, gtix: 1, day: TD(),
           seat: [i % S.grid.c, Math.floor(i / S.grid.c)]
         }));
+        // Only the built-in sample roster gets illustrative loadouts.
+        S.students.forEach((student,i)=>{
+          if(i%2===0)return;
+          const j=Math.floor(i/2);
+          student.pet={id:'p'+(1+j%8),exp:[0,400,2000][j%3]};
+          if(j%3===2)return;
+          for(const slot of ['hat','wep','cape']){
+            const choices=ITEMS.filter(it=>it.slot===slot&&canEquip(student,it));
+            if(!choices.length)continue;
+            const item=choices[j%choices.length];
+            student.inv.push(item.id);
+            student.eq[slot]=item.id;
+          }
+        });
         document.getElementById('DBSTATE').textContent = JSON.stringify(DB);
         return originalBoot.apply(this, arguments);
       };

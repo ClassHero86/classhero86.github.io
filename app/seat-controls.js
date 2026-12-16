@@ -532,6 +532,7 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
  }
  // Project the same body at the same size, with or without equipment.
  // No changes here affect inventory, the character editor or non-seat artwork.
+ const seatHeadwear={"h10": ["character-equipment-v1/worn-h10.webp?v=936d023d4037", 0.48696], "h10m": ["character-equipment-v1/worn-h10m.webp?v=14de7c8dc4c8", 0.43089], "h11m": ["character-equipment-v1/worn-h11m.webp?v=79864e25976e", 0.24294], "h12": ["character-equipment-v1/worn-h12.webp?v=f15ebdfb03c5", 0.46667], "h12m": ["character-equipment-v1/worn-h12m.webp?v=e5af8d849a2a", 0.48221], "h13": ["character-equipment-v1/worn-h13.webp?v=e70ffb69b289", 0.44487], "h1m": ["character-equipment-v1/worn-h1m.webp?v=f217c3b08803", 0.27658], "h2": ["character-equipment-v1/worn-h2.webp?v=dc435173f6f3", 0.40161], "h3": ["character-equipment-v1/worn-h3.webp?v=d270a2b33f04", 0.43843], "h4": ["character-equipment-v1/worn-h4.webp?v=2e16339ccebe", 0.52063], "h4m": ["character-equipment-v1/worn-h4m.webp?v=39e3f763eec6", 0.56592], "h5": ["character-equipment-v1/worn-h5.webp?v=a79d21b110e3", 0.35084], "h5m": ["character-equipment-v1/worn-h5m.webp?v=9698eb02dd64", 0.25424], "h6": ["character-equipment-v1/worn-h6.webp?v=ee5666c8a176", 0.57051], "h6m": ["character-equipment-v1/worn-h6m.webp?v=99f72ea328f3", 0.5565], "h7": ["character-equipment-v1/worn-h7.webp?v=7620bef062d2", 0.38168], "h8": ["character-equipment-v1/worn-h8.webp?v=df46447f31f1", 0.41231], "h8m": ["character-equipment-v1/worn-h8m.webp?v=e7f9b586905c", 0.25345], "h9": ["character-equipment-v1/worn-h9.webp?v=a9d385e38ff4", 0.36007]};
  function projectBodies(grid) {
    const rect = el => el.getBoundingClientRect();
    const gridTop = rect(grid).top;
@@ -565,29 +566,155 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
      const y = bottom - (a ? Math.min(ink.b,a.feet+body*.018) : ink.b)*k;
      const frame={left:Math.max(ink.x,(left-x)/k),right:Math.min(ink.r,(right-x)/k),
                   top:Math.max(ink.y,(top-y)/k),bottom:Math.min(ink.b,(bottom-y)/k)};
-     const gear = [...group.querySelectorAll('.eqo.eqp>img,.eqo.eqp>svg')];
-     const extras = [...group.querySelectorAll('.eqo:not(.eqp)')];
-     const size=Math.floor(Math.min(label.height, label.left-left-1,right-label.right-1,26));
-     seat.querySelectorAll(':scope>.ch-trinket').forEach(el=>el.remove());
-     extras.forEach((layer,i)=>{
+     const st=seat.__st;
+     const pets=[];
+     const sources={};
+     for(const layer of box.querySelectorAll('.eqo')){
        layer.style.display='none';
-       if(size<12 || i>1)return;
-       const icon=layer.firstElementChild?.cloneNode(true);
-       if(!icon)return;
-       const badge=document.createElement('span');
-       badge.className='ch-trinket';
-       badge.setAttribute('aria-hidden','true');
-       badge.style.cssText='pointer-events:none;position:absolute;z-index:5;display:grid;place-items:center;box-sizing:border-box;border:1px solid #884e25;border-radius:30%;background:linear-gradient(#fff9da,#edbc71);box-shadow:0 1px 1px #6338;width:'+size+'px;height:'+size+'px;top:'+(label.top-sr.top+(label.height-size)/2)+'px;'+(i?'right':'left')+':1px';
-       badge.style.top=(label.top-sr.top-seat.clientTop+(label.height-size)/2)+'px';
-       badge.style[i?'right':'left']=(1-seat.clientLeft)+'px';
-       icon.style.cssText='width:92%;height:92%;object-fit:contain;position:absolute';
-       badge.append(icon);seat.append(badge);
+       const icon=layer.querySelector('img,svg');
+       if(!icon)continue;
+       if(layer.classList.contains('eqp'))pets.push(icon.cloneNode(true));
+       else sources[layer.classList.contains('eqh')?'hat':layer.classList.contains('eqw')?'wep':'cape']=icon;
+     }
+     function equipped(slot){
+       if(sources[slot])return sources[slot].cloneNode(true);
+       const id=st?.eq?.[slot];
+       if(!id||typeof eqPart!=='function')return null;
+       const template=document.createElement('template');
+       template.innerHTML=eqPart(id);
+       return template.content.firstElementChild;
+     }
+     // Layer the cloak behind the body, and headwear and held item in front.
+     const meta=entryOf(img),anchor=meta?.anchor||{};
+     const H=body*k,W=img.naturalWidth*k,Y=img.naturalHeight*k;
+     const hair=y+(a?a.top:ink.y)*k;
+     const neck=x+cx*k;
+     const target=group===img?box:group;
+     const ox=target===box?br.left:x,oy=target===box?br.top:y;
+     function wear(slot,cls,z,place){
+       let layer=sources[slot]?.parentElement;
+       if(!layer){
+         const icon=equipped(slot);
+         if(!icon)return;
+         layer=document.createElement('div');layer.className='eqo '+cls;
+         layer.append(icon);target.append(layer);
+       }
+       layer.classList.add('ch-worn');
+       const icon=layer.firstElementChild;
+       if(icon.tagName==='IMG'&&!icon.complete)opaqueBounds(icon);
+       const ratio=icon.naturalWidth?icon.naturalHeight/icon.naturalWidth:1;
+       const {l,t,w,h,transform='none',origin='center'}=place(ratio,layer);
+       layer.style.cssText='position:absolute;display:block!important;pointer-events:none;z-index:'+z+';left:'+(l-ox)+'px;top:'+(t-oy)+'px;width:'+w+'px;height:'+h+'px;transform-origin:'+origin+';transform:'+transform;
+       icon.style.objectFit='fill';
+     }
+     const clamp=(v,l,r)=>Math.max(l,Math.min(v,r));
+     // A full skirt or spread wings can cover a back layer completely.
+     // On those silhouettes only, let the outer folds curl forward at the sides.
+     const wornRole=artKey(st);
+     const broadCloak=/^(?:bf[345]|ic[345]|fl5|kn5|st[345])(?:_m)?$/.test(wornRole)||
+       (wornRole==='fl3'&&st?.eq?.cape==='c6');
+     wear('cape','eqc',broadCloak?2:0,(ratio,layer)=>{
+       const w=Math.min(width*.99,H*(broadCloak?1.33:1.16));
+       const h=Math.min(H*.61,w*ratio);
+       const icon=layer.firstElementChild;
+       icon.style.maskImage=broadCloak?'linear-gradient(90deg,#000 13%,transparent 26%,transparent 74%,#000 87%)':'none';
+       return {w,h,l:clamp(neck-w/2,left,right-w),t:Math.min(bottom-h,hair+H*.44)};
      });
-     items.push({seat,box,br,group,img,ink,gear,x,y,k,frame,top,bottom,left,right,mid,
+     wear('hat','eqh',3,(ratio,layer)=>{
+       const id=st?.eq?.hat;
+       const custom=typeof DB!=='undefined'&&DB.artIt?.[id];
+       const fitted=!custom&&seatHeadwear[id];
+       const icon=layer.firstElementChild;
+       if(fitted&&icon.tagName==='IMG'){
+         if(icon.getAttribute('src')!==fitted[0])icon.src=fitted[0];
+         ratio=fitted[1];
+       }
+       const [span,depth,bias=0]=(!custom&&({
+         h1:[.35,.21,.28],h1m:[1,.25],h2:[.97,.22],h3:[1.14,.235],
+         h4:[.96,.235],h4m:[.94,.23],h5:[.95,.225],h5m:[.94,.225],
+         h6:[.74,.19],h6m:[.77,.19],h7:[.97,.205],h8:[.88,.22],
+         h8m:[1.06,.27],h9:[1.17,.218],h10:[.82,.20],h10m:[.96,.23],
+         h11:[.36,.21,.27],h11m:[1,.25],h12:[.85,.215],h12m:[1,.225],h13:[1,.23]
+       })[id])||[.63,.21];
+       const skull=clamp(head*k,H*.54,H*.73);
+       const center=anchor.hx?x+anchor.hx*W:neck;
+       const role=img.src.split('/').pop().split('?')[0].replace(/^guest_/,'').split(/_lossless|_ice|\./)[0];
+       // Preserve the approved fit for the forelock and the flower crown.
+       if(fitted&&((role==='bf2_m'&&id==='h8m')||(role==='fl2'&&id==='h10m'))){
+         const band=id==='h8m';
+         const w=Math.min(width*.94,H*(band ? .55 : .626));
+         const h=w*ratio;
+         const l=clamp(center-w/2+(band ? .018*H : 0),left,right-w);
+         const t=Math.max(top,hair+H*(band ? .202 : -.024));
+         return {w,h,l,t};
+       }
+       // Higher pupil centre in units of 1/128 body height, measured in qa/hat-eye-points.json.
+       // Align to the head even if most of a narrow seat is empty space above it.
+       const pupil=!custom&&({
+         fl1:50,fl2:53,fl3:39,fl4:34,fl5:30,fl1_m:51,fl2_m:45,fl3_m:47,fl4_m:40,fl5_m:42,
+         st1:51,st2:32,st3:27,st4:41,st5:30,st1_m:52,st2_m:36,st3_m:28,st4_m:44,st5_m:42,
+         bf1:42,bf2:41,bf3:33,bf4:33,bf5:31,bf1_m:53,bf2_m:57,bf3_m:39,bf4_m:37,bf5_m:30,
+         ic1:48,ic2:43,ic3:40,ic4:34,ic5:28,ic1_m:50,ic2_m:50,ic3_m:40,ic4_m:37,ic5_m:37,
+         kn1:39,kn2:32,kn3:30,kn4:41,kn5:36,kn1_m:43,kn2_m:34,kn3_m:38,kn4_m:44,kn5_m:42,
+         dr1:45,dr2:48,dr3:35,dr4:34,dr5:33,dr1_m:44,dr2_m:42,dr3_m:40,dr4_m:41,dr5_m:37,
+         novice_f_1:53,novice_f_2:45,novice_f_3:36,novice_f_4:43,
+         novice_m_1:53,novice_m_2:48,novice_m_3:48,novice_m_4:47
+       })[role];
+       const highHair=role==='kn2'||role==='ic2';
+       const inset=highHair?(id==='h5m'?.115:.078):0;
+       const headTop=Math.max(top,hair-H*.10);
+       let edge=Math.max(top+H*.18,Math.min(hair+H*(depth-inset),headTop+H*(id==='h5m'?.213:.268)));
+       const novice=role.startsWith('novice_');
+       if(pupil){
+         // Seat the lower rim against the forehead; leave a clear band above both eyes.
+         const floor=highHair?0:Math.max(novice?.245:0,pupil/128*.70-.01);
+         const limit=(pupil-10)/128;
+         edge=Math.max(headTop+H*.09,Math.min(hair+limit*H,Math.max(edge,hair+floor*H)));
+       }
+       const breadth=highHair&&['h9','h2','h10m','h5m'].includes(id)?1.13:
+         pupil&&(novice||role==='bf2_m'||role==='fl1_m')?.91:1;
+       const w=Math.min(width*.96,skull*span*breadth,fitted?Infinity:(edge-top)/ratio);
+       const h=Math.min(w*ratio,edge-headTop);
+       const offset=pupil&&(novice||role==='bf2_m')?bias*.78:bias;
+       return {w,h,l:clamp(center+skull*offset-w/2,left,right-w),t:edge-h};
+     });
+
+     wear('wep','eqw',4,(ratio,layer)=>{
+       // The stock violet crystal is painted from top right to bottom left.
+       const flipped=wornRole==='ic5'&&st?.eq?.wep==='w11'&&!(typeof DB!=='undefined'&&DB.artIt?.w11);
+       const grip=flipped?[.60,.245]:layer.dataset.chGrip?.split(',').map(Number)||window.CH_CHARACTER_ART_V1?.weaponGrips?.[st?.eq?.wep]?.trimmed||[.22,.8];
+       // Use the actual palm on every pose, including raised hands. The item
+       // rotates about its painted grip, not the centre of its image.
+       const handX=anchor.wx?x+anchor.wx*W:neck-H*.22;
+       const handY=anchor.wy?y+anchor.wy*Y:hair+H*.68;
+       const side=handX<neck?-1:1;
+       const reach=Math.abs(handX-neck)/H;
+       const room=side>0?right-handX:handX-left;
+       const lean=clamp(34-118*reach,-12,32);
+       const angle=side*Math.min(lean,clamp((room/H-.21)*125,-17,32));
+       const w=Math.min(H*.287,width*.36,H*.337/ratio,Math.max(H*.18,room/(flipped?grip[0]:1-grip[0])));
+       const h=w*ratio;
+       return {w,h,l:handX-w*grip[0],t:handY-h*grip[1],origin:grip[0]*100+'% '+grip[1]*100+'%',transform:'rotate('+angle+'deg) scaleX('+side+')'+(flipped?' rotate(180deg)':'')};
+     });
+     const base=bottom-sr.top-seat.clientTop;
+     const inset=1-seat.clientLeft;
+     const petSize=Math.floor(Math.min(width*.39,height*.43,76));
+     const badges=document.createDocumentFragment();
+     function attach(icon,pet,side,sz,y){
+       const badge=document.createElement('span');
+       badge.className=pet?'ch-companion':'ch-trinket';
+       badge.setAttribute('aria-hidden','true');
+       badge.style.cssText='pointer-events:none;position:absolute;z-index:5;display:grid;place-items:center;box-sizing:border-box;width:'+sz+'px;height:'+sz+'px;top:'+y+'px;'+side+':'+inset+'px;';
+       if(!pet)badge.style.cssText+='border:1px solid #8a512c;border-radius:32%;background:linear-gradient(#fffdf2,#ffdf9c);box-shadow:0 1px 2px #62391566;';
+       icon.style.cssText='display:block;position:absolute;width:100%;height:100%;object-fit:contain;object-position:center bottom;max-width:none;max-height:none;'+(pet?'filter:drop-shadow(0 1px 1px #4b241780)':'');
+       badge.append(icon);badges.append(badge);
+     }
+     pets.forEach((icon,i)=>attach(icon,true,i?'left':'right',petSize,base-petSize));
+     items.push({seat,box,br,group,img,ink,badges,x,y,k,frame,top,bottom,left,right,mid,
                  body:body*k,head:head*k,cx:x+cx*k,hair:y+(a?a.top:ink.y)*k});
    }
    for (const t of items) {
-     const {seat,box,br,group,img,ink,gear,x,y,k,frame,top,bottom,left,right}=t;
+     const {seat,box,br,group,img,ink,badges,x,y,k,frame,top,bottom,left,right}=t;
      const w=img.naturalWidth*k, h=img.naturalHeight*k;
      box.style.setProperty('overflow','visible','important');
      seat.style.setProperty('overflow','visible','important');
@@ -600,65 +727,12 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
      group.dataset.chBodyHeight=t.body.toFixed(2);
      group.dataset.chBodyBounds=JSON.stringify({left:t.cx-t.head*.5,right:t.cx+t.head*.5,top:t.hair,bottom:t.hair+t.body});
      group.dataset.chArtBounds=JSON.stringify({left:x+frame.left*k,right:x+frame.right*k,top:y+frame.top*k,bottom:y+frame.bottom*k});
-     for (const asset of gear) {
-       const layer=asset.parentElement;
-       layer.style.removeProperty('scale');
-       layer.style.removeProperty('translate');
-       if (asset.tagName==='IMG' && !asset.complete) opaqueBounds(asset);
-     }
-   }
-   // Measure all unscaled overlays in one layout pass. Individual scale and
-   // translate keep native rotation, handedness and grip origins intact.
-   const changes=[];
-   for (const t of items) for (const asset of t.gear) {
-     const layer=asset.parentElement, r=gearBounds(asset);
-     const width=r.right-r.left, height=r.bottom-r.top;
-     if (!(width>0 && height>0)) continue;
-     const origin = getComputedStyle(layer).transformOrigin.split(' ').map(parseFloat);
-     const ox=t.x+layer.offsetLeft+origin[0], oy=t.y+layer.offsetTop+origin[1];
-     const {left,right,top,bottom,body,mid}=t;
-     const availW=right-left, availH=bottom-top;
-     let scale=Math.min(1,(availW-1)/width,(availH-1)/height);
-     const pet=layer.classList.contains('eqp');
-     const hat=layer.classList.contains('eqh');
-     const cape=layer.classList.contains('eqc');
-     if (pet) scale=Math.min(scale,availW*.32/width,body*.36/height);
-     if (hat) scale=Math.min(scale,body*.26/height,availW*.49/width);
-     if (cape) scale=Math.min(scale,body*.88/height);
-     if (!pet && !cape && !hat) {
-       // Shorten wide hand-held items before moving their grip.
-       for(const [distance,room] of [[ox-r.left,ox-left],[r.right-ox,right-ox],
-                                      [oy-r.top,oy-top],[r.bottom-oy,bottom-oy]]) {
-         if (distance>0) scale=Math.min(scale,Math.max(.54,room/distance));
-       }
-       // A broad item anchored by the hand may extend across the eyes.
-       if (r.top<t.hair+body*.44 && r.bottom>t.hair+body*.15) {
-         const reach=ox<mid?r.right-ox:ox-r.left;
-         if (reach>0) scale=Math.min(scale,Math.max(.56,(Math.abs(ox-mid)-t.head*.27)/reach));
-       }
-     }
-     scale=Math.max(.01,scale);
-     const w=width*scale,h=height*scale;
-     const x=ox+(r.left-ox)*scale,y=oy+(r.top-oy)*scale;
-     const clamp=(v,l,r)=>Math.max(l,Math.min(r,v));
-     let dx=clamp(x,left+.3,right-w-.3),dy=clamp(y,top+.3,bottom-h-.3);
-     if(pet) {
-       const side=r.left+r.right<2*mid ? -1 : 1;
-       dx=clamp(mid+side*(body*.38)-w/2,left+.5,right-w-.5);
-       dy=bottom-h-.6;
-     }
-     if(hat) dy=clamp(dy,top+.3,t.hair+body*.135-h);
-     if(!pet&&!hat&&!cape && dy<t.hair+body*.44 && dy+h>t.hair+body*.15){
-       const edge=mid+(ox<mid?-1:1)*t.head*.275;
-       dx=clamp(ox<mid?Math.min(dx,edge-w):Math.max(dx,edge),left+.3,right-w-.3);
-     }
-     changes.push({layer,scale,tx:dx-x,ty:dy-y});
-   }
-   for (const {layer,scale,tx,ty} of changes) {
-     layer.style.scale=String(scale);
-     layer.style.translate=tx+'px '+ty+'px';
+     seat.querySelectorAll(':scope>.ch-trinket,:scope>.ch-companion').forEach(el=>el.remove());
+     seat.append(badges);
    }
  }
+
+
 
 function seatEdges(img,b,frame){
   const fade=(dir,min,max,start,end,extent)=>{
