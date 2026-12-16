@@ -83,6 +83,7 @@
     bar.innerHTML = `
       <div class="chGuestInfo"><strong></strong><span id="chGuestHint" role="status"></span></div>
       <button id="chGuestEvolve"></button>
+      <button id="chGuestSignup" class="primary" hidden></button>
       <div class="chGuestActions">
         <label><span></span><select id="chGuestCount"></select></label>
         <button id="chGuestStart" class="primary"></button>
@@ -95,6 +96,10 @@
     const start = bar.querySelector('#chGuestStart'), account = bar.querySelector('#chGuestAccount');
     label.querySelector('span').textContent = t('學生人數', 'Students');
     for (let i = 1; i <= 60; i++) count.add(new Option(String(i), String(i), i === 32, i === 32));
+    let demoScored = false;
+    const signup = bar.querySelector('#chGuestSignup');
+    signup.textContent = t('免費註冊', 'Sign up free');
+    signup.onclick = () => signIn(true);
     function paint() {
       const own = S === mine;
       // Keep the existing toolbar and recalculate on scoring, undo and room changes.
@@ -105,7 +110,12 @@
         ? t('先點「免費儲存班級」同意暫存，24 小時內用同一瀏覽器登入或註冊，確認匯入。', 'Tap Save for free and agree to save a draft. Sign in or sign up in this browser within 24 hours and confirm import.')
         : own ? t('點一個編號加分。離開前記得儲存班級。', 'Tap a student number to award points. Save before leaving.')
         : mine ? t('示範分數不會加入你的班級。', 'Demo points stay in this class.')
-        : t('選人數就能試，註冊後一班永久免費。', 'Pick a size. Keep one class free after signup.');
+        : demoScored ? t('註冊後，一個班級永久免費。示範分數不會保留。', 'One class free forever. Demo points are not saved.')
+        : t('點「加分看進化」，或選人數建立自己的班級。', 'Try Award & evolve or pick a class size to start.');
+      if (!mine && demoScored) title.textContent = t('已體驗加分', 'You tried awarding points');
+      signup.hidden = !!mine || !demoScored;
+      evolve.classList.toggle('primary', !mine && !demoScored);
+      start.classList.toggle('primary', !!mine);
       label.hidden = !!mine;
       start.textContent = mine ? t('免費儲存班級', 'Save for free') : t('建立我的班級', 'Start my class');
       account.textContent = !mine ? t('登入', 'Sign in') : own ? t('試玩示範班', 'Try demo') : t('返回我的班級', 'My class');
@@ -161,13 +171,13 @@
       paint();
     };
     window.addEventListener('guest:scored', () => {
+      if (S === demo && !mine) demoScored = true;
       paint();
-      if (S === demo && !mine) hint.textContent = t('加分成功！選擇人數，幫自己的班級加分。', 'Points awarded! Choose a class size to try it with your class.');
     });
     window.addEventListener('guest:undo', () => requestAnimationFrame(paint));
     const quiet = document.getElementById('qw-overlay');
     if (quiet) new MutationObserver(() => {
-      if (quiet.hidden && !mine) hint.textContent = t('下次自習，帶自己的班級一起探索秘境。', 'Explore Quiet World with your own class next time.');
+      if (quiet.hidden && !mine && !demoScored) hint.textContent = t('下次自習，帶自己的班級一起探索秘境。', 'Explore Quiet World with your own class next time.');
     }).observe(quiet, {attributes: true, attributeFilter: ['hidden']});
     paint();
   }
