@@ -533,6 +533,7 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
  // Project the same body at the same size, with or without equipment.
  // No changes here affect inventory, the character editor or non-seat artwork.
  const seatHeadwear={"h10": ["character-equipment-v1/worn-h10.webp?v=936d023d4037", 0.48696], "h10m": ["character-equipment-v1/worn-h10m.webp?v=14de7c8dc4c8", 0.43089], "h11m": ["character-equipment-v1/worn-h11m.webp?v=79864e25976e", 0.24294], "h12": ["character-equipment-v1/worn-h12.webp?v=f15ebdfb03c5", 0.46667], "h12m": ["character-equipment-v1/worn-h12m.webp?v=e5af8d849a2a", 0.48221], "h13": ["character-equipment-v1/worn-h13.webp?v=e70ffb69b289", 0.44487], "h1m": ["character-equipment-v1/worn-h1m.webp?v=f217c3b08803", 0.27658], "h2": ["character-equipment-v1/worn-h2.webp?v=dc435173f6f3", 0.40161], "h3": ["character-equipment-v1/worn-h3.webp?v=d270a2b33f04", 0.43843], "h4": ["character-equipment-v1/worn-h4.webp?v=2e16339ccebe", 0.52063], "h4m": ["character-equipment-v1/worn-h4m.webp?v=39e3f763eec6", 0.56592], "h5": ["character-equipment-v1/worn-h5.webp?v=a79d21b110e3", 0.35084], "h5m": ["character-equipment-v1/worn-h5m.webp?v=9698eb02dd64", 0.25424], "h6": ["character-equipment-v1/worn-h6.webp?v=ee5666c8a176", 0.57051], "h6m": ["character-equipment-v1/worn-h6m.webp?v=99f72ea328f3", 0.5565], "h7": ["character-equipment-v1/worn-h7.webp?v=7620bef062d2", 0.38168], "h8": ["character-equipment-v1/worn-h8.webp?v=df46447f31f1", 0.41231], "h8m": ["character-equipment-v1/worn-h8m.webp?v=e7f9b586905c", 0.25345], "h9": ["character-equipment-v1/worn-h9.webp?v=a9d385e38ff4", 0.36007]};
+ const visibleSpans={"fl1":[0.113208,0.828841],"fl2":[0.213471,0.789245],"fl3":[0.206953,0.794677],"fl4":[0.145278,0.818402],"fl5":[0.219388,0.8],"fl1_m":[0.146226,0.854447],"fl2_m":[0.200809,0.857817],"fl3_m":[0.15119,0.832738],"fl4_m":[0.157682,0.834232],"fl5_m":[0.219388,0.84],"st1":[0.23,0.775],"st2":[0.157143,0.854286],"st3":[0.180714,0.793571],"st4":[0.194286,0.793571],"st5":[0.265306,0.801656],"st1_m":[0.215,0.807143],"st2_m":[0.2,0.81],"st3_m":[0.177857,0.817143],"st4_m":[0.213571,0.791429],"st5_m":[0.280612,0.781417],"bf1":[0.18,0.830714],"bf2":[0.174286,0.823571],"bf3":[0.165714,0.835714],"bf4":[0.194286,0.805714],"bf5":[0.290816,0.771702],"bf1_m":[0.12218,0.871554],"bf2_m":[0.181429,0.826429],"bf3_m":[0.2,0.802143],"bf4_m":[0.197143,0.805],"bf5_m":[0.298469,0.761088],"ic1":[0.2,0.802143],"ic2":[0.21,0.792143],"ic3":[0.192143,0.805714],"ic4":[0.232143,0.800714],"ic5":[0.244898,0.761088],"ic1_m":[0.195,0.810714],"ic2_m":[0.229286,0.795],"ic3_m":[0.203571,0.802143],"ic4_m":[0.200714,0.796429],"ic5_m":[0.257653,0.761088],"kn1":[0.184286,0.818571],"kn2":[0.167857,0.843571],"kn3":[0.136792,0.849057],"kn4":[0.204178,0.78841],"kn5":[0.187398,0.776209],"kn1_m":[0.147143,0.857143],"kn2_m":[0.194286,0.808571],"kn3_m":[0.121968,0.830863],"kn4_m":[0.160714,0.827381],"kn5_m":[0.141071,0.830357],"dr1":[0.166071,0.813095],"dr2":[0.189286,0.817262],"dr3":[0.182143,0.833929],"dr4":[0.143452,0.861905],"dr5":[0.119048,0.844643],"dr1_m":[0.090296,0.923854],"dr2_m":[0.199461,0.833558],"dr3_m":[0.132738,0.863095],"dr4_m":[0.155948,0.837792],"dr5_m":[0.181122,0.899423],"novice_f_1":[0.00565,0.99435],"novice_f_2":[0.006494,0.992208],"novice_f_3":[0.009485,0.99187],"novice_f_4":[0.007958,0.992042],"novice_m_1":[0.006749,0.994376],"novice_m_2":[0.006502,0.992198],"novice_m_3":[0.005195,0.992208],"novice_m_4":[0.006536,0.992157]};
  function projectBodies(grid) {
    const rect = el => el.getBoundingClientRect();
    const gridTop = rect(grid).top;
@@ -556,16 +557,20 @@ html.ch-seat-viewport body.fcC #v-seat.on .board::before,html.ch-seat-viewport b
      const body = a ? a.feet-a.top : naturalH;
      const head = a ? entryOf(img).body.headWidth*img.naturalWidth : naturalW;
      const whole = Math.min(width/naturalW,height/naturalH);
-     // Keep a little crown room. Only the decorative fringe may run behind
-     // the soft edges. Never reduce or stretch the portrait to accommodate a pet.
-     const k = a ? Math.max(whole,Math.min(height/(body*1.125),
+     // Measure the painted silhouette separately from the anatomical anchors.
+     // Equipment still uses the original hand, skull and shoulder coordinates.
+     const key=seat.__st&&a?artKey(seat.__st):null;
+     const span=key&&visibleSpans[key];
+     const targetHeight=Math.min(height,width*1.56);
+     const k=span ? targetHeight/((span[1]-span[0])*img.naturalHeight)
+                   : a ? Math.max(whole,Math.min(height/(body*1.125),
                     width/Math.max(body*.83,head*1.22))) : whole;
      const mid = (left+right)/2;
      const x = naturalW*k <= width+.01
        ? Math.max(left-ink.x*k,Math.min(right-ink.r*k,mid-cx*k)) : mid-cx*k;
-     const y = bottom - (a ? Math.min(ink.b,a.feet+body*.018) : ink.b)*k;
+     const y = bottom - (span?span[1]*img.naturalHeight:a?Math.min(ink.b,a.feet+body*.018):ink.b)*k;
      const frame={left:Math.max(ink.x,(left-x)/k),right:Math.min(ink.r,(right-x)/k),
-                  top:Math.max(ink.y,(top-y)/k),bottom:Math.min(ink.b,(bottom-y)/k)};
+                  top:Math.max(ink.y,(top-y)/k,span?span[0]*img.naturalHeight-1/k:0),bottom:Math.min(ink.b,(bottom-y)/k)};
      const st=seat.__st;
      const pets=[];
      const sources={};
@@ -738,7 +743,7 @@ function seatEdges(img,b,frame){
   const fade=(dir,min,max,start,end,extent)=>{
     const p=start>min+.5?start:0,q=end<max-.5?end:extent;
     if(!p&&q===extent)return '';
-    const span=(q-p)*(dir==='bottom' ? .065 : .078),at=x=>(100*x/extent).toFixed(3)+'%';
+    const span=(q-p)*(dir==='bottom' ? .014 : .078),at=x=>(100*x/extent).toFixed(3)+'%';
     return 'linear-gradient(to '+dir+', '+(p?'transparent '+at(p)+', #000 '+at(p+span):'#000 0%')+
       (q<extent?', #000 '+at(q-span)+', transparent '+at(q):', #000 100%')+')';
   };
