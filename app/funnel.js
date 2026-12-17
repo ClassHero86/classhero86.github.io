@@ -7,6 +7,7 @@
   const key = 'ch_funnel_v1', ttl = 30 * 60 * 1000;
   const sources = ['threads', 'instagram', 'tiktok', 'x', 'facebook', 'youtube'];
   const details = { landing_view: ['none'], guest_ready: ['none'], signup_click: ['none'],
+    signup_view: ['none'], signup_start: ['none'], signup_submit: ['none'], google_start: ['none'], google_session: ['none'], google_error: ['none'],
     guest_class_created: ['none'], guest_save_clicked: ['none'], guest_award: ['none'],
     signup_success: ['session_created', 'confirmation_pending'],
     signup_error: ['validation', 'network', 'rate_limit', 'server', 'unknown'] };
@@ -33,7 +34,7 @@
     try {
       if (disabled() || !nativeFetch || typeof event !== 'string' || !Object.hasOwn(details, event) || !details[event].includes(detail)) return;
       const current = session(), eventKey = event + ':' + detail;
-      if (current.sent.includes(eventKey) || current.sent.length >= 12) return;
+      if (current.sent.includes(eventKey) || current.sent.length >= 20) return;
       current.sent.push(eventKey); save();
       const lang = new URLSearchParams(location.search).get('lang') === 'en' || /^\/en(?:\/|$)/.test(location.pathname) ? 'en' : 'zh';
       const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 2500);
