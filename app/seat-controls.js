@@ -129,18 +129,10 @@
     setOpen(false);
   }, true);
   document.addEventListener('click', e => {
-    // renderDock replaces the clicked chip. The event path retains the original
-    // dock even after the narrow sheet's own click listener has closed it.
-    const path = e.composedPath();
-    if (!path.includes(document.getElementById('dock')) ||
-        !path.some(el => el.matches?.('.rchip,#pickCur'))) return;
-    if (document.querySelector('#v-seat.on')) {
-      if (document.body.classList.contains('narrow')) setOpen(true);
-      else tabSync();
-    } else if (document.body.classList.contains('chDockPop')) {
-      setOpen(false);
-    }
-  });
+    if (!document.body.classList.contains('chDockPop')) return;
+    const b = e.target && e.target.closest && e.target.closest('#dock .rchip,#dock #pickCur');
+    if (b) setTimeout(() => setOpen(false), 0);
+  }, true);
   function layoutSignature(sg) {
     const wrap = sg.parentElement, rect = sg.getBoundingClientRect();
     const dock = document.getElementById('dock'), dr = dock && dock.getBoundingClientRect();
@@ -332,6 +324,7 @@
  html.ch-seat-viewport,html.ch-seat-viewport body{overflow:hidden!important;overscroll-behavior:none}
  html.ch-seat-viewport #app main{padding-bottom:0!important;overflow:visible!important}
  html body.chSeatDockCollapsed #dock{display:none!important}
+ html.ch-seat-viewport body.fcC.rbBH.chDockPop #dock{display:flex!important}
  html.ch-seat-viewport #v-seat .board{box-sizing:border-box;position:relative;width:clamp(160px,42vw,480px)!important;max-width:95%;height:28px!important;min-height:28px!important;margin:4px auto!important;display:flex;align-items:center;justify-content:center;line-height:1;font-size:14px!important;font-weight:950;border:3px solid #9e713e;border-radius:8px;background:#285940;color:#fff8d8;box-shadow:inset 0 0 0 1px #d8b270,0 2px 0 #65452b}
  @media(max-height:560px){html.ch-seat-viewport #v-seat .board{height:23px!important;min-height:23px!important;font-size:12px!important;margin:2px auto!important}}
  /* All viewport sizes share one proportional furniture layout. */
