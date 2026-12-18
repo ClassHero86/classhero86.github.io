@@ -129,10 +129,18 @@
     setOpen(false);
   }, true);
   document.addEventListener('click', e => {
-    if (!document.body.classList.contains('chDockPop')) return;
-    const b = e.target && e.target.closest && e.target.closest('#dock .rchip,#dock #pickCur');
-    if (b) setTimeout(() => setOpen(false), 0);
-  }, true);
+    // renderDock replaces the clicked chip. The event path retains the original
+    // dock even after the narrow sheet's own click listener has closed it.
+    const path = e.composedPath();
+    if (!path.includes(document.getElementById('dock')) ||
+        !path.some(el => el.matches?.('.rchip,#pickCur'))) return;
+    if (document.querySelector('#v-seat.on')) {
+      if (document.body.classList.contains('narrow')) setOpen(true);
+      else tabSync();
+    } else if (document.body.classList.contains('chDockPop')) {
+      setOpen(false);
+    }
+  });
   function layoutSignature(sg) {
     const wrap = sg.parentElement, rect = sg.getBoundingClientRect();
     const dock = document.getElementById('dock'), dr = dock && dock.getBoundingClientRect();
