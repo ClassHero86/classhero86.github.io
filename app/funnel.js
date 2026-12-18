@@ -8,6 +8,7 @@
   const sources = ['threads', 'instagram', 'tiktok', 'x', 'facebook', 'youtube'];
   const details = { landing_view: ['none'], guest_ready: ['none'], signup_click: ['none'],
     signup_view: ['none'], signup_start: ['none'], signup_submit: ['none'], google_start: ['none'], google_session: ['none'], google_error: ['none'],
+    login_google_start: ['none'], login_google_session: ['none'], login_google_error: ['none'],
     guest_class_created: ['none'], guest_save_clicked: ['none'], guest_award: ['none'],
     signup_success: ['session_created', 'confirmation_pending'],
     signup_error: ['validation', 'network', 'rate_limit', 'server', 'unknown'] };
