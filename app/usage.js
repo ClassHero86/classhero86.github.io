@@ -65,18 +65,85 @@
       // Session lookup is independent of app boot. An unauthenticated failure stays local.
       void sb.auth.getSession().then(r => { userId = r.data && r.data.session && r.data.session.user.id; void flush(); }).catch(() => {});
       sb.auth.onAuthStateChange((_event, current) => {
-        const previous = userId;
+        const previous = userId; if (previous !== current?.user?.id) resetActivity();
         userId = current && current.user.id;
         if (previous && previous !== userId) { queue.length = 0; queued.clear(); sent.clear(); }
         else setTimeout(() => { void flush(); }, 0);
       });
     }
   }
+// Inserted inside the existing consent and guest guards. No DOM content is sent.
+  let resetActivity = () => {};
+  function beginActivity() {
+    const views = new Set('hall class seat job wheel auction boss tug board mono'.split(' '));
+    const foreground = () => !document.hidden && document.hasFocus();
+    function view() {
+      const id = document.querySelector('.view.on')?.id.slice(2);
+      if (id !== 'hall' && getState && demo(getState()?.room)) return 'demo';
+      return views.has(id) ? id : 'other';
+    }
+    let latest, owner, last, until, feature, rows, pending, busy, start, first;
+    resetActivity = () => {
+      owner = userId; last = performance.now(); until = 0; feature = null;
+      rows = {}; pending = []; busy = false; start = last; first = true;
+    };
+    resetActivity();
+    const row = f => rows[f] ||= {ms:0, visits:0, actions:0};
+    async function send() {
+      if (busy || !pending.length || !owner || userId !== owner || privateMode()) return;
+      const queue = pending;
+      busy = true;
+      try {
+        const result = await sb.rpc('record_activity_v1', queue[0]);
+        if (!result.error) queue.shift();
+      } catch {} finally { if (queue === pending) busy = false; }
+    }
+    function flushActivity(now) {
+      if (Object.keys(rows).length) {
+        for (const f of Object.keys(rows)) rows[f].last = f === latest ? 1 : 0;
+        pending.push({p_id:crypto.randomUUID(),p_data:rows});
+        if (pending.length > 8) pending.splice(1,1);
+        rows = {}; first = false;
+      }
+      start = now;
+      void send();
+    }
+    function tick(input=false, stop=false, action=false) {
+      if (privateMode() || !userId || userId !== owner) resetActivity();
+      if (!owner || privateMode()) return;
+      const now = performance.now(), active = foreground();
+      if (feature && (active || stop) && now-last <= 2500) {
+        const delta = Math.max(0, Math.round(Math.min(now,until))-Math.round(last));
+        if (delta) { row(feature).ms += delta; latest = feature; }
+      }
+      last = now;
+      if (!active || stop || now >= until) { feature = null; until = 0; }
+      if (input && active && !stop) until = now+60000;
+      if (until) {
+        const next = view();
+        if (next !== feature) { feature = latest = next; row(next).visits++; }
+        if (action) { latest = feature; row(feature).actions++; }
+      }
+      if (stop || now-start >= (first ? 5000 : 30000)) flushActivity(now);
+    }
+    const safe = (...args) => { try { tick(...args); } catch {} };
+    for (const name of ['pointerdown','keydown','wheel','click']) {
+      window.addEventListener(name, e => {
+        if (!e.isTrusted || e.repeat) return;
+        safe(true,false,name === 'click');
+        if (name === 'click') setTimeout(()=>safe(),0);
+      }, {capture:true, passive:true});
+    }
+    for (const name of ['blur','pagehide']) window.addEventListener(name,()=>safe(false,true));
+    document.addEventListener('visibilitychange',()=>safe(false,document.hidden));
+    setInterval(()=>safe(),1000);
+  }
+
   function appReady() {
     if (ready) return;
     record('load_phase', performance.now() - phaseAt, phase);
     ready = true; record('app_ready', performance.now() - started);
-    clearInterval(poll); clearTimeout(slowTimer); observer.disconnect(); sample();
+    clearInterval(poll); clearTimeout(slowTimer); observer.disconnect(); sample(); try { beginActivity(); } catch {}
   }
   function installHooks(state) {
     if (installed) return; installed = true; getState = state;
