@@ -6,7 +6,7 @@
   const apiKey = 'sb_publishable_xkegoxxNAqF8WTdAimTLLw_V2LN-ssq';
   const key = 'ch_funnel_v1', ttl = 30 * 60 * 1000;
   const sources = ['threads', 'instagram', 'tiktok', 'x', 'facebook', 'youtube'];
-  const details = { landing_view: ['none'], guest_ready: ['none'], signup_click: ['none'],
+  const details = { quiet_open: ['none'], quiet_fox: ['none'], quiet_read: ['none'], quiet_reset: ['none'], quiet_mic: ['none'], quiet_visit: ['none'], quiet_plans: ['none'], landing_view: ['none'], guest_ready: ['none'], signup_click: ['none'],
     signup_view: ['none'], signup_start: ['none'], signup_submit: ['none'], google_start: ['none'], google_session: ['none'], google_error: ['none'],
     login_google_start: ['none'], login_google_session: ['none'], login_google_error: ['none'],
     guest_class_created: ['none'], guest_save_clicked: ['none'], guest_award: ['none'],

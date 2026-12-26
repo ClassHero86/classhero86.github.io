@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101d35">
+<meta name="referrer" content="no-referrer">
+<title>靜音看世界 · 班級英雄</title>
+<meta name="description" content="教室安靜下來，森林裡會有誰來？免費投影活動，免登入。音量只在裝置上分析。">
+<meta property="og:title" content="看到狐狸，先別喊出來！｜班級英雄">
+<meta property="og:description" content="午休前的小遊戲。免登入，投影到教室就能用。">
+<meta property="og:image" content="https://getclasshero.com/showcase/media/quiet-thumb.jpg">
+<link rel="icon" href="../favicon.ico">
+<link rel="preload" href="../showcase/media/quiet-thumb.jpg" as="image">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#101d35;color:#fbfaff;font-family:system-ui,"Microsoft JhengHei",sans-serif}
+body{min-height:100svh}
+#home{min-height:100svh;max-width:1600px;margin:auto;display:grid;grid-template-rows:auto 1fr auto;padding:0 clamp(18px,4.8vw,84px);gap:16px}
+#home a{color:inherit;text-decoration-thickness:1px;text-underline-offset:4px}
+#home button{font:inherit;cursor:pointer;border:0}
+#home :is(a,button):focus-visible{outline:3px solid #ffdc9d;outline-offset:5px}
+#home header,#home footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#home header{padding-top:clamp(16px,3vh,38px)}
+#home #qw-open{display:none!important}
+.brand,.switch{display:flex;gap:10px;align-items:center;text-decoration:none}
+.brand{font-size:18px;font-weight:750;letter-spacing:.01em}
+.brand svg{width:34px;height:34px;color:#ffda93}
+.switch{font-size:14px;padding:10px 0}
+#layout{display:grid;align-items:center;grid-template-columns:38% 1fr;gap:clamp(24px,4.3vw,72px);padding:16px 0}
+#picture{margin:0;grid-area:1/2;position:relative}
+#scene{overflow:hidden;position:relative;isolation:isolate;border-radius:46% 46% 22px 22px / 22% 22% 22px 22px;
+ height:clamp(380px,68vh,760px);border:1px solid #8d92ad;background:#203a5b}
+#scene img{position:absolute;top:-4%;height:127.1%;width:100%;object-fit:cover;object-position:55% center}
+#picture figcaption{margin:9px 0 0;font-size:12px;color:#c3cede;text-align:center}
+#copy{grid-area:1/1;max-width:510px}
+#tag{font-weight:650;letter-spacing:.075em;font-size:16px;margin:0 0 15px;color:#ffdda3}
+#heading{margin:0;font-family:Georgia,"Noto Serif TC","PMingLiU",serif;font-size:clamp(35px,4.25vw,71px);font-weight:700;line-height:1.28;text-wrap:balance}
+#info{font-size:clamp(16px,1.26vw,20px);line-height:1.78;color:#e1e8f3;margin:20px 0 26px;text-wrap:pretty}
+#actions{display:flex;gap:13px;flex-wrap:wrap;align-items:center}
+#home .primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:14px;padding:15px 22px;font-weight:750;text-decoration:none;font-size:18px;color:#132039;background:#ffda92;box-shadow:0 3px 0 #bd8345}
+#home .primary:hover{background:#ffe9bd}
+#home .primary:active{transform:translateY(2px);box-shadow:none}
+#home .secondary{color:#f5f6ff;padding:12px 4px;min-height:44px;background:none;text-decoration:underline;text-underline-offset:5px;font-size:15px}
+#home .primary svg{width:22px;height:22px}
+#fine{margin:17px 0 0;font-size:13px;line-height:1.68;color:#c4cfe3}
+#note{font-size:14px;color:#ffdfac;overflow-wrap:anywhere;line-height:1.6;margin:10px 0 0}
+#note:empty{display:none}
+#home footer{border-top:1px solid #526078;padding:16px 0 calc(19px + env(safe-area-inset-bottom));font-size:13px;color:#cad5e8}
+#home footer span{display:flex;gap:20px}
+#home [hidden]{display:none!important}
+#returning{margin-top:18px;line-height:1.7;font-size:15px}
+#returning a{display:inline-block;margin:5px 0}
+#qw-overlay #qw-panel.is-collapsed #qw-bar{gap:7px}
+#qw-overlay #qw-panel.is-collapsed #qw-mic-state{margin-top:5px}
+@media(max-width:830px){
+ #home{gap:14px}
+ #layout{display:flex;flex-direction:column;align-items:stretch;gap:18px;padding:0;max-width:620px;width:100%;margin:auto}
+ #scene{height:clamp(150px,31svh,345px);border-radius:23px}
+ #scene img{object-fit:cover;width:104%;left:-2%;height:128%;top:-4%;object-position:center 25%}
+ #picture figcaption{font-size:11px;margin-top:5px}
+ #tag{font-size:14px;margin-bottom:6px}
+ #heading{font-size:clamp(31px,7vw,44px);line-height:1.28}
+ #copy{max-width:none}
+ #info{margin:10px 0 16px;font-size:16px;line-height:1.58}
+ #home .primary{padding:12px 16px;font-size:17px;min-height:52px}
+ #actions{gap:10px}
+ #fine{margin-top:13px}
+ #home footer{padding-top:10px;font-size:12px}
+ #home footer a{padding:8px 0}
+}
+@media(max-width:380px){#home{padding:0 14px}#home .secondary{font-size:14px}#actions{gap:8px}#home .primary{font-size:16px;padding:12px}}
+@media(max-height:550px) and (orientation:landscape){
+ #layout{display:grid;grid-template-columns:51% 1fr;gap:14px;max-width:none}
+ #scene{height:190px} #scene img{width:100%;left:0;height:127%;object-fit:cover}
+ #heading{font-size:28px} #home header{padding:4px 0} #info{font-size:14px;margin:6px 0 10px}
+}
+</style>
+</head>
+<body>
+<div id="home">
+<header>
+<a id="brand" class="brand" href="/"><svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true"><path d="M23 3a17 17 0 1 0 14 25A17 17 0 0 1 23 3Z"/><path d="M31 4l1.8 6.2L39 12l-6.2 1.8L31 20l-1.8-6.2L23 12l6.2-1.8Z"/></svg>ClassHero</a>
+<a id="swap" class="switch" lang="en" href="?lang=en">English ↗</a>
+</header>
+<main id="layout">
+ <figure id="picture">
+  <div id="scene"><img src="../showcase/media/quiet-thumb.jpg" alt="" fetchpriority="high"></div>
+  <figcaption id="caption">森林解鎖後的畫面 · 每次來訪的動物都可能不同</figcaption>
+ </figure>
+ <section id="copy">
+  <p id="tag">靜音看世界　·　免費免登入</p>
+  <h1 id="heading" tabindex="-1">誰會先來到湖邊？</h1>
+  <p id="info">把森林投影到教室。安靜一會兒，小動物會陸續出現。看到牠，偷偷摸一下鼻子，先別喊出來！</p>
+  <div id="actions">
+   <button type="button" class="primary" id="begin" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/></svg><span id="beginLabel">開啟麥克風</span></button>
+   <button type="button" class="secondary" id="share">複製連結</button>
+  </div>
+  <p id="fine">請允許使用麥克風。音量只在這部裝置上分析，不錄音、不上傳聲音。按「退出」即可停止。</p>
+  <p id="note" role="status"></p>
+  <div id="returning" hidden>
+   <a id="signup" href="app.html?lang=zh&amp;auth=signup">免費建立一個班級</a><br>
+   <a id="plans" href="/#pricing">想一次整理全班的家長摘要？查看 Pro 方案</a>
+  </div>
+  <noscript>請開啟 JavaScript 使用森林。<a href="guest.html?lang=zh">前往免登入示範班</a></noscript>
+ </section>
+</main>
+<footer><small>© 86 Studio</small><span><a href="guest.html?lang=zh" id="guest">試玩班級英雄</a><a href="../privacy.html" id="privacy">隱私說明</a></span></footer>
+</div>
+<script>
+'use strict';
+const $id=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const en=params.has('lang')?params.get('lang')==='en':!/^zh/i.test(navigator.language||'zh');
+const lang=en?'en':'zh',t=(zh,english)=>en?english:zh;
+window.__i18n={on:()=>en};
+const source=['threads','instagram','tiktok','x','facebook','youtube'].includes(params.get('utm_source'))?params.get('utm_source'):'';
+const entry=['fox','read','reset'].includes(params.get('via'))?params.get('via'):'open';
+const self=location.pathname;
+function dest(path,args={}){
+ const q=new URLSearchParams(args);
+ if(source)q.set('utm_source',source);
+ return path+(q.size?'?'+q:'');
+}
+if(!params.has('lang'))try{history.replaceState(null,'',dest(self,{lang,via:entry}))}catch{}
+$id('swap').href=dest(self,{lang:en?'zh':'en',via:entry});
+$id('guest').href=dest('guest.html',{lang});
+$id('signup').href=dest('app.html',{lang,auth:'signup'});
+$id('brand').href=dest(en?'/en/':'/');
+$id('plans').href=$id('brand').href+'#pricing';
+if(en){
+ document.documentElement.lang='en';document.title='Quiet World · ClassHero';
+ $id('privacy').href='../en/privacy.html';$id('swap').lang='zh-Hant';
+ const strings={swap:'繁體中文 ↗',caption:'An unlocked forest. Different animals may visit each time.',tag:'Quiet World · Free, no sign-in',heading:'Who will visit the lake first?',info:'Project the forest in class. When the room settles, animals start to appear. Spot one? Touch your nose without saying a word!',beginLabel:'Start microphone',share:'Copy link',fine:'Allow microphone access. Sound levels are measured on this device. No audio is recorded or uploaded. Press Exit to stop.',signup:'Start one class for free',plans:'Need parent summaries for the whole class? See Pro',guest:'Try ClassHero',privacy:'Privacy'};
+ for(const [id,s] of Object.entries(strings))$id(id).textContent=s;
+}
+if(entry==='read')$id('info').textContent=t('晨讀前，和孩子約好先讀完一頁，再抬頭看看湖邊。教室安靜一會兒，動物就會陸續來訪。','Agree to finish one page before looking up. As the room settles, animals come to visit the lake.');
+if(entry==='reset')$id('info').textContent=t('小組討論後，請大家說完最後一句就看向森林。安靜一會兒，看看哪隻小動物先出現。','After group work, finish one last sentence and look at the forest. Let the room settle and see who appears first.');
+$id('share').onclick=async()=>{
+ const clean=new URL(self,location.origin);clean.searchParams.set('lang',lang);
+ try{await navigator.clipboard.writeText(clean.href);$id('note').textContent=t('已複製。下次上課用電腦開這個連結即可。','Link copied. Open it on your classroom computer next time.')}
+ catch{$id('note').textContent=t('長按或選取這個連結複製　','Select and copy this link ')+clean.href}
+};
+</script>
+<script src="funnel.js?v=quiet-20261226" defer></script>
+<script src="guest-quiet-world.js?v=f1390d4aaf2e" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const overlay=$id('qw-overlay'),open=$id('qw-open'),mic=$id('qw-start'),home=$id('home'),begin=$id('begin');
+ const track=name=>{try{window.CH_FUNNEL?.track(name)}catch{}};
+ if(!overlay||!open||!mic||!navigator.mediaDevices?.getUserMedia){
+  begin.hidden=true;
+  $id('note').textContent=t('請用 Chrome 或 Safari 的一般分頁開啟連結，或試試下方的示範班。','Open this link directly in Chrome or Safari, or try the demo class below.');
+  return;
+ }
+ // One entry per tagged link. No raw parameters, microphone data or animal names leave the page.
+ track('quiet_'+entry);
+ let heard=false,visited=false;
+ const meter=$id('qw-live-track'),hint=$id('qw-species-hint');
+ const checkSound=()=>{
+  if(!overlay.hidden&&!heard&&['quiet','amber','loud'].includes(meter?.dataset.state)){
+   heard=true;track('quiet_mic');signal.disconnect();
+  }
+ };
+ const signal=new MutationObserver(checkSound);
+ if(meter)signal.observe(meter,{attributes:true,attributeFilter:['data-state']});
+ const visitor=new MutationObserver(()=>{
+  if(!overlay.hidden&&heard&&!visited&&hint?.title){
+   visited=true;track('quiet_visit');visitor.disconnect();
+  }
+ });
+ if(hint)visitor.observe(hint,{attributes:true,attributeFilter:['title']});
+ $id('plans').addEventListener('click',()=>track('quiet_plans'));
+ new MutationObserver(()=>{
+  home.inert=!overlay.hidden;
+  document.body.style.overflow=overlay.hidden?'':'hidden';
+  if(!overlay.hidden)return;
+  $id('tag').textContent=t('靜音看世界　·　已停止收音','Quiet World · Microphone off');
+  $id('heading').textContent=visited?t('剛才，誰來過？','Who did you spot?'):t('下堂課再來森林','Come back next lesson');
+  $id('info').textContent=visited?t('請孩子用一句話說說看見了誰。下次想再玩，複製連結就可以了。','Ask the class to name a visitor. Copy the link to play again next time.'):t('把連結複製到教室電腦，用瀏覽器打開。若無法收音，請檢查瀏覽器的麥克風權限。','Open the link on your classroom computer. If there was no sound, check your browser microphone permissions.');
+  $id('beginLabel').textContent=t('再開森林','Play again');
+  $id('fine').hidden=true;$id('returning').hidden=false;
+  $id('heading').focus({preventScroll:true});
+ }).observe(overlay,{attributes:true,attributeFilter:['hidden']});
+ begin.disabled=false;
+ begin.onclick=()=>{
+  if(!overlay.hidden)return;
+  $id('note').textContent='';
+  open.click();
+  if(!overlay.hidden&&!mic.disabled&&!mic.hidden)mic.click();
+ };
+});
+</script>
+</body>
+</html>
